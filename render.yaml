@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: EFAIX-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn server.main:APP --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: EFAIX_STORAGE_BUCKET
+        value: EFAIX-artifacts
+      - key: EFAIX_CORS_ORIGINS
+        value: https://EFAIX-frontend.onrender.com,https://EFAIX.academy,https://www.EFAIX.academy,https://efaix.com,https://www.efaix.com,http://localhost:3000,http://127.0.0.1:3000
+      - key: EFAIX_COOKIE_SECURE
+        value: "true"
+      - key: EFAIX_COOKIE_SAMESITE
+        value: none
+      - key: EFAIX_GENERATION_MAX_WORKERS
+        value: "1"
+      - key: EFAIX_GENERATION_QUEUE_LIMIT
+        value: "3"
+      - key: EFAIX_PIPELINE_STORE_LOGS
+        value: "0"
+      - key: EFAIX_USE_WORKER
+        value: "1"
+      - key: EFAIX_EMBED_WORKER
+        value: "1"
+      - key: EFAIX_ENABLE_CHECKPOINTS
+        value: "1"
+      - key: EFAIX_PIPELINE_CACHE
+        value: "1"
+      - key: EFAIX_ENABLE_EARLY_EXIT
+        value: "1"
+
+  - type: web
+    name: EFAIX-frontend
+    runtime: static
+    rootDir: EFAIX_interface
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: build
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "20.11.0"
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=1024
+      - key: VITE_API_BASE_URL
+        value: https://EFAIX-backend.onrender.com
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_STORAGE_BUCKET
+        value: EFAIX-artifacts

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+ENV/
+
+# Node / frontend
+node_modules/
+icodex_interface/node_modules/
+icodex_interface/.runtime/
+icodex_interface/build/
+icodex_interface/dist/
+EFAIX_interface/node_modules/
+EFAIX_interface/.runtime/
+EFAIX_interface/build/
+EFAIX_interface/dist/
+*.log
+
+# Runtime artifacts
+backend/runtime/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Env files
+.env
+.env.*
+
+# Accidental root lockfile
+/package-lock.json
+
+# Screenshots and preview files
+screenshots/
+backend/supabase/.old_sql_backup/
