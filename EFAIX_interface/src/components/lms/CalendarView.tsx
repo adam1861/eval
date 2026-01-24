@@ -74,12 +74,12 @@ function toDateKey(date: Date) {
 function eventAccent(eventType?: string) {
   const type = String(eventType || "course").toLowerCase();
   if (type === "exam") {
-    return "border-[#EF4444] text-[#EF4444]";
+    return "border-[#FCA5A5] bg-[#FEF2F2] text-[#EF4444]";
   }
   if (type === "course") {
-    return "border-[#22C55E] text-[#16A34A]";
+    return "border-[#86EFAC] bg-[#ECFDF3] text-[#16A34A]";
   }
-  return "border-[#6366F1] text-[#4F46E5]";
+  return "border-[#C4B5FD] bg-[#EEF2FF] text-[#4F46E5]";
 }
 
 function matchesFilter(event: CalendarEvent, filter: (typeof FILTERS)[number]) {
@@ -107,7 +107,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
   const monthCells = useMemo(() => {
     const first = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
     const monthStart = getWeekStart(first);
-    return Array.from({ length: 42 }, (_, idx) => addDays(monthStart, idx));
+    return Array.from({ length: 35 }, (_, idx) => addDays(monthStart, idx));
   }, [selectedDate]);
 
   const eventsByDay = useMemo(() => {
@@ -124,6 +124,20 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
   }, [filteredEvents]);
 
   const selectedWeekday = selectedDate.toLocaleDateString(undefined, { weekday: "long" });
+  const monthTitle = selectedDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const monthStart = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+  const monthEnd = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0);
+  const monthRangeLabel = `${monthStart.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })} - ${monthEnd.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })}`;
+  const monthBadge = selectedDate.toLocaleDateString(undefined, { month: "short" }).toUpperCase();
+  const todayKey = toDateKey(new Date());
   const timeSlots = useMemo(() => Array.from({ length: END_HOUR - START_HOUR }, (_, idx) => START_HOUR + idx), []);
   const gridHeight = timeSlots.length * HOUR_HEIGHT;
   const totalMinutes = timeSlots.length * 60;
@@ -257,24 +271,48 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
           </div>
         ) : (
           <div className="rounded-2xl border border-[#E2E8F0] p-4">
+            {view === "week" && (
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 overflow-hidden rounded-2xl border border-[#E2E8F0]">
+                    <div className="bg-[#F1F5F9] py-1 text-center text-[10px] font-semibold text-[#64748B]">
+                      {monthBadge}
+                    </div>
+                    <div className="flex h-[40px] items-center justify-center text-lg font-semibold text-[#0F172A]">
+                      {selectedDate.getDate()}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-lg font-semibold text-[#0F172A]">{monthTitle}</p>
+                    <p className="text-xs text-[#64748B]">{monthRangeLabel}</p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div
-              className="grid gap-2"
+              className="mt-4 grid"
               style={{ gridTemplateColumns: `72px repeat(${scheduleDays.length}, minmax(0, 1fr))` }}
             >
               <div />
               {scheduleDays.map((day, idx) => (
                 <div
                   key={toDateKey(day)}
-                  className={`rounded-2xl border border-[#E2E8F0] px-3 py-2 text-center ${
-                    view === "day" ? "bg-[#F8FAFC]" : "bg-white"
+                  className={`border-b border-[#E2E8F0] px-3 py-2 text-center ${
+                    idx === 0 ? "" : "border-l border-[#E2E8F0]"
                   }`}
                 >
-                  <p className="text-xs font-semibold text-[#0F172A]">
-                    {view === "day" ? selectedWeekday : day.toLocaleDateString(undefined, { weekday: "long" })}
-                  </p>
-                  <p className="text-xs text-[#64748B]">
-                    {day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                  </p>
+                  <div className="flex items-center justify-center gap-2 text-xs">
+                    <span className="text-[#64748B]">
+                      {view === "day" ? selectedWeekday.slice(0, 3) : day.toLocaleDateString(undefined, { weekday: "short" })}
+                    </span>
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
+                        toDateKey(day) === todayKey ? "bg-[#0F172A] text-white" : "text-[#0F172A]"
+                      }`}
+                    >
+                      {day.getDate()}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -283,7 +321,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
               <div className="w-[72px] pr-2 text-right">
                 {timeSlots.map((hour) => (
                   <div key={hour} className="pt-2 text-xs text-[#94A3B8]" style={{ height: `${HOUR_HEIGHT}px` }}>
-                    {String(hour).padStart(2, "0")}
+                    {new Date(2024, 0, 1, hour).toLocaleTimeString([], { hour: "numeric" })}
                   </div>
                 ))}
               </div>
