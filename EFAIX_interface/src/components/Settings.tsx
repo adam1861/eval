@@ -1,22 +1,11 @@
 import { useEffect, useState } from "react";
 import { Hero } from "./Hero";
 import { Card } from "./Card";
-import { Input, Select } from "./Input";
+import { Input } from "./Input";
 import { Button } from "./Button";
 import { useToast } from "./Toast";
 import { api } from "../utils/api";
-import { useAuth, PlanLevel } from "../auth/AuthContext";
-import { ProfilePhotoManager } from "./ProfilePhotoManager";
-
-interface SettingsForm {
-  fullName: string;
-  email: string;
-  school: string;
-  country: string;
-  courseName: string;
-  password: string;
-  confirmPassword: string;
-}
+import { useAuth } from "../auth/AuthContext";
 
 const DEFAULT_GAMIFICATION_CONFIG = {
   enabled: true,
@@ -28,24 +17,10 @@ const DEFAULT_GAMIFICATION_CONFIG = {
 
 export function Settings() {
   const { user: authUser } = useAuth();
-  const [form, setForm] = useState<SettingsForm>({
-    fullName: "",
-    email: "",
-    school: "",
-    country: "",
-    courseName: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [learningPrefs, setLearningPrefs] = useState({
-    dailyGoalMinutes: "15",
-    preferredDifficulty: "medium",
-    focusTopics: "",
-  });
-  const [planLevel, setPlanLevel] = useState<PlanLevel>("free");
-  const [loading, setLoading] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
-  const [role, setRole] = useState<string>("");
+
   const [teacherCanAssign, setTeacherCanAssign] = useState(false);
   const [configLoading, setConfigLoading] = useState(false);
   const [featureFlags, setFeatureFlags] = useState<Record<string, boolean>>({});
@@ -57,134 +32,71 @@ export function Settings() {
   const [permissionsSaving, setPermissionsSaving] = useState(false);
   const [gamificationConfig, setGamificationConfig] = useState<any>(DEFAULT_GAMIFICATION_CONFIG);
   const [gamificationSaving, setGamificationSaving] = useState(false);
-  const { showToast } = useToast();
 
-  const difficultyOptions = [
-    { value: "easy", label: "Mostly Easy" },
-    { value: "medium", label: "Balanced" },
-    { value: "hard", label: "Challenge" },
-    { value: "mixed", label: "Mixed" },
-  ];
+  const { showToast } = useToast();
+  const role = authUser?.role || "";
 
   useEffect(() => {
-    const loadProfile = async () => {
+    const loadAdminConfig = async () => {
+      if (role !== "admin") return;
+      setConfigLoading(true);
       try {
-        // Set a fast placeholder from auth context for instant UI.
-        if (authUser) {
-          setRole(authUser.role || "");
-          setPlanLevel(authUser.planLevel || "free");
-          setForm((prev) => ({
-            ...prev,
-            fullName: authUser.fullName || prev.fullName,
-            email: authUser.email || prev.email,
-          }));
-        }
-
-        const data = await api<{ user: any }>("/api/auth/me");
-        const user = data.user || {};
-        setRole(user.role || "");
-        setPlanLevel((user.plan_level || user.planLevel || authUser?.planLevel || "free") as PlanLevel);
-        setForm((prev) => ({
-          ...prev,
-          fullName: user.fullName || user.full_name || "",
-          email: user.email || "",
-          school: user.school || "",
-          country: user.country || "",
-          courseName: user.course_name || user.courseName || "",
-        }));
-        const prefs = user.learning_preferences || user.learningPreferences || {};
-        setLearningPrefs({
-          dailyGoalMinutes: String(prefs.daily_goal_minutes ?? 15),
-          preferredDifficulty: prefs.preferred_difficulty || "medium",
-          focusTopics: Array.isArray(prefs.focus_topics)
-            ? prefs.focus_topics.join(", ")
-            : prefs.focus_topics || "",
-        });
-
-            if ((user.role || "") === "admin") {
-              setConfigLoading(true);
-              try {
-                const cfg = await api<{ config: any }>("/api/config");
-                setTeacherCanAssign(!!cfg?.config?.teacher_can_assign);
-                setFeatureFlags(cfg?.config?.feature_flags || {});
-                setAdminPermissions(cfg?.config?.admin_permissions || {});
-                setModelMeta(cfg?.config?.model_meta || {});
-                setEnvironmentMeta(cfg?.config?.environment || {});
-                setGamificationConfig(cfg?.config?.gamification || DEFAULT_GAMIFICATION_CONFIG);
-                const meta = await api<any>("/api/system/meta").catch(() => null);
-            if (meta) {
-              setSystemMeta(meta);
-              if (!cfg?.config?.environment) {
-                setEnvironmentMeta(meta.environment || {});
-              }
-              if (!cfg?.config?.model_meta) {
-                setModelMeta(meta.model_meta || {});
-              }
-            }
-          } catch (err: any) {
-            showToast(err?.message || "Failed to load admin settings", "error");
-          } finally {
-            setConfigLoading(false);
+        const cfg = await api<{ config: any }>("/api/config");
+        setTeacherCanAssign(!!cfg?.config?.teacher_can_assign);
+        setFeatureFlags(cfg?.config?.feature_flags || {});
+        setAdminPermissions(cfg?.config?.admin_permissions || {});
+        setModelMeta(cfg?.config?.model_meta || {});
+        setEnvironmentMeta(cfg?.config?.environment || {});
+        setGamificationConfig(cfg?.config?.gamification || DEFAULT_GAMIFICATION_CONFIG);
+        const meta = await api<any>("/api/system/meta").catch(() => null);
+        if (meta) {
+          setSystemMeta(meta);
+          if (!cfg?.config?.environment) {
+            setEnvironmentMeta(meta.environment || {});
+          }
+          if (!cfg?.config?.model_meta) {
+            setModelMeta(meta.model_meta || {});
           }
         }
       } catch (err: any) {
-        showToast(err?.message || "Failed to load profile", "error");
+        showToast(err?.message || "Failed to load admin settings", "error");
+      } finally {
+        setConfigLoading(false);
       }
     };
-    loadProfile();
-  }, [showToast, authUser?.email, authUser?.fullName, authUser?.role]);
+    loadAdminConfig();
+  }, [role, showToast]);
 
-  const handleChange =
-    (field: keyof SettingsForm) =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
-    };
+  const handleSave = async () => {
+    if (!password) {
+      showToast("Enter a new password to continue", "error");
+      return;
+    }
+    if (password !== confirmPassword) {
+      showToast("Passwords do not match", "error");
+      return;
+    }
+    try {
+      setSaving(true);
+      await api("/api/auth/me", {
+        method: "PUT",
+        body: JSON.stringify({ password }),
+      });
+      showToast("Password updated", "success");
+      setPassword("");
+      setConfirmPassword("");
+    } catch (err: any) {
+      showToast(err?.message || "Failed to update password", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const formatMetaDate = (value?: string) => {
     if (!value) return "—";
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;
     return d.toLocaleString();
-  };
-
-  const handleSave = async () => {
-    if (form.password && form.password !== form.confirmPassword) {
-      showToast("Passwords do not match", "error");
-      return;
-    }
-    try {
-      setSaving(true);
-      const payload: any = {
-        fullName: form.fullName,
-        school: form.school,
-        country: form.country,
-      };
-      if (role === "teacher" && form.courseName) {
-        payload.course_name = form.courseName;
-      }
-      if (planLevel !== "free") {
-        if (learningPrefs.dailyGoalMinutes) {
-          payload.daily_goal_minutes = learningPrefs.dailyGoalMinutes;
-        }
-        if (learningPrefs.preferredDifficulty) {
-          payload.preferred_difficulty = learningPrefs.preferredDifficulty;
-        }
-        payload.focus_topics = learningPrefs.focusTopics;
-      }
-      if (form.password) {
-        payload.password = form.password;
-      }
-      await api("/api/auth/me", {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      showToast("Settings updated", "success");
-      setForm((prev) => ({ ...prev, password: "", confirmPassword: "" }));
-    } catch (err: any) {
-      showToast(err?.message || "Failed to update settings", "error");
-    } finally {
-      setSaving(false);
-    }
   };
 
   const updateFeatureFlag = async (key: string, value: boolean) => {
@@ -239,147 +151,35 @@ export function Settings() {
 
   return (
     <div>
-      <Hero
-        title="Settings"
-        description="Manage your profile information and account preferences"
-      />
+      <Hero title="Settings" description="Change your password and manage security." />
 
-      {/* Profile Photo Section */}
       <div className="mt-4">
-        <Card>
-          <ProfilePhotoManager
-            currentPhotoUrl={authUser?.photoUrl || ""}
-            userName={authUser?.fullName || form.fullName || "User"}
-          />
-        </Card>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-[2fr,1fr] mt-4">
-        <Card>
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Profile</h2>
-            <>
-              <Input
-                label="Full Name"
-                placeholder="Your name"
-                value={form.fullName}
-                onChange={handleChange("fullName")}
-              />
-              <Input
-                label="Email"
-                type="email"
-                disabled
-                value={form.email}
-                onChange={handleChange("email")}
-                helperText="Email is managed by the administrator."
-              />
-              <div className="grid md:grid-cols-2 gap-4">
-                <Input
-                  label="School / Institution"
-                  placeholder="Your school or institution"
-                  value={form.school}
-                  onChange={handleChange("school")}
-                />
-                <Input
-                  label="Country"
-                  placeholder="Your country"
-                  value={form.country}
-                  onChange={handleChange("country")}
-                />
-              </div>
-              {role === "teacher" && (
-                <Input
-                  label="Course Name"
-                  placeholder="e.g., Mathematics, Physics, Computer Science"
-                  value={form.courseName}
-                  onChange={handleChange("courseName")}
-                  helperText="This helps students identify the subject you teach."
-                />
-              )}
-            </>
-          </div>
-        </Card>
-
         <Card>
           <div className="space-y-4">
             <h2 className="text-lg font-semibold">Password</h2>
             <p className="text-xs text-[#9CA3AF]">
-              Leave the fields below empty if you don&apos;t want to change your
-              password.
+              Enter a new password and confirm it below.
             </p>
             <Input
               label="New Password"
               type="password"
               placeholder="••••••••"
-              value={form.password}
-              onChange={handleChange("password")}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
             <Input
               label="Confirm New Password"
               type="password"
               placeholder="••••••••"
-              value={form.confirmPassword}
-              onChange={handleChange("confirmPassword")}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
         </Card>
       </div>
 
-      {role === "student" && planLevel !== "free" && (
-        <div className="mt-6">
-          <Card>
-            <div className="space-y-4">
-              <div>
-                <h2 className="text-lg font-semibold">Learning Preferences</h2>
-                <p className="text-sm text-[#9CA3AF]">
-                  Personalize your daily plan, difficulty, and focus concepts.
-                </p>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <Input
-                  label="Daily Goal (minutes)"
-                  type="number"
-                  min={5}
-                  max={180}
-                  value={learningPrefs.dailyGoalMinutes}
-                  onChange={(e) =>
-                    setLearningPrefs((prev) => ({ ...prev, dailyGoalMinutes: e.target.value }))
-                  }
-                  helperText="Used to build your daily plan."
-                />
-                <Select
-                  label="Preferred Difficulty"
-                  options={difficultyOptions}
-                  value={learningPrefs.preferredDifficulty}
-                  onChange={(e) =>
-                    setLearningPrefs((prev) => ({ ...prev, preferredDifficulty: e.target.value }))
-                  }
-                />
-              </div>
-              <Input
-                label="Focus Topics"
-                placeholder="e.g., Loops, Functions"
-                value={learningPrefs.focusTopics}
-                onChange={(e) => setLearningPrefs((prev) => ({ ...prev, focusTopics: e.target.value }))}
-                helperText="Comma-separated topics to prioritize in practice."
-              />
-            </div>
-          </Card>
-        </div>
-      )}
-      {role === "student" && planLevel === "free" && (
-        <div className="mt-6">
-          <Card>
-            <h2 className="text-lg font-semibold">Learning Preferences</h2>
-            <p className="text-sm text-[#9CA3AF]">
-              Upgrade to Pro to unlock learning preferences and personalized planning.
-            </p>
-          </Card>
-        </div>
-      )}
-
       <div className="mt-6 flex justify-end">
-        <Button variant="primary" onClick={handleSave} disabled={saving || loading}>
+        <Button variant="primary" onClick={handleSave} disabled={saving}>
           {saving ? "Saving..." : "Save Changes"}
         </Button>
       </div>

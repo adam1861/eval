@@ -16,6 +16,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "lms-assignments") return "tests";
   if (segment === "reports") return "reports";
   if (segment === "weaknesses" || segment === "EFAIXbot") return "progress";
+  if (segment === "profile" || segment === "subscription") return "";
   if (segment === "settings" || segment === "support") return "";
   if (segment === "lms-messages" || segment === "lms-notifications") return "";
   return "dashboard";
@@ -43,8 +44,8 @@ export function StudentLayout() {
     else if (nav === "progress") navigate("/student/weaknesses");
     else if (nav === "support") navigate("/student/support");
     else if (nav === "settings") navigate("/student/settings");
-    else if (nav === "profile") navigate("/student/settings");
-    else if (nav === "subscription") navigate("/signup-pro");
+    else if (nav === "profile") navigate("/student/profile");
+    else if (nav === "subscription") navigate("/student/subscription");
     else if (nav === "messages") navigate("/student/lms-messages");
     else if (nav === "notifications") navigate("/student/lms-notifications");
   };

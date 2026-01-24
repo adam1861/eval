@@ -9,6 +9,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "studio") return "studio";
   if (segment === "tests") return "tests";
   if (segment === "reports") return "reports";
+  if (segment === "profile" || segment === "subscription") return "";
   if (segment === "settings" || segment === "support") return "";
   return "dashboard";
 }
@@ -27,9 +28,10 @@ export function TeacherLayout() {
     if (nav === "dashboard") navigate("/teacher/dashboard");
     else if (nav === "messages") navigate("/teacher/lms-messages");
     else if (nav === "notifications") navigate("/teacher/lms-notifications");
-    else if (nav === "profile" || nav === "settings") navigate("/teacher/settings");
+    else if (nav === "profile") navigate("/teacher/profile");
+    else if (nav === "settings") navigate("/teacher/settings");
     else if (nav === "support") navigate("/teacher/support");
-    else if (nav === "subscription") navigate("/sales");
+    else if (nav === "subscription") navigate("/teacher/subscription");
     else navigate(`/teacher/${nav}`);
   };
 

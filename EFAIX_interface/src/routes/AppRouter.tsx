@@ -99,6 +99,8 @@ const StudentLmsCalendarPage = lazy(() =>
 const ReportsPage = lazy(() => import("../pages/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const SettingsPage = lazy(() => import("../pages/shared/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const SupportPage = lazy(() => import("../pages/shared/SupportPage").then((m) => ({ default: m.SupportPage })));
+const ProfilePage = lazy(() => import("../pages/shared/ProfilePage").then((m) => ({ default: m.ProfilePage })));
+const SubscriptionPage = lazy(() => import("../pages/shared/SubscriptionPage").then((m) => ({ default: m.SubscriptionPage })));
 const LmsMessagesPage = lazy(() => import("../pages/shared/LmsMessagesPage").then((m) => ({ default: m.LmsMessagesPage })));
 const LmsNotificationsPage = lazy(() =>
   import("../pages/shared/LmsNotificationsPage").then((m) => ({ default: m.LmsNotificationsPage })),
@@ -145,7 +147,9 @@ export function AppRouter() {
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
               </Route>
+              <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="support" element={<SupportPage />} />
               <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
             </Route>
@@ -160,6 +164,8 @@ export function AppRouter() {
               <Route path="classes" element={<Navigate to="/superadmin/schools" replace />} />
               <Route path="tests" element={<AdminTestsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="support" element={<SupportPage />} />
               <Route path="*" element={<Navigate to="/superadmin/dashboard" replace />} />
             </Route>
@@ -184,7 +190,9 @@ export function AppRouter() {
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
               </Route>
+              <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="support" element={<SupportPage />} />
               <Route path="*" element={<Navigate to="/teacher/dashboard" replace />} />
             </Route>
@@ -211,7 +219,9 @@ export function AppRouter() {
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
               </Route>
+              <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="support" element={<SupportPage />} />
               <Route path="quiz/assigned/:assignmentId" element={<StudentQuizAssignedPage />} />
               <Route path="quiz/practice/:testId" element={<StudentQuizPracticePage />} />
