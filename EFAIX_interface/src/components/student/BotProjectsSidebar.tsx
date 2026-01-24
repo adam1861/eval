@@ -148,7 +148,7 @@ export function BotProjectsSidebar({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#E3EFFF] border-r border-[#D6E4FF]">
+    <div className="h-full flex flex-col bg-[#E6F1FF] border-r border-[#D7E4FF]">
       <div className="px-6 pt-6 pb-4 flex items-center justify-between">
         <span className="text-lg font-semibold text-[#0F172A]">EfaixBot</span>
         {onCollapse ? (

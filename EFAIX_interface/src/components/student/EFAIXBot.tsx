@@ -481,10 +481,10 @@ export function EFAIXBot({
   );
 
   return (
-    <div className="h-full flex flex-col bg-[#F2F4F7]">
+    <div className="h-full flex flex-col bg-[#F4F6F8]">
       <div className="flex-1 w-full max-w-5xl mx-auto px-6 py-10 flex flex-col">
         <div className="relative flex flex-col items-center">
-          <span className="rounded-full bg-[#9EC5FF] px-10 py-3 text-[15px] font-semibold text-[#0F172A] md:text-base">
+          <span className="rounded-full bg-[#9EC5FF] px-12 py-3 text-[15px] font-semibold text-[#0F172A] md:text-base">
             {planLabel}
           </span>
           {mode !== "default" && (
@@ -508,7 +508,9 @@ export function EFAIXBot({
         {showHero ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-8">
             <div className="flex items-center gap-5">
-              <img src="/icon.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
+              <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-[#0F172A]">
+                <img src="/icon.svg" alt="EFAIX icon" className="h-[40px] w-[40px]" />
+              </span>
               <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
             </div>
             {inputArea}
