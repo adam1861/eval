@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireLmsPlan, RequireRole } from "./guards";
+import { LoadingSpinner } from "../components/LoadingSkeleton";
 
 const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
@@ -101,7 +102,14 @@ const LmsNotificationsPage = lazy(() =>
 );
 
 function RouteFallback() {
-  return <div className="p-6 text-sm text-[#64748B]">Loading…</div>;
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F7FB]">
+      <div className="flex flex-col items-center gap-3">
+        <span className="text-sm font-semibold text-[#475569]">Loading...</span>
+        <LoadingSpinner size={44} className="text-[#1f5ed7]" />
+      </div>
+    </div>
+  );
 }
 
 export function AppRouter() {

@@ -1,12 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Role, useAuth } from "../auth/AuthContext";
+import { LoadingSpinner } from "../components/LoadingSkeleton";
 
 export function AuthLoading() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F5F7FB]">
-      <div className="glass rounded-2xl px-6 py-4 flex items-center gap-3">
-        <span className="inline-block w-5 h-5 rounded-full border-2 border-[#4169E1]/80 border-t-transparent animate-spin" />
-        <span className="text-sm text-[#475569]">Loading…</span>
+      <div className="flex flex-col items-center gap-3">
+        <span className="text-sm font-semibold text-[#475569]">Loading...</span>
+        <LoadingSpinner size={44} className="text-[#1f5ed7]" />
       </div>
     </div>
   );
