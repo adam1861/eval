@@ -605,7 +605,7 @@ export function EFAIXBotWithProjects({
           {showHero ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-8">
             <div className="flex items-center gap-5">
-              <img src="/icon.svg" alt="EFAIX icon" className="h-16 w-16 md:h-20 md:w-20" />
+              <img src="/icon.svg" alt="EFAIX icon" className="h-[50px] w-[50px]" />
               <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
             </div>
               {inputArea}
