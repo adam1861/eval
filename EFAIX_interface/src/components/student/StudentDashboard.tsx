@@ -292,6 +292,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="secondary" onClick={() => onNavigate("lms-courses")}>Open courses</Button>
                 <Button variant="secondary" onClick={() => onNavigate("lms-courses#assignments")}>View assignments</Button>
+                <Button variant="secondary" onClick={() => onNavigate("lms-courses#groups")}>View groups</Button>
                 <Button variant="secondary" onClick={() => onNavigate("lms-calendar")}>Calendar</Button>
               </div>
             </Card>

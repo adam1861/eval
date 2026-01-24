@@ -96,6 +96,7 @@ export function StudentLmsDashboardPage() {
           <h3 className="text-lg font-semibold">Quick actions</h3>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => navigate("/student/lms-courses#assignments")}>View assignments</Button>
+            <Button variant="secondary" onClick={() => navigate("/student/lms-courses#groups")}>View groups</Button>
             <Button variant="secondary" onClick={() => navigate("/student/lms-grades")}>Check grades</Button>
           </div>
         </Card>

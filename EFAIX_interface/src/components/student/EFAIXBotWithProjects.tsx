@@ -1,25 +1,22 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Send,
-  Upload,
-  X,
-  FileText,
-  Loader2,
+  ArrowUp,
+  BookOpen,
   Bot,
-  User,
   ChevronDown,
   ChevronUp,
-  Menu,
-  FolderPlus,
+  FileText,
+  Folder,
+  Loader2,
+  Plus,
+  User,
+  X,
 } from "lucide-react";
-import { Hero } from "../Hero";
-import { Card } from "../Card";
-import { Button } from "../Button";
-import { Chip } from "../Chip";
 import { useToast } from "../Toast";
 import { motion, AnimatePresence } from "motion/react";
 import { BotProjectsSidebar } from "./BotProjectsSidebar";
 import { CreateProjectDialog } from "./CreateProjectDialog";
+import type { PlanLevel } from "../../auth/AuthContext";
 import {
   BotProject,
   BotConversation,
@@ -41,6 +38,8 @@ interface EFAIXBotWithProjectsProps {
   };
   mode?: "default" | "report" | "weakness";
   onClose?: () => void;
+  planLevel?: PlanLevel;
+  userName?: string;
 }
 
 // Component to render formatted message content with markdown support
@@ -167,10 +166,35 @@ function FormattedMessage({ content }: { content: string }) {
   return <div className="text-sm leading-relaxed">{elements}</div>;
 }
 
+const planLabels: Record<PlanLevel, string> = {
+  free: "Free Plan",
+  pro: "Pro Plan",
+  school: "School Plan",
+  school_advanced: "School Advanced",
+};
+
+const getPlanLabel = (planLevel?: PlanLevel) => {
+  if (planLevel && planLabels[planLevel]) return planLabels[planLevel];
+  return planLabels.free;
+};
+
+const getFirstName = (name?: string) => {
+  if (!name) return "there";
+  return name.split(" ")[0] || "there";
+};
+
+const getGreeting = (name?: string) => {
+  const hour = new Date().getHours();
+  const greeting = hour < 18 ? "Bonjour" : "Bonsoir";
+  return `${greeting}, ${getFirstName(name)}.`;
+};
+
 export function EFAIXBotWithProjects({
   initialContext,
   mode = "default",
   onClose,
+  planLevel,
+  userName,
 }: EFAIXBotWithProjectsProps) {
   const { showToast } = useToast();
 
@@ -188,6 +212,11 @@ export function EFAIXBotWithProjects({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showCreateProject, setShowCreateProject] = useState(false);
   const [expandedThinking, setExpandedThinking] = useState<Set<string>>(new Set());
+
+  const planLabel = getPlanLabel(planLevel);
+  const greeting = getGreeting(userName);
+  const hasUserMessages = messages.some((message) => message.role === "user");
+  const showHero = !hasUserMessages;
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -425,12 +454,6 @@ export function EFAIXBotWithProjects({
     }
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
   const toggleThinking = (messageId: string) => {
     setExpandedThinking((prev) => {
       const next = new Set(prev);
@@ -449,14 +472,66 @@ export function EFAIXBotWithProjects({
     return "Course Assistant";
   };
 
+  const handleAttachClick = () => {
+    if (!activeProjectId) {
+      showToast("Select a project to upload files.", "error");
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const inputArea = (
+    <div className="w-full">
+      <div className="relative rounded-[32px] bg-[#9EC5FF] px-6 py-6">
+        <textarea
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="How can I help you?"
+          className="min-h-[120px] w-full resize-none bg-transparent text-lg text-[#0F172A] placeholder:text-[#6B7280] focus:outline-none md:text-xl"
+          rows={3}
+          disabled={isLoading}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.pptx,.doc,.docx,.txt"
+          multiple
+          onChange={handleFileUpload}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={handleAttachClick}
+          className="absolute bottom-5 left-5 text-[#0F172A] opacity-70 transition hover:opacity-100"
+          aria-label="Upload project files"
+        >
+          <Plus size={22} />
+        </button>
+        <button
+          type="button"
+          onClick={sendMessage}
+          disabled={!inputValue.trim() || isLoading}
+          className="absolute bottom-5 right-5 flex h-11 w-11 items-center justify-center rounded-full bg-[#1F5ED7] text-white transition hover:bg-[#1A4FC0] disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Send message"
+        >
+          <ArrowUp size={18} />
+        </button>
+      </div>
+      <p className="text-[11px] text-[#94A3B8] mt-3 text-center">
+        Press Enter to send, Shift+Enter for new line
+        {activeProject && ` · Using ${projectFiles.length} project files`}
+      </p>
+    </div>
+  );
+
   return (
-    <div className="h-full flex">
-      {/* Sidebar */}
+    <div className="h-full flex bg-[#F4F6F8]">
       <AnimatePresence>
         {isSidebarOpen && (
           <motion.div
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 280, opacity: 1 }}
+            animate={{ width: 288, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             className="h-full overflow-hidden"
           >
@@ -467,236 +542,217 @@ export function EFAIXBotWithProjects({
               onSelectConversation={handleSelectConversation}
               onNewProject={handleNewProject}
               onNewConversation={handleNewConversation}
+              onCollapse={() => setIsSidebarOpen(false)}
             />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center gap-3 p-4 border-b border-[#E3EBFF]">
-          <Button
-            variant="tertiary"
-            size="sm"
-            icon={Menu}
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          />
-          <div className="flex-1">
-            {activeProject ? (
-              <div>
-                <h2 className="font-semibold text-[#1F2937]">{activeProject.name}</h2>
-                <p className="text-xs text-[#9CA3AF]">
-                  {projectFiles.length} files · {activeConversation?.title || "No conversation"}
-                </p>
-              </div>
-            ) : activeConversation ? (
-              <div>
-                <h2 className="font-semibold text-[#1F2937]">{activeConversation.title}</h2>
-                <p className="text-xs text-[#9CA3AF]">Standalone conversation</p>
-              </div>
-            ) : (
-              <div>
-                <h2 className="font-semibold text-[#1F2937]">EFAIXBot</h2>
-                <p className="text-xs text-[#9CA3AF]">Your AI learning companion</p>
-              </div>
-            )}
-          </div>
-
-          {/* Mode indicator */}
-          {mode !== "default" && (
-            <div className="flex items-center gap-2">
-              <Chip variant={mode === "weakness" ? "warning" : "primary"} size="sm">
-                {getModeLabel()}
-              </Chip>
-              {onClose && (
-                <Button variant="tertiary" size="sm" onClick={onClose}>
-                  Exit Mode
-                </Button>
-              )}
-            </div>
-          )}
+      {!isSidebarOpen && (
+        <div className="w-20 bg-[#E8F1FF] border-r border-[#D6E4FF] flex flex-col items-center py-6 gap-6">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(true)}
+            className="h-12 w-12 rounded-2xl bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
+            aria-label="Open projects sidebar"
+          >
+            <BookOpen size={20} className="mx-auto" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNewConversation(activeProjectId)}
+            className="h-12 w-12 rounded-2xl bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
+            aria-label="New conversation"
+          >
+            <Plus size={20} className="mx-auto" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNewProject}
+            className="h-12 w-12 rounded-2xl bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
+            aria-label="New project"
+          >
+            <Folder size={20} className="mx-auto" />
+          </button>
         </div>
+      )}
 
-        {/* Project files (if in a project) */}
-        {activeProject && (
-          <div className="px-4 py-3 border-b border-[#1865c1]/20 bg-[#F8FAFC]">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <FileText size={14} className="text-[#1865c1]" />
-                <span className="text-sm font-medium">Project Files</span>
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.pptx,.doc,.docx,.txt"
-                multiple
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-              <Button
-                variant="tertiary"
-                size="sm"
-                icon={Upload}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                Upload
-              </Button>
-            </div>
-            {projectFiles.length === 0 ? (
-              <p className="text-xs text-[#9CA3AF]">
-                Upload files to make them available in all conversations
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {projectFiles.map((file) => (
-                  <div
-                    key={file.id}
-                    className="flex items-center gap-2 px-2 py-1 rounded bg-white border border-[#1865c1]/20 text-xs"
-                  >
-                    <FileText size={12} className="text-[#1865c1]" />
-                    <span className="truncate max-w-[120px]">{file.filename}</span>
-                    <span className="text-[#9CA3AF]">({formatFileSize(file.fileSize)})</span>
-                    <button
-                      onClick={() => handleDeleteFile(file.id)}
-                      className="text-[#9CA3AF] hover:text-[#EF4444]"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {messages.map((message) => (
-            <motion.div
-              key={message.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex gap-3 ${message.role === "user" ? "flex-row-reverse" : ""}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                  message.role === "user"
-                    ? "bg-[#1865c1]"
-                    : "bg-[#22C55E]"
-                }`}
-              >
-                {message.role === "user" ? (
-                  <User size={16} className="text-white" />
-                ) : (
-                  <Bot size={16} className="text-white" />
-                )}
-              </div>
-              <div className="flex-1 max-w-[80%]">
-                {message.role === "assistant" && message.thinking && (
+      <div className="flex-1 flex flex-col items-center overflow-hidden">
+        <div className="flex-1 w-full max-w-4xl px-6 py-8 flex flex-col">
+          <div className="relative flex flex-col items-center">
+            <span className="rounded-full bg-[#9EC5FF] px-10 py-3 text-sm font-semibold text-[#0F172A]">
+              {planLabel}
+            </span>
+            {mode !== "default" && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+                <span className="rounded-full border border-[#C7D6FF] px-4 py-1 text-xs font-semibold text-[#1F5ED7]">
+                  {getModeLabel()}
+                </span>
+                {onClose && (
                   <button
-                    onClick={() => toggleThinking(message.id)}
-                    className="flex items-center gap-2 mb-2 text-xs text-[#1865c1] hover:text-[#2f7ad8] transition-colors"
+                    type="button"
+                    onClick={onClose}
+                    className="text-xs font-semibold text-[#64748B] underline-offset-4 hover:underline"
                   >
-                    {expandedThinking.has(message.id) ? (
-                      <>
-                        <ChevronUp size={14} />
-                        <span>Hide Thinking</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown size={14} />
-                        <span>Show Thinking</span>
-                      </>
-                    )}
+                    Exit mode
                   </button>
                 )}
-
-                {message.role === "assistant" &&
-                  message.thinking &&
-                  expandedThinking.has(message.id) && (
-                    <div className="mb-3 rounded-xl px-4 py-3 bg-[#FEF3C7] border border-[#FCD34D]">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-semibold text-[#92400E]">
-                          💭 Thinking Process
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#78350F] whitespace-pre-wrap leading-relaxed">
-                        {message.thinking}
-                      </p>
-                    </div>
-                  )}
-
-                <div
-                  className={`rounded-2xl px-4 py-3 ${
-                    message.role === "user" ? "bg-[#E7F0FF] text-[#111827]" : "glass"
-                  }`}
-                >
-                  {message.role === "user" ? (
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                  ) : (
-                    <FormattedMessage content={message.content} />
-                  )}
-                  <p
-                    className={`text-[10px] mt-2 ${
-                      message.role === "user" ? "text-[#6B7280]" : "text-[#9CA3AF]"
-                    }`}
-                  >
-                    {new Date(message.timestamp).toLocaleTimeString()}
-                  </p>
-                </div>
               </div>
-            </motion.div>
-          ))}
-
-          {isLoading && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#22C55E] flex items-center justify-center">
-                <Bot size={16} className="text-white" />
-              </div>
-              <div className="glass rounded-2xl px-4 py-3 flex items-center gap-2">
-                <Loader2 size={16} className="animate-spin text-[#1865c1]" />
-                <span className="text-sm text-[#9CA3AF]">Thinking...</span>
-              </div>
-            </motion.div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input */}
-        <div className="border-t border-[#1865c1]/20 p-4">
-          <div className="flex gap-3">
-            <textarea
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={
-                activeProject
-                  ? "Ask about your project materials..."
-                  : "Ask a question..."
-              }
-              className="flex-1 resize-none border-0 bg-[#F8FAFC] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1865c1]/20"
-              rows={2}
-              disabled={isLoading}
-            />
-            <Button
-              variant="primary"
-              icon={Send}
-              onClick={sendMessage}
-              disabled={!inputValue.trim() || isLoading}
-            >
-              Send
-            </Button>
+            )}
           </div>
-          <p className="text-[10px] text-[#9CA3AF] mt-2">
-            Press Enter to send, Shift+Enter for new line
-            {activeProject && ` · Using ${projectFiles.length} project files as context`}
-          </p>
+
+          {showHero ? (
+            <div className="flex-1 flex flex-col items-center justify-center gap-8">
+              <div className="flex items-center gap-4">
+                <span className="text-6xl font-semibold text-[#1F5ED7]">E</span>
+                <h1 className="text-3xl font-medium text-[#0F172A]">{greeting}</h1>
+              </div>
+              {inputArea}
+              {activeProject && projectFiles.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-2">
+                  {projectFiles.map((file) => (
+                    <div
+                      key={file.id}
+                      className="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-[#0F172A] shadow-sm"
+                    >
+                      <FileText size={12} className="text-[#1F5ED7]" />
+                      <span className="max-w-[140px] truncate">{file.filename}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFile(file.id)}
+                        className="text-[#94A3B8] hover:text-[#EF4444]"
+                        aria-label={`Remove ${file.filename}`}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex-1 overflow-y-auto mt-6 space-y-6">
+                {messages.map((message) => (
+                  <motion.div
+                    key={message.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`flex gap-4 ${message.role === "user" ? "flex-row-reverse" : ""}`}
+                  >
+                    <div
+                      className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${
+                        message.role === "user" ? "bg-[#1F5ED7]" : "bg-[#22C55E]"
+                      }`}
+                    >
+                      {message.role === "user" ? (
+                        <User size={18} className="text-white" />
+                      ) : (
+                        <Bot size={18} className="text-white" />
+                      )}
+                    </div>
+                    <div className="flex-1 max-w-[80%]">
+                      {message.role === "assistant" && message.thinking && (
+                        <button
+                          onClick={() => toggleThinking(message.id)}
+                          className="flex items-center gap-2 mb-2 text-xs text-[#1F5ED7] hover:text-[#2f7ad8] transition-colors"
+                        >
+                          {expandedThinking.has(message.id) ? (
+                            <>
+                              <ChevronUp size={14} />
+                              <span>Hide Thinking</span>
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown size={14} />
+                              <span>Show Thinking</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      {message.role === "assistant" &&
+                        message.thinking &&
+                        expandedThinking.has(message.id) && (
+                          <div className="mb-3 rounded-2xl px-4 py-3 bg-[#FEF3C7] border border-[#FCD34D]">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-xs font-semibold text-[#92400E]">
+                                💭 Thinking Process
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#78350F] whitespace-pre-wrap leading-relaxed">
+                              {message.thinking}
+                            </p>
+                          </div>
+                        )}
+
+                      <div
+                        className={`rounded-2xl px-4 py-3 text-sm ${
+                          message.role === "user"
+                            ? "bg-[#D9E9FF] text-[#0F172A]"
+                            : "bg-white text-[#0F172A] shadow-sm border border-[#E5E7EB]"
+                        }`}
+                      >
+                        {message.role === "user" ? (
+                          <p className="whitespace-pre-wrap">{message.content}</p>
+                        ) : (
+                          <FormattedMessage content={message.content} />
+                        )}
+                        <p
+                          className={`text-[10px] mt-2 ${
+                            message.role === "user" ? "text-[#6B7280]" : "text-[#9CA3AF]"
+                          }`}
+                        >
+                          {new Date(message.timestamp).toLocaleTimeString()}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+
+                {isLoading && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-4">
+                    <div className="h-10 w-10 rounded-full bg-[#22C55E] flex items-center justify-center">
+                      <Bot size={18} className="text-white" />
+                    </div>
+                    <div className="rounded-2xl px-4 py-3 bg-white shadow-sm border border-[#E5E7EB] flex items-center gap-2">
+                      <Loader2 size={16} className="animate-spin text-[#1F5ED7]" />
+                      <span className="text-sm text-[#9CA3AF]">Thinking...</span>
+                    </div>
+                  </motion.div>
+                )}
+
+                <div ref={messagesEndRef} />
+              </div>
+
+              {activeProject && projectFiles.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {projectFiles.map((file) => (
+                    <div
+                      key={file.id}
+                      className="flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-[#0F172A] shadow-sm"
+                    >
+                      <FileText size={12} className="text-[#1F5ED7]" />
+                      <span className="max-w-[140px] truncate">{file.filename}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFile(file.id)}
+                        className="text-[#94A3B8] hover:text-[#EF4444]"
+                        aria-label={`Remove ${file.filename}`}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-6">{inputArea}</div>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Create Project Dialog */}
       <CreateProjectDialog
         isOpen={showCreateProject}
         onClose={() => setShowCreateProject(false)}

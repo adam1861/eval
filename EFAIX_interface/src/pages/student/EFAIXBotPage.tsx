@@ -40,12 +40,16 @@ export function EFAIXBotPage() {
           mode={mode}
           initialContext={initialContext}
           onClose={mode !== "default" ? handleClose : undefined}
+          planLevel={user?.planLevel}
+          userName={user?.fullName}
         />
       ) : (
         <EFAIXBot
           mode={mode}
           initialContext={initialContext}
           onClose={mode !== "default" ? handleClose : undefined}
+          planLevel={user?.planLevel}
+          userName={user?.fullName}
         />
       )}
     </div>
