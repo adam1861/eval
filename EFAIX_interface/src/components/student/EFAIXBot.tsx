@@ -509,7 +509,7 @@ export function EFAIXBot({
           <div className="flex-1 flex flex-col items-center justify-center gap-8">
             <div className="flex items-center gap-5">
               <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-[#0F172A]">
-                <img src="/icon.svg" alt="EFAIX icon" className="h-[40px] w-[40px]" />
+                <img src="/icon.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
               </span>
               <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
             </div>
