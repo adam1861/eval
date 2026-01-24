@@ -305,7 +305,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       <motion.header
         initial={{ y: -12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="bg-[var(--efaix-surface)] border-b-[4px] border-[#1f5ed7]"
+        className="bg-[var(--efaix-surface)]"
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-2">
           <div className="flex items-center gap-4">
@@ -467,6 +467,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
             </div>
           </nav>
         </div>
+        <div style={{ height: "4px", backgroundColor: "#1f5ed7" }} aria-hidden="true" />
       </motion.header>
 
       <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[var(--efaix-surface)]">
