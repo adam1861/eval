@@ -327,12 +327,20 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div
+            className="grid gap-6"
+            style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}
+          >
             <Card className="relative">
               <div className="flex items-start justify-between">
                 <div className="mx-auto flex w-full flex-col items-center py-4">
                   <div className="flex h-40 w-40 items-center justify-center">
-                    <img src="/adam.png" alt="Avatar" className="h-36 w-36 object-contain" />
+                    <img
+                      src="/adam.png"
+                      alt="Avatar"
+                      className="object-contain"
+                      style={{ width: "144px", height: "144px" }}
+                    />
                   </div>
                   <button className="mt-4 text-sm font-semibold text-[#64748B] underline">
                     Edit avatar
