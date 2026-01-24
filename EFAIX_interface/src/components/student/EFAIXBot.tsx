@@ -508,7 +508,7 @@ export function EFAIXBot({
         {showHero ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-8">
             <div className="flex items-center gap-5">
-              <img src="/logo.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
+              <img src="/icon.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
               <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
             </div>
             {inputArea}
