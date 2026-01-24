@@ -172,8 +172,8 @@ function FormattedMessage({ content }: { content: string }) {
 const planLabels: Record<PlanLevel, string> = {
   free: "Free Plan",
   pro: "Pro Plan",
-  school: "School Plan",
-  school_advanced: "School Advanced",
+  school: "Student",
+  school_advanced: "Student",
 };
 
 const getPlanLabel = (planLevel?: PlanLevel) => {
@@ -436,14 +436,14 @@ export function EFAIXBot({
   };
 
   const inputArea = (
-    <div className="w-full">
+    <div className="w-full max-w-[860px] mx-auto">
       <div className="relative rounded-[32px] bg-[#9EC5FF] px-6 py-6">
         <textarea
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="How can I help you?"
-          className="min-h-[120px] w-full resize-none bg-transparent text-lg text-[#0F172A] placeholder:text-[#6B7280] focus:outline-none md:text-xl"
+          className="min-h-[120px] w-full resize-none bg-transparent text-xl text-[#0F172A] placeholder:text-[#6B7280] focus:outline-none md:text-2xl"
           rows={3}
           disabled={isLoading}
         />
@@ -481,10 +481,10 @@ export function EFAIXBot({
   );
 
   return (
-    <div className="h-full flex flex-col bg-[#F4F6F8]">
-      <div className="flex-1 w-full max-w-4xl mx-auto px-6 py-8 flex flex-col">
+    <div className="h-full flex flex-col bg-[#F2F4F7]">
+      <div className="flex-1 w-full max-w-5xl mx-auto px-6 py-10 flex flex-col">
         <div className="relative flex flex-col items-center">
-          <span className="rounded-full bg-[#9EC5FF] px-10 py-3 text-sm font-semibold text-[#0F172A]">
+          <span className="rounded-full bg-[#9EC5FF] px-10 py-3 text-[15px] font-semibold text-[#0F172A] md:text-base">
             {planLabel}
           </span>
           {mode !== "default" && (
@@ -507,9 +507,9 @@ export function EFAIXBot({
 
         {showHero ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-8">
-            <div className="flex items-center gap-4">
-              <span className="text-6xl font-semibold text-[#1F5ED7]">E</span>
-              <h1 className="text-3xl font-medium text-[#0F172A]">{greeting}</h1>
+            <div className="flex items-center gap-5">
+              <img src="/icon.svg" alt="EFAIX icon" className="h-16 w-16 md:h-20 md:w-20" />
+              <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
             </div>
             {inputArea}
             {uploadedFiles.length > 0 && (

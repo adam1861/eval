@@ -132,7 +132,6 @@ export function AppRouter() {
                 <Route path="lms-calendar" element={<AdminLmsCalendarPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-                <Route path="lms-groups" element={<Navigate to="/admin/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
@@ -173,8 +172,6 @@ export function AppRouter() {
                 <Route path="lms-analytics" element={<TeacherLmsAnalyticsPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-                <Route path="lms-groups" element={<Navigate to="/teacher/lms-courses" replace />} />
-                <Route path="lms-assignments" element={<Navigate to="/teacher/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
@@ -201,8 +198,6 @@ export function AppRouter() {
                 <Route path="lms-calendar" element={<StudentLmsCalendarPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-                <Route path="lms-groups" element={<Navigate to="/student/lms-courses" replace />} />
-                <Route path="lms-assignments" element={<Navigate to="/student/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />

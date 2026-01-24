@@ -5,7 +5,6 @@ import { useAuth } from "../../auth/AuthContext";
 function activeNavFromPath(pathname: string): string {
   const segment = pathname.split("/").filter(Boolean)[1] || "dashboard";
   if (segment === "lms-dashboard") return "dashboard";
-  if (segment === "lms-groups" || segment === "lms-assignments") return "lms-courses";
   if (segment.startsWith("lms-")) return segment;
   if (segment === "studio") return "studio";
   if (segment === "tests") return "tests";

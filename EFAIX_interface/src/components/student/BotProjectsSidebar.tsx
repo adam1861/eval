@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ChevronLeft, Loader2, MessageSquare, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Loader2, Trash2 } from "lucide-react";
 import {
   BotProject,
   BotConversation,
   listBotProjects,
   listBotConversations,
-  createBotProject,
   deleteBotProject,
   deleteBotConversation,
   BOT_PROJECT_STANDALONE_FILTER,
@@ -27,8 +26,6 @@ export function BotProjectsSidebar({
   activeConversationId,
   onSelectProject,
   onSelectConversation,
-  onNewProject,
-  onNewConversation,
   onRefresh,
   onCollapse,
 }: BotProjectsSidebarProps) {
@@ -151,37 +148,26 @@ export function BotProjectsSidebar({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#E8F1FF] border-r border-[#D6E4FF]">
+    <div className="h-full flex flex-col bg-[#E3EFFF] border-r border-[#D6E4FF]">
       <div className="px-6 pt-6 pb-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-lg font-semibold text-[#0F172A]">EfaixBot</span>
-          <BookOpen size={20} className="text-[#0F172A]" />
-        </div>
-        {onCollapse && (
+        <span className="text-lg font-semibold text-[#0F172A]">EfaixBot</span>
+        {onCollapse ? (
           <button
             type="button"
             onClick={onCollapse}
-            className="h-9 w-9 rounded-full bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
+            className="h-10 w-10 flex items-center justify-center text-[#0F172A] transition hover:bg-white/60 rounded-2xl"
             aria-label="Collapse sidebar"
           >
-            <ChevronLeft size={16} className="mx-auto" />
+            <BookOpen size={22} />
           </button>
+        ) : (
+          <BookOpen size={22} className="text-[#0F172A]" />
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-8">
         <div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#0F172A]">Projects :</span>
-            <button
-              type="button"
-              onClick={onNewProject}
-              className="h-8 w-8 rounded-full bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
-              aria-label="New project"
-            >
-              <Plus size={16} className="mx-auto" />
-            </button>
-          </div>
+          <span className="text-base font-semibold text-[#0F172A]">Projects :</span>
           <div className="mt-3 space-y-2">
             {isLoading ? (
               <div className="py-6 flex items-center justify-center">
@@ -193,10 +179,10 @@ export function BotProjectsSidebar({
               projects.map((project) => (
                 <div
                   key={project.id}
-                  className={`group flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
+                  className={`group flex items-center gap-2 px-1 py-1 text-[15px] ${
                     activeProjectId === project.id
-                      ? "bg-white shadow-sm"
-                      : "hover:bg-white/70"
+                      ? "font-semibold text-[#0F172A]"
+                      : "text-[#0F172A] hover:text-[#1F5ED7]"
                   }`}
                   role="button"
                   tabIndex={0}
@@ -208,7 +194,7 @@ export function BotProjectsSidebar({
                     }
                   }}
                 >
-                  <span className="flex-1 truncate text-[#0F172A]">{project.name}</span>
+                  <span className="flex-1 truncate">{project.name}</span>
                   <button
                     type="button"
                     onClick={(event) => {
@@ -227,17 +213,7 @@ export function BotProjectsSidebar({
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-[#0F172A]">Conversation :</span>
-            <button
-              type="button"
-              onClick={() => onNewConversation(activeProjectId)}
-              className="h-8 w-8 rounded-full bg-white/80 text-[#0F172A] shadow-sm transition hover:bg-white"
-              aria-label="New conversation"
-            >
-              <Plus size={16} className="mx-auto" />
-            </button>
-          </div>
+          <span className="text-base font-semibold text-[#0F172A]">Conversation :</span>
           {activeProject && (
             <p className="mt-2 text-xs text-[#64748B]">Project: {activeProject.name}</p>
           )}
@@ -252,10 +228,10 @@ export function BotProjectsSidebar({
               conversations.map((conversation) => (
                 <div
                   key={conversation.id}
-                  className={`group flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
+                  className={`group flex items-center gap-2 px-1 py-1 text-[15px] ${
                     activeConversationId === conversation.id
-                      ? "bg-white shadow-sm"
-                      : "hover:bg-white/70"
+                      ? "font-semibold text-[#0F172A]"
+                      : "text-[#0F172A] hover:text-[#1F5ED7]"
                   }`}
                   role="button"
                   tabIndex={0}
@@ -275,8 +251,7 @@ export function BotProjectsSidebar({
                     }
                   }}
                 >
-                  <MessageSquare size={14} className="text-[#94A3B8]" />
-                  <span className="flex-1 truncate text-[#0F172A]">{conversation.title}</span>
+                  <span className="flex-1 truncate">{conversation.title}</span>
                   <button
                     type="button"
                     onClick={(event) => {

@@ -10,7 +10,6 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "lms-courses") return "courses";
   if (segment === "lms-calendar") return "calendar";
   if (segment === "lms-grades") return "grades";
-  if (segment === "lms-assignments" || segment === "lms-groups") return "courses";
   if (segment === "assigned-tests") return "tests";
   if (segment === "practice") return sub === "courses" ? "courses" : "tests";
   if (segment === "quiz") return "tests";
