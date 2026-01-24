@@ -319,7 +319,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-2">
           <div className="flex items-center gap-4">
-            <img src="/logo.svg" alt="EFAIX" className="w-auto" style={{ height: "14px" }} />
+            <img src="/logo.svg" alt="EFAIX" className="w-auto" style={{ height: "28px" }} />
 
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 min-w-max">
