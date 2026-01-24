@@ -363,7 +363,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                       <div
                         key={key}
                         className={`relative ${idx === 0 ? "" : "border-l border-[#E2E8F0]"}`}
-                        style={{ height: `${gridHeight}px` }}
+                        style={{ height: `${gridHeight}px`, borderLeftWidth: idx === 0 ? undefined : "1px" }}
                       >
                         {list.map((event) => {
                           if (!event.start_at || !event.end_at) return null;
