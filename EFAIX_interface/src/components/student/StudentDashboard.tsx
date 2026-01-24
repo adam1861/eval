@@ -108,6 +108,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const leagueDaysLeft = gamification?.league_days_left ?? 2;
   const leagueTarget = gamification?.next_rank ?? "next rank";
   const streakWeekLabels = ["M", "T", "W", "T", "F", "S", "S"];
+  const continueItem = overview?.continue || null;
   const primaryPlan = plan[0];
   const pickUpTitle = continueItem?.title || primaryPlan?.label || "Start a practice session";
   const pickUpSubtitle = continueItem?.type
@@ -147,7 +148,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
       locked: true,
     },
   ];
-  const continueItem = overview?.continue || null;
   const lmsUpcoming = useMemo(() => lmsEvents.slice(0, 3), [lmsEvents]);
 
   const formatDate = (value?: string) => {
