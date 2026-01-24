@@ -293,7 +293,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     { id: "support", label: "Support", icon: Headphones },
   ];
 
-  const showComms = role !== "superadmin";
+  const showComms = lmsEnabled;
   const badge = (value: number) =>
     value > 0 ? (
       <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-[var(--efaix-badge)] text-[10px] leading-[18px] text-white text-center font-semibold px-1">
@@ -317,9 +317,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
         animate={{ y: 0, opacity: 1 }}
         className="bg-[var(--efaix-surface)] border-b-[3px] border-[var(--efaix-line)]"
       >
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-2">
           <div className="flex items-center gap-4">
-            <img src="/logo.svg" alt="EFAIX" className="h-9 w-auto" />
+            <img src="/logo.svg" alt="EFAIX" className="h-7 w-auto" />
 
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 min-w-max">
