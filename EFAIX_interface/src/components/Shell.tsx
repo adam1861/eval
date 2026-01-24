@@ -377,6 +377,12 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
               <div className="flex items-center gap-2 min-w-max">
                 {items.map((item) => {
                   const isActive = resolvedActiveNav === item.id;
+                  const activeStyle = isActive
+                    ? {
+                        backgroundColor: "var(--efaix-blue-soft)",
+                        color: "var(--efaix-blue)",
+                      }
+                    : undefined;
                   return (
                     <button
                       key={item.id}
@@ -385,10 +391,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       onPointerDown={() => prefetchFor(item.id)}
                       onMouseEnter={() => prefetchFor(item.id)}
                       onFocus={() => prefetchFor(item.id)}
+                      style={activeStyle}
                       className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                        isActive
-                          ? "bg-[var(--efaix-blue-soft)] text-[var(--efaix-blue)]"
-                          : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
+                        isActive ? "" : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
                       }`}
                     >
                       {item.label}
@@ -510,16 +515,21 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
             <div className="flex items-center gap-2 min-w-max">
               {items.map((item) => {
                 const isActive = resolvedActiveNav === item.id;
+                const activeStyle = isActive
+                  ? {
+                      backgroundColor: "var(--efaix-blue-soft)",
+                      color: "var(--efaix-blue)",
+                    }
+                  : undefined;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => onNavClick(item.id)}
                     onPointerDown={() => prefetchFor(item.id)}
+                    style={activeStyle}
                     className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                      isActive
-                        ? "bg-[var(--efaix-blue-soft)] text-[var(--efaix-blue)]"
-                        : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
+                      isActive ? "" : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
                     }`}
                   >
                     {item.label}
