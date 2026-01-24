@@ -16,6 +16,15 @@ export interface CalendarEvent {
   teacher_names?: string[];
   class_ids?: string[];
   teacher_ids?: string[];
+  visibility?: string;
+  status?: string;
+  archived_at?: string | null;
+  archived?: boolean;
+  is_archived?: boolean;
+  is_shared?: boolean;
+  is_public?: boolean;
+  shared?: boolean;
+  public?: boolean;
 }
 
 interface CalendarViewProps {
@@ -28,11 +37,10 @@ interface CalendarViewProps {
 }
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MINI_WEEKDAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const FILTERS = ["All Event", "Shared", "Public", "Archived"] as const;
 const START_HOUR = 9;
-const END_HOUR = 18;
-const HOUR_HEIGHT = 88;
+const END_HOUR = 16;
+const HOUR_HEIGHT = 96;
 
 function startOfDay(date: Date) {
   const d = new Date(date);
@@ -50,11 +58,6 @@ function getWeekStart(date: Date) {
   const d = startOfDay(date);
   const dayIndex = (d.getDay() + 6) % 7;
   return addDays(d, -dayIndex);
-}
-
-function getSundayWeekStart(date: Date) {
-  const d = startOfDay(date);
-  return addDays(d, -d.getDay());
 }
 
 function formatTimeRange(start?: string, end?: string) {
@@ -79,29 +82,27 @@ function eventAccent(eventType?: string) {
   return "border-[#6366F1] text-[#4F46E5]";
 }
 
-function labelForEvent(event: CalendarEvent, role: CalendarViewProps["role"]) {
-  const teachers = event.teacher_names?.length ? event.teacher_names.join(", ") : "";
-  const classes = event.class_names?.length ? event.class_names.join(", ") : "";
-  const parts: string[] = [];
-  if (event.course_title) parts.push(event.course_title);
-  if (role === "student" && teachers) parts.push(`Teacher: ${teachers}`);
-  if (role !== "student" && classes) parts.push(`Class: ${classes}`);
-  if (role === "admin" || role === "superadmin") {
-    if (teachers) parts.push(`Teacher: ${teachers}`);
-  }
-  if (event.location) parts.push(event.location);
-  return parts.filter(Boolean).join(" • ");
+function matchesFilter(event: CalendarEvent, filter: (typeof FILTERS)[number]) {
+  if (filter === "All Event") return true;
+  const normalizedVisibility = String(event.visibility || event.status || event.event_type || "").toLowerCase();
+  const isArchived = Boolean(event.archived || event.is_archived || event.archived_at) || normalizedVisibility === "archived";
+  const isShared = Boolean(event.is_shared || event.shared) || normalizedVisibility === "shared";
+  const isPublic = Boolean(event.is_public || event.public) || normalizedVisibility === "public";
+
+  if (filter === "Archived") return isArchived;
+  if (filter === "Shared") return isShared;
+  if (filter === "Public") return isPublic;
+  return false;
 }
 
-export function CalendarView({ events, view, onViewChange, selectedDate, onDateChange, role }: CalendarViewProps) {
+export function CalendarView({ events, view, onViewChange, selectedDate, onDateChange }: CalendarViewProps) {
   const [activeFilter, setActiveFilter] = useState<(typeof FILTERS)[number]>("All Event");
   const weekStart = useMemo(() => getWeekStart(selectedDate), [selectedDate]);
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, idx) => addDays(weekStart, idx)), [weekStart]);
-  const miniMonthCells = useMemo(() => {
-    const first = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
-    const monthStart = getSundayWeekStart(first);
-    return Array.from({ length: 42 }, (_, idx) => addDays(monthStart, idx));
-  }, [selectedDate]);
+  const filteredEvents = useMemo(
+    () => events.filter((event) => matchesFilter(event, activeFilter)),
+    [events, activeFilter],
+  );
 
   const monthCells = useMemo(() => {
     const first = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
@@ -111,7 +112,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
 
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
-    events.forEach((event) => {
+    filteredEvents.forEach((event) => {
       if (!event.start_at) return;
       const key = toDateKey(new Date(event.start_at));
       const list = map.get(key) || [];
@@ -120,16 +121,8 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
     });
     map.forEach((list) => list.sort((a, b) => String(a.start_at).localeCompare(String(b.start_at))));
     return map;
-  }, [events]);
+  }, [filteredEvents]);
 
-  const currentDayEvents = useMemo(() => {
-    const key = toDateKey(selectedDate);
-    return eventsByDay.get(key) || [];
-  }, [eventsByDay, selectedDate]);
-
-  const focusedEvent = currentDayEvents[0];
-  const selectedMonthShort = selectedDate.toLocaleDateString(undefined, { month: "short" }).toUpperCase();
-  const selectedFullDate = selectedDate.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
   const selectedWeekday = selectedDate.toLocaleDateString(undefined, { weekday: "long" });
   const timeSlots = useMemo(() => Array.from({ length: END_HOUR - START_HOUR }, (_, idx) => START_HOUR + idx), []);
   const gridHeight = timeSlots.length * HOUR_HEIGHT;
@@ -168,121 +161,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-[#E2E8F0] p-4">
-            <div className="flex items-center gap-4">
-              <div className="h-[72px] w-[72px] overflow-hidden rounded-2xl border border-[#E2E8F0]">
-                <div className="bg-[#EF4444] py-1 text-center text-[11px] font-semibold text-white">
-                  {selectedMonthShort}
-                </div>
-                <div className="flex h-[46px] items-center justify-center text-2xl font-semibold text-[#0F172A]">
-                  {selectedDate.getDate()}
-                </div>
-              </div>
-              <div>
-                <p className="text-lg font-semibold text-[#0F172A]">{selectedFullDate}</p>
-                <p className="text-sm text-[#64748B]">{selectedWeekday}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E2E8F0] p-4">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => onDateChange(new Date(selectedDate.getFullYear(), selectedDate.getMonth() - 1, 1))}
-                className="h-8 w-8 rounded-full border border-[#E2E8F0] text-[#64748B]"
-              >
-                {"<"}
-              </button>
-              <p className="text-sm font-semibold text-[#0F172A]">
-                {selectedDate.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
-              </p>
-              <button
-                type="button"
-                onClick={() => onDateChange(new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 1))}
-                className="h-8 w-8 rounded-full border border-[#E2E8F0] text-[#64748B]"
-              >
-                {">"}
-              </button>
-            </div>
-            <div className="mt-4 grid grid-cols-7 text-center text-[11px] text-[#94A3B8]">
-              {MINI_WEEKDAY_LABELS.map((label) => (
-                <span key={label}>{label}</span>
-              ))}
-            </div>
-            <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs">
-              {miniMonthCells.map((day) => {
-                const key = toDateKey(day);
-                const isCurrentMonth = day.getMonth() === selectedDate.getMonth();
-                const isSelected = key === toDateKey(selectedDate);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => onDateChange(day)}
-                    className={`h-8 rounded-full ${
-                      isSelected
-                        ? "bg-[#0F172A] text-white"
-                        : isCurrentMonth
-                          ? "text-[#0F172A] hover:bg-[#F1F5F9]"
-                          : "text-[#94A3B8]"
-                    }`}
-                  >
-                    {day.getDate()}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#E2E8F0] p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-[#0F172A]">
-                {focusedEvent ? focusedEvent.title : "No event selected"}
-              </p>
-              {focusedEvent && (
-                <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${eventAccent(focusedEvent.event_type)}`}>
-                  {focusedEvent.event_type || "course"}
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-xs text-[#64748B]">
-              {focusedEvent ? formatTimeRange(focusedEvent.start_at, focusedEvent.end_at) : "Pick a date to see details."}
-            </p>
-            {focusedEvent && (
-              <>
-                <p className="mt-4 text-xs font-semibold text-[#0F172A]">About this event</p>
-                <p className="mt-2 text-xs text-[#64748B]">
-                  {focusedEvent.description || labelForEvent(focusedEvent, role) || "No description shared yet."}
-                </p>
-              </>
-            )}
-            <div className="mt-4 flex items-center gap-2 text-xs text-[#94A3B8]">
-              <span className="rounded-full border border-[#F87171] px-2 py-1 text-[10px] text-[#EF4444]">
-                10 min before
-              </span>
-              <span>{focusedEvent ? selectedWeekday : "No reminder set"}</span>
-            </div>
-            <div className="mt-4 border-t border-[#E2E8F0] pt-4">
-              <p className="text-xs font-semibold text-[#0F172A]">Are you coming?</p>
-              <div className="mt-3 flex gap-2">
-                <button type="button" className="rounded-xl bg-[#0F172A] px-3 py-2 text-xs font-semibold text-white">
-                  Yes
-                </button>
-                <button type="button" className="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs text-[#64748B]">
-                  Don't know yet
-                </button>
-                <button type="button" className="rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs text-[#64748B]">
-                  No
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-6">
+      <div className="mt-6 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -404,7 +283,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                 <div className="w-[72px] pr-2 text-right">
                   {timeSlots.map((hour) => (
                     <div key={hour} className="pt-2 text-xs text-[#94A3B8]" style={{ height: `${HOUR_HEIGHT}px` }}>
-                      {new Date(2024, 0, 1, hour).toLocaleTimeString([], { hour: "numeric" })}
+                      {String(hour).padStart(2, "0")}
                     </div>
                   ))}
                 </div>
@@ -413,7 +292,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                     {timeSlots.map((hour, idx) => (
                       <div
                         key={hour}
-                        className="border-t border-[#E2E8F0]"
+                        className="absolute left-0 right-0 border-t border-[#E2E8F0]"
                         style={{ top: `${idx * HOUR_HEIGHT}px` }}
                       />
                     ))}
