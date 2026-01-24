@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Target, Sparkles, Flame, Brain, Clock } from "lucide-react";
+import { BookOpen, Target, Sparkles, Flame, Clock } from "lucide-react";
 import { Hero } from "../Hero";
 import { Card } from "../Card";
 import { Button } from "../Button";
@@ -8,7 +8,7 @@ import { api, lmsApi, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { Skeleton, SkeletonPlanAction, SkeletonChart } from "../LoadingSkeleton";
+import { Skeleton, SkeletonPlanAction } from "../LoadingSkeleton";
 
 interface StudentDashboardProps {
   onNavigate: (page: string) => void;
@@ -109,43 +109,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const leagueTarget = gamification?.next_rank ?? "next rank";
   const streakWeekLabels = ["M", "T", "W", "T", "F", "S", "S"];
   const continueItem = overview?.continue || null;
-  const progress = useMemo(() => {
-    const raw = Array.isArray(overview?.progress) ? overview.progress : [];
-    return raw.filter((p: any) => typeof p?.date === "string");
-  }, [overview]);
-
-  const progressMax = useMemo(() => {
-    const values = progress.map((p: any) => (typeof p?.questions === "number" ? p.questions : 0));
-    return Math.max(1, ...values);
-  }, [progress]);
-
-  const weeklySummary = useMemo(() => {
-    let totalQuestions = 0;
-    let totalCorrect = 0;
-    let weightedMasterySum = 0;
-    let masteryWeight = 0;
-
-    for (const day of progress) {
-      const questions = typeof day?.questions === "number" ? day.questions : 0;
-      const correct = typeof day?.correct === "number" ? day.correct : 0;
-      const masteryVal = typeof day?.mastery === "number" ? day.mastery : 0;
-      totalQuestions += questions;
-      totalCorrect += correct;
-      if (questions > 0) {
-        weightedMasterySum += masteryVal * questions;
-        masteryWeight += questions;
-      }
-    }
-
-    const accuracy = totalQuestions > 0 ? (totalCorrect / totalQuestions) * 100 : null;
-    const avgMastery = masteryWeight > 0 ? weightedMasterySum / masteryWeight : null;
-    return {
-      totalQuestions,
-      accuracy: accuracy != null ? Math.round(accuracy) : null,
-      avgMastery: avgMastery != null ? Math.round(avgMastery) : null,
-    };
-  }, [progress]);
-
   const lmsUpcoming = useMemo(() => lmsEvents.slice(0, 3), [lmsEvents]);
 
   const formatDate = (value?: string) => {
@@ -533,102 +496,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
           )}
         </Card>
 
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl">Consistency</h3>
-            <Flame className="text-[#F97316]" size={18} />
-          </div>
-          {loading ? (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-8 w-16" />
-                </div>
-                <div className="text-right space-y-1">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-4 w-20" />
-                </div>
-              </div>
-              <Skeleton className="h-8 w-32 rounded-lg" />
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-[#9CA3AF]">Current streak</p>
-                  <p className="text-3xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {streak?.days ?? 0} days
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-[#9CA3AF]">Last active</p>
-                  <p className="text-sm">{formatDate(streak?.last_active_at)}</p>
-                </div>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => onNavigate("practice")}>
-                Keep streak alive
-              </Button>
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl">Progress (7 days)</h3>
-            <Brain className="text-[#4169E1]" size={18} />
-          </div>
-          {loading ? (
-            <SkeletonChart />
-          ) : weeklySummary.totalQuestions === 0 ? (
-            <div className="text-sm text-[#9CA3AF]">No recent activity yet.</div>
-          ) : (
-            <>
-              <p className="text-xs text-[#9CA3AF] mb-3">
-                {weeklySummary.totalQuestions} questions
-                {weeklySummary.avgMastery != null ? ` • ${weeklySummary.avgMastery}% avg mastery` : ""}
-                {weeklySummary.accuracy != null ? ` • ${weeklySummary.accuracy}% accuracy` : ""}
-              </p>
-              <div className="flex items-end gap-2 h-24">
-                {progress.map((day: any, idx: number) => {
-                  const questions = typeof day?.questions === "number" ? day.questions : 0;
-                  const correct = typeof day?.correct === "number" ? day.correct : 0;
-                  const masteryVal = typeof day?.mastery === "number" ? day.mastery : 0;
-                  const accuracy = questions > 0 ? Math.round((correct / questions) * 100) : 0;
-                  const height = questions > 0 ? Math.max(12, (questions / progressMax) * 96) : 12;
-                  const dateStr = typeof day?.date === "string" ? day.date : "";
-                  const dateLabel = dateStr.length >= 5 ? dateStr.slice(5) : dateStr;
-
-                  return (
-                    <Tooltip key={dateStr || idx}>
-                      <TooltipTrigger asChild>
-                        <div className="flex-1 flex flex-col items-center gap-2 cursor-default">
-                          <div
-                            className={
-                              questions > 0
-                                ? "w-full rounded-lg bg-[#1865c1]"
-                                : "w-full rounded-lg bg-[#1865c1]/10"
-                            }
-                            style={{ height }}
-                          />
-                          <span className="text-[10px] text-[#9CA3AF]">{dateLabel}</span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <div className="text-xs">
-                          <div className="font-semibold">{dateStr}</div>
-                          <div>Questions: {questions}</div>
-                          <div>Accuracy: {accuracy}%</div>
-                          <div>Avg mastery: {Math.round(masteryVal)}%</div>
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </Card>
       </div>
     </div>
   );
