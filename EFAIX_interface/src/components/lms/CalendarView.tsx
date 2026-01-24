@@ -233,7 +233,10 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
 
         {view === "month" ? (
           <div className="rounded-2xl border border-[#E2E8F0] p-4">
-            <div className="grid grid-cols-7 gap-2 text-xs">
+            <div
+              className="grid gap-2 text-xs"
+              style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}
+            >
               {WEEKDAY_LABELS.map((label) => (
                 <div key={label} className="text-center text-[#94A3B8]">
                   {label}
@@ -296,7 +299,7 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
             )}
             <div
               className="mt-4 grid"
-              style={{ gridTemplateColumns: `72px repeat(${scheduleDays.length}, minmax(0, 1fr))` }}
+              style={{ display: "grid", gridTemplateColumns: `72px repeat(${scheduleDays.length}, minmax(0, 1fr))` }}
             >
               <div />
               {scheduleDays.map((day, idx) => (
@@ -342,7 +345,11 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                 </div>
                 <div
                   className="relative grid gap-2"
-                  style={{ gridTemplateColumns: `repeat(${scheduleDays.length}, minmax(0, 1fr))`, height: `${gridHeight}px` }}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: `repeat(${scheduleDays.length}, minmax(0, 1fr))`,
+                    height: `${gridHeight}px`,
+                  }}
                 >
                   {scheduleDays.map((day, idx) => {
                     const key = toDateKey(day);
