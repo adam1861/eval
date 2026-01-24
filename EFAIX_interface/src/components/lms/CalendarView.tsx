@@ -74,15 +74,15 @@ function toDateKey(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function eventAccent(eventType?: string) {
+function eventColors(eventType?: string) {
   const type = String(eventType || "course").toLowerCase();
   if (type === "exam") {
-    return "border-[#FCA5A5] bg-[#FEE2E2]";
+    return { bg: "#FEE2E2", border: "#FCA5A5" };
   }
   if (type === "course") {
-    return "border-[#86EFAC] bg-[#DCFCE7]";
+    return { bg: "#DCFCE7", border: "#86EFAC" };
   }
-  return "border-[#C4B5FD] bg-[#EDE9FE]";
+  return { bg: "#EDE9FE", border: "#C4B5FD" };
 }
 
 function matchesFilter(event: CalendarEvent, filter: (typeof FILTERS)[number]) {
@@ -268,14 +268,18 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                       {day.getDate()}
                     </p>
                     <div className="mt-2 space-y-1">
-                      {list.slice(0, 2).map((event) => (
-                        <div
-                          key={event.id}
-                          className={`rounded-lg border px-2 py-1 text-[10px] ${eventAccent(event.event_type)}`}
-                        >
-                          <p className="truncate font-semibold">{event.title}</p>
-                        </div>
-                      ))}
+                      {list.slice(0, 2).map((event) => {
+                        const colors = eventColors(event.event_type);
+                        return (
+                          <div
+                            key={event.id}
+                            className="rounded-lg border px-2 py-1 text-[10px]"
+                            style={{ backgroundColor: colors.bg, borderColor: colors.border }}
+                          >
+                            <p className="truncate font-semibold text-[#0F172A]">{event.title}</p>
+                          </div>
+                        );
+                      })}
                       {list.length > 2 && (
                         <p className="text-[10px] text-[#64748B]">+{list.length - 2} more</p>
                       )}
@@ -376,18 +380,24 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                           const endMinutes = (end.getHours() - START_HOUR) * 60 + end.getMinutes();
                           const clampedStart = Math.max(0, Math.min(totalMinutes - 30, startMinutes));
                           const clampedEnd = Math.max(clampedStart + 30, Math.min(totalMinutes, endMinutes));
-                          const top = (clampedStart / 60) * HOUR_HEIGHT;
-                          const height = ((clampedEnd - clampedStart) / 60) * HOUR_HEIGHT;
-                          return (
-                            <div
-                              key={event.id}
-                              className={`absolute left-0 right-0 rounded-xl border p-2 text-[11px] shadow-sm ${eventAccent(event.event_type)}`}
-                              style={{ top: `${top}px`, height: `${height}px` }}
-                            >
-                              <p className="font-semibold leading-tight text-[#0F172A]">{event.title}</p>
-                              <p className="mt-1 text-[10px] text-[#0F172A]">
-                                {formatTimeRange(event.start_at, event.end_at)}
-                              </p>
+                            const top = (clampedStart / 60) * HOUR_HEIGHT;
+                            const height = ((clampedEnd - clampedStart) / 60) * HOUR_HEIGHT;
+                            const colors = eventColors(event.event_type);
+                            return (
+                              <div
+                                key={event.id}
+                                className="absolute left-0 right-0 rounded-xl border p-2 text-[11px] shadow-sm"
+                                style={{
+                                  top: `${top}px`,
+                                  height: `${height}px`,
+                                  backgroundColor: colors.bg,
+                                  borderColor: colors.border,
+                                }}
+                              >
+                                <p className="font-semibold leading-tight text-[#0F172A]">{event.title}</p>
+                                <p className="mt-1 text-[10px] text-[#0F172A]">
+                                  {formatTimeRange(event.start_at, event.end_at)}
+                                </p>
                             </div>
                           );
                         })}
