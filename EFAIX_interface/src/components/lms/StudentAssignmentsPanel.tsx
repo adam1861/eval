@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Card } from "../../components/Card";
-import { Button } from "../../components/Button";
-import { TextArea } from "../../components/Input";
-import { Modal } from "../../components/Modal";
-import { useToast } from "../../components/Toast";
+import { Card } from "../Card";
+import { Button } from "../Button";
+import { TextArea } from "../Input";
+import { Modal } from "../Modal";
+import { useToast } from "../Toast";
 import { lmsApi, lmsApiUrl } from "../../utils/api";
 
 interface Assignment {
@@ -30,7 +30,7 @@ interface Submission {
   attempt_count?: number | null;
 }
 
-export function StudentLmsAssignmentsPage() {
+export function StudentAssignmentsPanel() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [activeAssignment, setActiveAssignment] = useState<Assignment | null>(null);
   const [submission, setSubmission] = useState<Submission | null>(null);
@@ -124,11 +124,10 @@ export function StudentLmsAssignmentsPage() {
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
+    <section id="assignments" className="space-y-4 scroll-mt-24">
       <div>
-        <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8]">Student</p>
-        <h1 className="text-3xl font-semibold text-[#0F172A]">Assignments</h1>
-        <p className="text-[#64748B] mt-2">Stay on top of upcoming tasks and due dates.</p>
+        <h2 className="text-xl font-semibold text-[#0F172A]">Assignments</h2>
+        <p className="text-sm text-[#64748B]">Stay on top of upcoming tasks and due dates.</p>
       </div>
 
       <div className="grid gap-4">
@@ -225,6 +224,6 @@ export function StudentLmsAssignmentsPage() {
           )}
         </div>
       </Modal>
-    </div>
+    </section>
   );
 }

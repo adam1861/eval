@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "../../components/Button";
-import { Card } from "../../components/Card";
-import { Input, Select } from "../../components/Input";
+import { Button } from "../Button";
+import { Card } from "../Card";
+import { Input, Select } from "../Input";
 import { useAuth } from "../../auth/AuthContext";
 import { lmsApi } from "../../utils/api";
 
@@ -33,7 +33,7 @@ interface Assignment {
   title: string;
 }
 
-export function LmsGroupsPage() {
+export function LmsGroupsPanel() {
   const { user } = useAuth();
   const canManage = ["teacher", "admin", "superadmin"].includes(String(user?.role || ""));
   const [courses, setCourses] = useState<Course[]>([]);
@@ -162,13 +162,10 @@ export function LmsGroupsPage() {
   );
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8]">LMS</p>
-          <h1 className="text-3xl font-semibold text-[#0F172A]">Groups & teams</h1>
-          <p className="text-[#64748B] mt-2">Manage collaborative groups and team assignments.</p>
-        </div>
+    <section id="groups" className="space-y-4 scroll-mt-24">
+      <div>
+        <h2 className="text-xl font-semibold text-[#0F172A]">Groups & teams</h2>
+        <p className="text-sm text-[#64748B]">Manage collaborative groups and team assignments.</p>
       </div>
 
       <Card>
@@ -185,12 +182,10 @@ export function LmsGroupsPage() {
           <h3 className="text-sm font-semibold text-[#0F172A]">Groups</h3>
           {canManage && (
             <div className="mt-3 space-y-2">
-              <Input
-                value={groupName}
-                onChange={(e) => setGroupName(e.target.value)}
-                placeholder="New group name"
-              />
-              <Button variant="secondary" onClick={createGroup}>Create group</Button>
+              <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="New group name" />
+              <Button variant="secondary" onClick={createGroup}>
+                Create group
+              </Button>
             </div>
           )}
           <div className="mt-4 space-y-2">
@@ -204,10 +199,7 @@ export function LmsGroupsPage() {
                     group.id === selectedGroupId ? "border-[#1865c1] bg-[#EEF5FF]" : "border-[#E2E8F0]"
                   }`}
                 >
-                  <button
-                    className="text-left"
-                    onClick={() => setSelectedGroupId(group.id)}
-                  >
+                  <button className="text-left" onClick={() => setSelectedGroupId(group.id)}>
                     {group.name}
                   </button>
                   {canManage && (
@@ -233,7 +225,9 @@ export function LmsGroupsPage() {
                       onChange={(e) => setMemberEmail(e.target.value)}
                       placeholder="Student email"
                     />
-                    <Button variant="secondary" onClick={addMember}>Add</Button>
+                    <Button variant="secondary" onClick={addMember}>
+                      Add
+                    </Button>
                   </div>
                 )}
                 <div className="mt-4 space-y-2">
@@ -241,7 +235,10 @@ export function LmsGroupsPage() {
                     <p className="text-sm text-[#94A3B8]">No members yet.</p>
                   ) : (
                     members.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm">
+                      <div
+                        key={member.id}
+                        className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm"
+                      >
                         <div>
                           <p className="text-[#0F172A]">{member.user?.full_name || member.user?.email}</p>
                           <p className="text-xs text-[#94A3B8]">{member.user?.role}</p>
@@ -296,6 +293,6 @@ export function LmsGroupsPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

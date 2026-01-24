@@ -6,6 +6,8 @@ import { lmsApi } from "../../utils/api";
 import { CourseMaterialsPanel } from "../../components/lms/CourseMaterialsPanel";
 import { EnrollmentsPanel } from "../../components/lms/EnrollmentsPanel";
 import { CourseStructurePanel } from "../../components/lms/CourseStructurePanel";
+import { LmsGroupsPanel } from "../../components/lms/GroupsPanel";
+import { TeacherAssignmentsPanel } from "../../components/lms/TeacherAssignmentsPanel";
 
 interface Course {
   id: string;
@@ -261,6 +263,8 @@ export function TeacherLmsCoursesPage() {
           <CourseMaterialsPanel courses={courses} canUpload />
           <EnrollmentsPanel courses={courses} />
           <CourseStructurePanel courses={courses} />
+          <TeacherAssignmentsPanel />
+          <LmsGroupsPanel />
         </>
       )}
     </div>

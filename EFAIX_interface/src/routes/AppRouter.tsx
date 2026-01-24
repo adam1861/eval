@@ -52,9 +52,6 @@ const TeacherReportsClassPage = lazy(() =>
 const TeacherLmsCoursesPage = lazy(() =>
   import("../pages/teacher/LmsCoursesPage").then((m) => ({ default: m.TeacherLmsCoursesPage })),
 );
-const TeacherLmsAssignmentsPage = lazy(() =>
-  import("../pages/teacher/LmsAssignmentsPage").then((m) => ({ default: m.TeacherLmsAssignmentsPage })),
-);
 const TeacherLmsGradebookPage = lazy(() =>
   import("../pages/teacher/LmsGradebookPage").then((m) => ({ default: m.TeacherLmsGradebookPage })),
 );
@@ -86,9 +83,6 @@ const WeaknessPage = lazy(() => import("../pages/student/WeaknessPage").then((m)
 const StudentLmsCoursesPage = lazy(() =>
   import("../pages/student/LmsCoursesPage").then((m) => ({ default: m.StudentLmsCoursesPage })),
 );
-const StudentLmsAssignmentsPage = lazy(() =>
-  import("../pages/student/LmsAssignmentsPage").then((m) => ({ default: m.StudentLmsAssignmentsPage })),
-);
 const StudentLmsGradesPage = lazy(() =>
   import("../pages/student/LmsGradesPage").then((m) => ({ default: m.StudentLmsGradesPage })),
 );
@@ -104,12 +98,6 @@ const SubscriptionPage = lazy(() => import("../pages/shared/SubscriptionPage").t
 const LmsMessagesPage = lazy(() => import("../pages/shared/LmsMessagesPage").then((m) => ({ default: m.LmsMessagesPage })));
 const LmsNotificationsPage = lazy(() =>
   import("../pages/shared/LmsNotificationsPage").then((m) => ({ default: m.LmsNotificationsPage })),
-);
-const LmsGroupsPage = lazy(() =>
-  import("../pages/shared/LmsGroupsPage").then((m) => ({ default: m.LmsGroupsPage })),
-);
-const LmsTeacherEvaluationsPage = lazy(() =>
-  import("../pages/shared/LmsTeacherEvaluationsPage").then((m) => ({ default: m.LmsTeacherEvaluationsPage })),
 );
 
 function RouteFallback() {
@@ -141,11 +129,10 @@ export function AppRouter() {
               <Route element={<RequireLmsPlan />}>
                 <Route path="lms-dashboard" element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="lms-courses" element={<AdminLmsCoursesPage />} />
-                <Route path="lms-groups" element={<LmsGroupsPage />} />
                 <Route path="lms-calendar" element={<AdminLmsCalendarPage />} />
-                <Route path="lms-evaluations" element={<LmsTeacherEvaluationsPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
+                <Route path="lms-groups" element={<Navigate to="/admin/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
@@ -181,14 +168,13 @@ export function AppRouter() {
               <Route element={<RequireLmsPlan />}>
                 <Route path="lms-dashboard" element={<Navigate to="/teacher/dashboard" replace />} />
                 <Route path="lms-courses" element={<TeacherLmsCoursesPage />} />
-                <Route path="lms-groups" element={<LmsGroupsPage />} />
-                <Route path="lms-assignments" element={<TeacherLmsAssignmentsPage />} />
                 <Route path="lms-gradebook" element={<TeacherLmsGradebookPage />} />
                 <Route path="lms-calendar" element={<TeacherLmsCalendarPage />} />
                 <Route path="lms-analytics" element={<TeacherLmsAnalyticsPage />} />
-                <Route path="lms-evaluations" element={<LmsTeacherEvaluationsPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
+                <Route path="lms-groups" element={<Navigate to="/teacher/lms-courses" replace />} />
+                <Route path="lms-assignments" element={<Navigate to="/teacher/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
@@ -211,13 +197,12 @@ export function AppRouter() {
               <Route element={<RequireLmsPlan />}>
                 <Route path="lms-dashboard" element={<Navigate to="/student/dashboard" replace />} />
                 <Route path="lms-courses" element={<StudentLmsCoursesPage />} />
-                <Route path="lms-groups" element={<LmsGroupsPage />} />
-                <Route path="lms-assignments" element={<StudentLmsAssignmentsPage />} />
                 <Route path="lms-grades" element={<StudentLmsGradesPage />} />
                 <Route path="lms-calendar" element={<StudentLmsCalendarPage />} />
-                <Route path="lms-evaluations" element={<LmsTeacherEvaluationsPage />} />
                 <Route path="lms-messages" element={<LmsMessagesPage />} />
                 <Route path="lms-notifications" element={<LmsNotificationsPage />} />
+                <Route path="lms-groups" element={<Navigate to="/student/lms-courses" replace />} />
+                <Route path="lms-assignments" element={<Navigate to="/student/lms-courses" replace />} />
               </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />

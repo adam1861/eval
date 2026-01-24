@@ -5,6 +5,8 @@ import { Input } from "../../components/Input";
 import { lmsApi } from "../../utils/api";
 import { CourseMaterialsPanel } from "../../components/lms/CourseMaterialsPanel";
 import { CourseContentPanel } from "../../components/lms/CourseContentPanel";
+import { LmsGroupsPanel } from "../../components/lms/GroupsPanel";
+import { StudentAssignmentsPanel } from "../../components/lms/StudentAssignmentsPanel";
 
 interface Course {
   id: string;
@@ -106,6 +108,8 @@ export function StudentLmsCoursesPage() {
         <>
           <CourseContentPanel courses={courses} />
           <CourseMaterialsPanel courses={courses} />
+          <StudentAssignmentsPanel />
+          <LmsGroupsPanel />
         </>
       )}
     </div>

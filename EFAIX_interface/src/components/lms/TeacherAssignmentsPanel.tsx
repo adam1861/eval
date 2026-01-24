@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Card } from "../../components/Card";
-import { Button } from "../../components/Button";
-import { Input, Select, TextArea } from "../../components/Input";
-import { Modal } from "../../components/Modal";
+import { Card } from "../Card";
+import { Button } from "../Button";
+import { Input, Select, TextArea } from "../Input";
+import { Modal } from "../Modal";
 import { lmsApi } from "../../utils/api";
 
 interface Course {
@@ -36,7 +36,7 @@ interface Submission {
   feedback?: string | null;
 }
 
-export function TeacherLmsAssignmentsPage() {
+export function TeacherAssignmentsPanel() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -197,12 +197,11 @@ export function TeacherLmsAssignmentsPage() {
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <section id="assignments" className="space-y-4 scroll-mt-24">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8]">Teacher</p>
-          <h1 className="text-3xl font-semibold text-[#0F172A]">Assignments</h1>
-          <p className="text-[#64748B] mt-2">Create, schedule, and track submissions.</p>
+          <h2 className="text-xl font-semibold text-[#0F172A]">Assignments</h2>
+          <p className="text-sm text-[#64748B]">Create, schedule, and track submissions.</p>
         </div>
         <Button onClick={openCreate}>Create assignment</Button>
       </div>
@@ -388,6 +387,6 @@ export function TeacherLmsAssignmentsPage() {
           )}
         </div>
       </Modal>
-    </div>
+    </section>
   );
 }
