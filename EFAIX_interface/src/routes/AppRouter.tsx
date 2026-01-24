@@ -106,7 +106,7 @@ function RouteFallback() {
     <div className="min-h-screen flex items-center justify-center bg-[#F5F7FB]">
       <div className="flex flex-col items-center gap-3">
         <span className="text-sm font-bold text-[#475569]">Loading...</span>
-        <LoadingSpinner size={88} className="text-[#1f5ed7]" />
+        <LoadingSpinner size={88} style={{ color: "#1f5ed7" }} />
       </div>
     </div>
   );
