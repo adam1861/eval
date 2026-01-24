@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Target, Sparkles, Flame, Clock } from "lucide-react";
+import { BookOpen, Target, Sparkles, Flame, Clock, BarChart3, Puzzle, Trophy, GraduationCap, ClipboardCheck, Lock } from "lucide-react";
 import { Hero } from "../Hero";
 import { Card } from "../Card";
 import { Button } from "../Button";
@@ -108,6 +108,45 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const leagueDaysLeft = gamification?.league_days_left ?? 2;
   const leagueTarget = gamification?.next_rank ?? "next rank";
   const streakWeekLabels = ["M", "T", "W", "T", "F", "S", "S"];
+  const primaryPlan = plan[0];
+  const pickUpTitle = continueItem?.title || primaryPlan?.label || "Start a practice session";
+  const pickUpSubtitle = continueItem?.type
+    ? `Next up: ${continueItem.type === "assignment" ? "Assigned test" : "Practice quiz"}`
+    : primaryPlan?.reason
+      ? `Next up: ${primaryPlan.reason}`
+      : "Next up: Home";
+  const pickUpProgress = typeof continueItem?.progress === "number"
+    ? continueItem.progress
+    : typeof primaryPlan?.progress === "number"
+      ? primaryPlan.progress
+      : 1;
+  const learningTrackTitle = continueItem?.course_title || continueItem?.title || primaryPlan?.label || "Learning Path";
+  const quickCards = [
+    {
+      key: "exercises",
+      label: plan[1]?.label || "Exercises",
+      icon: Puzzle,
+      progress: typeof plan[1]?.progress === "number" ? plan[1].progress : 0,
+    },
+    {
+      key: "challenges",
+      label: plan[2]?.label || "Challenges",
+      icon: Trophy,
+      progress: typeof plan[2]?.progress === "number" ? plan[2].progress : 0,
+    },
+    {
+      key: "course",
+      label: plan[3]?.label || "Course",
+      icon: GraduationCap,
+      locked: true,
+    },
+    {
+      key: "tests",
+      label: plan[4]?.label || "Test & Exam",
+      icon: ClipboardCheck,
+      locked: true,
+    },
+  ];
   const continueItem = overview?.continue || null;
   const lmsUpcoming = useMemo(() => lmsEvents.slice(0, 3), [lmsEvents]);
 
@@ -180,39 +219,93 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr,1fr] mb-8">
+      <div className="mb-8">
         <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-xl">Today's Plan</h3>
-              <p className="text-sm text-[#9CA3AF]">1–3 next actions based on your mastery.</p>
-            </div>
-            <Chip variant="info" size="sm">
-              AI Coach
-            </Chip>
+          <div className="flex items-center justify-between">
+            <h3 className="text-2xl font-semibold text-[#0F172A]">My Learning</h3>
           </div>
           {loading ? (
-            <div className="space-y-3">
+            <div className="mt-6 space-y-3">
               <SkeletonPlanAction />
               <SkeletonPlanAction />
             </div>
-          ) : plan.length === 0 ? (
-            <div className="text-sm text-[#9CA3AF]">
+          ) : plan.length === 0 && !continueItem ? (
+            <div className="mt-6 text-sm text-[#9CA3AF]">
               Start a practice quiz to get personalized recommendations.
             </div>
           ) : (
-            <div className="space-y-3">
-              {plan.map((action, idx) => (
-                <div key={action.id || idx} className="glass rounded-xl p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">{action.label}</p>
-                    <p className="text-xs text-[#9CA3AF]">{action.reason}</p>
-                  </div>
-                  <Button variant="primary" size="sm" onClick={() => handlePlanAction(action)}>
-                    Start
-                  </Button>
+            <div className="mt-6 grid gap-6 lg:grid-cols-[300px,1fr]">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center">
+                <div className="mx-auto flex h-44 w-44 items-center justify-center rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+                  <BookOpen size={64} className="text-[#1865c1]" />
                 </div>
-              ))}
+                <p className="mt-6 text-xl font-semibold text-[#0F172A]">{learningTrackTitle}</p>
+                <button className="mt-2 text-sm font-semibold text-[#16A34A]">Change</button>
+                <div className="mt-6 flex items-center justify-center gap-2 text-sm text-[#94A3B8]">
+                  <BarChart3 size={16} />
+                  Beginner level
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="relative rounded-2xl border border-[#22C55E] bg-white p-5">
+                  <span className="absolute -top-3 left-6 rounded-xl bg-[#E2F4E8] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0F172A]">
+                    Pick up where you left off
+                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E2F4E8]">
+                        <BookOpen className="text-[#16A34A]" size={20} />
+                      </div>
+                      <div>
+                        <p className="text-lg font-semibold text-[#0F172A]">{pickUpTitle}</p>
+                        <p className="text-sm text-[#94A3B8]">{pickUpSubtitle}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-[#E2E8F0] text-sm font-semibold text-[#0F172A]">
+                        {pickUpProgress}%
+                      </div>
+                      <button
+                        className="rounded-xl bg-[#16A34A] px-5 py-2 text-sm font-semibold text-white"
+                        onClick={() => {
+                          if (continueItem?.type === "assignment") onStartTest(continueItem.assignment_id);
+                          else if (continueItem?.type === "practice" && onStartPractice) onStartPractice(continueItem.test_id);
+                          else if (primaryPlan) handlePlanAction(primaryPlan);
+                          else onNavigate("practice");
+                        }}
+                      >
+                        Continue
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  {quickCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <div key={card.key} className="flex items-center justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8FAFC]">
+                            <Icon size={18} className="text-[#0F172A]" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-[#0F172A]">{card.label}</p>
+                          </div>
+                        </div>
+                        {card.locked ? (
+                          <Lock size={16} className="text-[#F59E0B]" />
+                        ) : (
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#E2E8F0] text-xs font-semibold text-[#0F172A]">
+                            {card.progress ?? 0}%
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
         </Card>
