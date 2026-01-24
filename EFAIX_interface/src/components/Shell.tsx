@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, ChevronDown, CreditCard, Headphones, LogOut, Mail, Settings, User } from "lucide-react";
 import { prefetchApi } from "../utils/api";
@@ -23,6 +24,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   const menuRef = useRef<HTMLDivElement>(null);
   const isSchoolPlan = planLevel === "school" || planLevel === "school_advanced";
   const lmsEnabled = planLevel === "school_advanced";
+  const location = useLocation();
 
   useEffect(() => {
     // If the user updates their profile photo (or we correct an old cached URL),
@@ -165,8 +167,68 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     return uniq.sort((a, b) => rank(a) - rank(b));
   }, [planAwarePrefetchMap, role]);
 
+  const resolvedActiveNav = useMemo(() => {
+    const segs = location.pathname.split("/").filter(Boolean);
+    const segment = segs[1] || "dashboard";
+    const sub = segs[2] || "";
+
+    if (role === "student") {
+      if (segment === "lms-dashboard") return "dashboard";
+      if (segment === "lms-courses") return "courses";
+      if (segment === "lms-calendar") return "calendar";
+      if (segment === "lms-grades") return "grades";
+      if (segment === "assigned-tests") return "tests";
+      if (segment === "practice") return sub === "courses" ? "courses" : "tests";
+      if (segment === "quiz") return "tests";
+      if (segment === "reports") return "reports";
+      if (segment === "weaknesses" || segment === "EFAIXbot") return "progress";
+      if (segment === "profile" || segment === "subscription") return "";
+      if (segment === "settings" || segment === "support") return "";
+      if (segment === "lms-messages" || segment === "lms-notifications") return "";
+      return "dashboard";
+    }
+
+    if (role === "teacher") {
+      if (segment === "lms-dashboard") return "dashboard";
+      if (segment === "lms-messages" || segment === "lms-notifications") return "";
+      if (segment.startsWith("lms-")) return segment;
+      if (segment === "studio") return "studio";
+      if (segment === "tests") return "tests";
+      if (segment === "reports") return "reports";
+      if (segment === "profile" || segment === "subscription") return "";
+      if (segment === "settings" || segment === "support") return "";
+      return "dashboard";
+    }
+
+    if (role === "admin") {
+      if (segment === "lms-dashboard") return "dashboard";
+      if (segment === "lms-messages" || segment === "lms-notifications") return "";
+      if (segment.startsWith("lms-")) return segment;
+      if (segment === "users") return "users";
+      if (segment === "classes") return "classes";
+      if (segment === "tests") return "tests";
+      if (segment === "reports") return "reports";
+      if (segment === "profile" || segment === "subscription") return "";
+      if (segment === "settings" || segment === "support") return "";
+      return "dashboard";
+    }
+
+    if (role === "superadmin") {
+      if (segment === "support-tickets") return "support-tickets";
+      if (segment === "users") return "users";
+      if (segment === "schools") return "schools";
+      if (segment === "tests") return "tests";
+      if (segment === "profile" || segment === "subscription") return "";
+      if (segment === "settings" || segment === "support") return "";
+      return "dashboard";
+    }
+
+    return activeNav;
+  }, [activeNav, location.pathname, role]);
+
   useEffect(() => {
-    prefetchFor(activeNav);
+    if (!resolvedActiveNav) return;
+    prefetchFor(resolvedActiveNav);
 
     const storageKey = `EFAIX.prefetchDone.${role}`;
     try {
@@ -203,7 +265,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       canceled = true;
       cancel(id);
     };
-  }, [activeNav, role, rolePrefetchPaths]);
+  }, [resolvedActiveNav, role, rolePrefetchPaths]);
 
   useEffect(() => {
     const intervalMs = 120_000; // 2 minutes
@@ -314,7 +376,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 min-w-max">
                 {items.map((item) => {
-                  const isActive = activeNav === item.id;
+                  const isActive = resolvedActiveNav === item.id;
                   return (
                     <button
                       key={item.id}
@@ -447,7 +509,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
           <nav className="mt-3 lg:hidden overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-2 min-w-max">
               {items.map((item) => {
-                const isActive = activeNav === item.id;
+                const isActive = resolvedActiveNav === item.id;
                 return (
                   <button
                     key={item.id}
