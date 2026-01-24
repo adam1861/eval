@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Target, Sparkles, Flame, Brain } from "lucide-react";
+import { BookOpen, Target, Sparkles, Flame, Brain, Clock } from "lucide-react";
 import { Hero } from "../Hero";
 import { Card } from "../Card";
 import { Button } from "../Button";
@@ -8,7 +8,6 @@ import { api, lmsApi, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import { ProgressBar } from "../ProgressBar";
 import { Skeleton, SkeletonPlanAction, SkeletonChart } from "../LoadingSkeleton";
 
 interface StudentDashboardProps {
@@ -94,11 +93,21 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const streak = overview?.gamification?.streak || overview?.streak || {};
   const gamification = overview?.gamification || {};
   const xpTotal = gamification?.xp_total || 0;
-  const level = gamification?.level || 1;
-  const nextBadge = gamification?.next_badge;
-  const achievements = gamification?.achievements || [];
-  const xpProgress = xpTotal % 100;
-  const xpToNext = xpProgress === 0 ? 100 : 100 - xpProgress;
+  const xpRemainder = xpTotal % 100;
+  const xpToNext = xpRemainder === 0 ? 100 : 100 - xpRemainder;
+  const studentName = overview?.student?.full_name || overview?.user?.full_name || overview?.full_name || "Student";
+  const heroLabel = gamification?.title || gamification?.rank_title || "Hero";
+  const streakDays = streak?.current_streak || 0;
+  const streakActiveCount = Math.min(7, streakDays);
+  const totalLessons = gamification?.lessons_completed ?? overview?.lessons_completed ?? 0;
+  const totalExercises = gamification?.exercises_completed ?? overview?.exercises_completed ?? 0;
+  const totalQuizzes = gamification?.quizzes_completed ?? overview?.quizzes_completed ?? 0;
+  const totalChallenges = gamification?.challenges_completed ?? overview?.challenges_completed ?? 0;
+  const leagueName = gamification?.league_name || gamification?.league || "Wood league";
+  const leagueRank = gamification?.rank ?? gamification?.league_rank ?? 15;
+  const leagueDaysLeft = gamification?.league_days_left ?? 2;
+  const leagueTarget = gamification?.next_rank ?? "next rank";
+  const streakWeekLabels = ["M", "T", "W", "T", "F", "S", "S"];
   const continueItem = overview?.continue || null;
   const progress = useMemo(() => {
     const raw = Array.isArray(overview?.progress) ? overview.progress : [];
@@ -300,63 +309,94 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         </div>
       )}
       {showGamification ? (
-        <div className="grid gap-6 lg:grid-cols-3 mb-8">
-          <Card>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl">Level {level}</h3>
-              <Chip variant="info" size="sm">
-                XP Journey
-              </Chip>
+        <div className="mb-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <h2 className="text-2xl font-semibold text-[#0F172A]">Hi, {studentName}!</h2>
+              <span className="rounded-xl border border-[#CDEBFF] bg-[#E6F4FF] px-3 py-1 text-sm font-semibold text-[#0F172A]">
+                {heroLabel}
+              </span>
             </div>
-            <p className="text-sm text-[#475569] mb-4">Total XP: {xpTotal}</p>
-            <ProgressBar progress={Math.min(100, xpProgress)} showLabel={false} />
-            <p className="text-xs text-[#9CA3AF] mt-3">
-              {xpToNext} XP to level {level + 1}
-            </p>
-          </Card>
-          <Card>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl">Next Badge</h3>
-              <Chip variant="secondary" size="sm">
-                Badges
-              </Chip>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-[#64748B]">
+              <span className="font-semibold text-[#64748B]">Your Stats:</span>
+              <span className="font-semibold text-[#0F172A]">{xpTotal} Total XP</span>
+              <span>{totalLessons} Lessons</span>
+              <span>{totalExercises} Exercises</span>
+              <span>{totalQuizzes} Quizzes</span>
+              <span>{totalChallenges} Challenges</span>
             </div>
-            {nextBadge ? (
-              <>
-                <p className="text-sm font-semibold">{nextBadge["name"]}</p>
-                <p className="text-xs text-[#9CA3AF]">{nextBadge["description"]}</p>
-                <p className="text-xs text-[#22C55E] mt-3">Earn it soon to level up!</p>
-              </>
-            ) : (
-              <p className="text-sm text-[#9CA3AF]">All badges unlocked!</p>
-            )}
-            <div className="mt-4 space-y-2">
-              {achievements.slice(0, 3).length === 0 && (
-                <p className="text-xs text-[#9CA3AF]">Unlock your first badge to get a boost.</p>
-              )}
-              {achievements.slice(0, 3).map((ach) => (
-                <div key={ach.achievement_id} className="flex items-center justify-between text-xs">
-                  <span>{ach.name}</span>
-                  <span className="text-[#9CA3AF]">{new Date(ach.unlocked_at).toLocaleDateString()}</span>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="relative">
+              <div className="flex items-start justify-between">
+                <div className="mx-auto flex w-full flex-col items-center py-4">
+                  <div className="flex h-40 w-40 items-center justify-center">
+                    <img src="/adam.png" alt="Avatar" className="h-36 w-36 object-contain" />
+                  </div>
+                  <button className="mt-4 text-sm font-semibold text-[#64748B] underline">
+                    Edit avatar
+                  </button>
                 </div>
-              ))}
-            </div>
-          </Card>
-          <Card>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl">Streak</h3>
-              <Chip variant="warning" size="sm">
-                {streak?.current_streak || 0} days
-              </Chip>
-            </div>
-            <p className="text-sm text-[#475569] mb-1">
-              Longest streak: {streak?.longest_streak || 0} days
-            </p>
-            <p className="text-xs text-[#9CA3AF]">Freeze tokens: {streak?.freeze_tokens ?? 0}</p>
-            <Button variant="secondary" size="sm" onClick={() => onNavigate("practice")}>
-              Keep streak alive
-            </Button>
-          </Card>
+                <div className="absolute right-6 top-6 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1F5F9]">
+                  <Sparkles size={18} className="text-[#0F172A]" />
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF4E6]">
+                  <Flame className="text-[#F59E0B]" size={22} />
+                </div>
+                <div>
+                  <p className="text-sm text-[#64748B]">Current Streak</p>
+                  <p className="text-xl font-semibold text-[#F59E0B]">{streakDays} days</p>
+                </div>
+              </div>
+              <div className="mt-6 border-t border-[#E2E8F0] pt-4">
+                <div className="flex items-center justify-between">
+                  {streakWeekLabels.map((label, idx) => {
+                    const isActive = idx >= 7 - streakActiveCount;
+                    return (
+                      <div key={`${label}-${idx}`} className="flex flex-col items-center gap-2 text-xs">
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${isActive ? "bg-[#FFE7C2]" : "bg-[#F8FAFC]"}`}>
+                          <Flame size={14} className={isActive ? "text-[#F59E0B]" : "text-[#E2E8F0]"} />
+                        </div>
+                        <span className={isActive ? "text-[#F59E0B]" : "text-[#CBD5F5]"}>{label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FDECC8]">
+                    <Target size={20} className="text-[#F59E0B]" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-[#64748B]">
+                      <Clock size={16} />
+                      <span>{leagueDaysLeft} days left</span>
+                    </div>
+                    <p className="text-lg font-semibold text-[#0F172A]">{leagueName}</p>
+                  </div>
+                </div>
+                <button className="text-sm font-semibold text-[#16A34A]">View league</button>
+              </div>
+              <div className="mt-6 space-y-2">
+                <p className="text-sm font-semibold text-[#0F172A]">
+                  You're ranked <span className="rounded-lg bg-[#E2F3FF] px-2 py-1 text-[#0F172A]">#{leagueRank}</span>
+                </p>
+                <p className="text-sm text-[#64748B]">
+                  Earn {xpToNext} XP to reach {leagueTarget}
+                </p>
+              </div>
+            </Card>
+          </div>
         </div>
       ) : (
         <Card className="mb-8">
