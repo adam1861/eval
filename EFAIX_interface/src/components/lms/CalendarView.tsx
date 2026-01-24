@@ -234,11 +234,11 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
         {view === "month" ? (
           <div className="rounded-2xl border border-[#E2E8F0] p-4">
             <div
-              className="grid gap-2 text-xs"
+              className="grid gap-3 text-xs"
               style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}
             >
               {WEEKDAY_LABELS.map((label) => (
-                <div key={label} className="text-center text-[#94A3B8]">
+                <div key={label} className="pb-2 text-center text-[#94A3B8]">
                   {label}
                 </div>
               ))}
@@ -246,19 +246,24 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                 const key = toDateKey(day);
                 const list = eventsByDay.get(key) || [];
                 const isCurrentMonth = day.getMonth() === selectedDate.getMonth();
+                const cellStyle = isCurrentMonth
+                  ? {}
+                  : {
+                      backgroundImage: "repeating-linear-gradient(135deg, #F8FAFC 0 8px, #EEF2F6 8px 16px)",
+                    };
                 return (
                   <button
                     key={key}
                     type="button"
                     onClick={() => onDateChange(day)}
-                    className={`min-h-[120px] rounded-2xl border p-2 text-left text-xs ${
-                      isCurrentMonth ? "border-[#E2E8F0] bg-white" : "border-transparent bg-[#F8FAFC] text-[#94A3B8]"
+                    className={`min-h-[132px] rounded-xl border p-3 text-left text-xs ${
+                      isCurrentMonth ? "border-[#E2E8F0] bg-white text-[#0F172A]" : "border-[#E2E8F0] text-[#94A3B8]"
                     }`}
+                    style={cellStyle}
                   >
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold">{day.getDate()}</p>
-                      <span className="text-[10px] text-[#94A3B8]">{list.length}</span>
-                    </div>
+                    <p className={`text-xs font-semibold ${isCurrentMonth ? "text-[#0F172A]" : "text-[#94A3B8]"}`}>
+                      {day.getDate()}
+                    </p>
                     <div className="mt-2 space-y-1">
                       {list.slice(0, 2).map((event) => (
                         <div
