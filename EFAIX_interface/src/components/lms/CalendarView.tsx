@@ -77,12 +77,12 @@ function toDateKey(date: Date) {
 function eventAccent(eventType?: string) {
   const type = String(eventType || "course").toLowerCase();
   if (type === "exam") {
-    return "border-[#FCA5A5] bg-[#FEF2F2] text-[#EF4444]";
+    return "border-[#FCA5A5] bg-[#FEE2E2]";
   }
   if (type === "course") {
-    return "border-[#86EFAC] bg-[#ECFDF3] text-[#16A34A]";
+    return "border-[#86EFAC] bg-[#DCFCE7]";
   }
-  return "border-[#C4B5FD] bg-[#EEF2FF] text-[#4F46E5]";
+  return "border-[#C4B5FD] bg-[#EDE9FE]";
 }
 
 function matchesFilter(event: CalendarEvent, filter: (typeof FILTERS)[number]) {
@@ -381,11 +381,11 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
                           return (
                             <div
                               key={event.id}
-                              className={`absolute left-2 right-2 rounded-xl border bg-white/90 p-2 text-[11px] shadow-sm ${eventAccent(event.event_type)}`}
+                              className={`absolute left-0 right-0 rounded-xl border p-2 text-[11px] shadow-sm ${eventAccent(event.event_type)}`}
                               style={{ top: `${top}px`, height: `${height}px` }}
                             >
-                              <p className="font-semibold leading-tight">{event.title}</p>
-                              <p className="mt-1 text-[10px] text-[#475569]">
+                              <p className="font-semibold leading-tight text-[#0F172A]">{event.title}</p>
+                              <p className="mt-1 text-[10px] text-[#0F172A]">
                                 {formatTimeRange(event.start_at, event.end_at)}
                               </p>
                             </div>
