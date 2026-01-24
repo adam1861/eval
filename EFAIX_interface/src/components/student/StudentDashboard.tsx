@@ -550,42 +550,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         </Card>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl">Continue where you left off</h3>
-            <Sparkles className="text-[#1865c1]" size={18} />
-          </div>
-          {loading ? (
-            <div className="glass rounded-xl p-4 space-y-3">
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-3 w-48" />
-              <Skeleton className="h-8 w-20 rounded-lg" />
-            </div>
-          ) : continueItem ? (
-            <div className="glass rounded-xl p-4">
-              <p className="text-sm font-semibold">{continueItem.title}</p>
-              <p className="text-xs text-[#9CA3AF] mb-3">
-                {continueItem.type === "assignment" ? "Assigned test" : "Practice quiz"} ·{" "}
-                {continueItem.progress}% complete
-              </p>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  if (continueItem.type === "assignment") onStartTest(continueItem.assignment_id);
-                  else if (onStartPractice) onStartPractice(continueItem.test_id);
-                }}
-              >
-                Resume
-              </Button>
-            </div>
-          ) : (
-            <div className="text-sm text-[#9CA3AF]">
-              Nothing in progress. Start a practice quiz to build momentum.
-            </div>
-          )}
-        </Card>
-
       </div>
     </div>
   );
