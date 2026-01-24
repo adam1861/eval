@@ -249,9 +249,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
 
               <div className="space-y-4">
                 <div className="relative rounded-2xl border border-[#22C55E] bg-white p-5">
-                  <span className="absolute -top-3 left-6 rounded-xl bg-[#E2F4E8] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0F172A]">
-                    Pick up where you left off
-                  </span>
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E2F4E8]">
