@@ -38,9 +38,9 @@ interface CalendarViewProps {
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const FILTERS = ["All Event", "Shared", "Public", "Archived"] as const;
-const START_HOUR = 9;
-const END_HOUR = 16;
-const HOUR_HEIGHT = 96;
+const START_HOUR = 0;
+const END_HOUR = 24;
+const HOUR_HEIGHT = 56;
 
 function startOfDay(date: Date) {
   const d = new Date(date);
