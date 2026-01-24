@@ -158,7 +158,12 @@ export function CalendarView({ events, view, onViewChange, selectedDate, onDateC
   return (
     <div className="rounded-[28px] border border-[#E2E8F0] bg-white p-6 shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-2xl font-semibold text-[#0F172A]">Calendar</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-2xl font-semibold text-[#0F172A]">Calendar</h2>
+          <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
+            CAL v2
+          </span>
+        </div>
         <div className="flex flex-wrap items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1">
           {FILTERS.map((filter) => (
             <button
