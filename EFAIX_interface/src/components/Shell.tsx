@@ -1,27 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  AlertTriangle,
-  BarChart3,
-  Bell,
-  BookOpen,
-  CalendarDays,
-  Bot,
-  ClipboardList,
-  FileText,
-  GraduationCap,
-  Headphones,
-  LayoutGrid,
-  LogOut,
-  Mail,
-  Menu,
-  Settings,
-  Sparkles,
-  Target,
-  Users,
-  X,
-} from "lucide-react";
-import { Chip } from "./Chip";
+import { Bell, ChevronDown, CreditCard, Headphones, LogOut, Mail, Settings, User } from "lucide-react";
 import { prefetchApi } from "../utils/api";
 import { PlanLevel } from "../auth/AuthContext";
 
@@ -36,9 +15,12 @@ interface ShellProps {
   onLogout: () => void;
 }
 
+const MENU_ONLY_IDS = new Set(["settings", "support", "lms-messages", "lms-notifications"]);
+
 export function Shell({ children, role, userName, userPhotoUrl, planLevel = "free", activeNav, onNavClick, onLogout }: ShellProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const isSchoolPlan = planLevel === "school" || planLevel === "school_advanced";
   const lmsEnabled = planLevel === "school_advanced";
 
@@ -47,6 +29,25 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     // retry loading the image instead of getting stuck on initials forever.
     setAvatarError(false);
   }, [userPhotoUrl]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointer = (event: MouseEvent) => {
+      if (!menuRef.current) return;
+      if (!menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", handlePointer);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("mousedown", handlePointer);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [menuOpen]);
 
   const prefetchMap: Record<ShellProps["role"], Record<string, string[]>> = {
     admin: {
@@ -58,9 +59,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       "lms-courses": ["/api/lms/courses", "/api/lms/enrollments"],
       "lms-groups": ["/api/lms/groups", "/api/lms/courses", "/api/lms/assignments"],
       "lms-calendar": ["/api/lms/calendar/events", "/api/lms/classes"],
+      "lms-evaluations": ["/api/lms/teacher-evaluations", "/api/lms/courses"],
       "lms-messages": ["/api/lms/messages"],
       "lms-notifications": ["/api/lms/notifications"],
-      "lms-evaluations": ["/api/lms/teacher-evaluations", "/api/lms/courses"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -91,75 +92,54 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     },
     student: {
       dashboard: ["/api/student/overview", "/api/student/plan"],
-      assigned: ["/api/assignments/my-assignments"],
-      practice: ["/api/tests/my-tests", "/api/student/practice/history", "/api/student/overview", "/api/courses", "/api/system/meta"],
+      courses: ["/api/tests/my-tests", "/api/student/practice/history", "/api/student/overview", "/api/courses", "/api/system/meta"],
+      tests: ["/api/assignments/my-assignments", "/api/tests/my-tests", "/api/student/practice/history", "/api/student/overview"],
       reports: ["/api/reports/insights"],
-      EFAIXbot: ["/api/student/overview"],
-      weaknesses: ["/api/reports/insights", "/api/student/overview"],
-      "lms-courses": ["/api/lms/courses"],
-      "lms-assignments": ["/api/lms/assignments"],
-      "lms-grades": ["/api/lms/grades"],
-      "lms-calendar": ["/api/lms/calendar/events"],
-      "lms-messages": ["/api/lms/messages"],
-      "lms-notifications": ["/api/lms/notifications"],
-      "lms-groups": ["/api/lms/groups", "/api/lms/assignments"],
-      "lms-evaluations": ["/api/lms/teacher-evaluations", "/api/lms/courses"],
+      progress: ["/api/reports/insights", "/api/student/overview"],
+      calendar: ["/api/lms/calendar/events"],
+      grades: ["/api/lms/grades"],
+      messages: ["/api/lms/messages"],
+      notifications: ["/api/lms/notifications"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
-  };
-
-  const prefetchFor = (navId: string) => {
-    const paths = planAwarePrefetchMap[role]?.[navId] || [];
-    paths.forEach((p) => void prefetchApi(p));
   };
 
   const planAwarePrefetchMap = useMemo(() => {
     if (role !== "student") return prefetchMap;
     const lms = lmsEnabled
       ? {
-          "lms-courses": prefetchMap.student["lms-courses"],
-          "lms-assignments": prefetchMap.student["lms-assignments"],
-          "lms-grades": prefetchMap.student["lms-grades"],
-          "lms-calendar": prefetchMap.student["lms-calendar"],
-          "lms-messages": prefetchMap.student["lms-messages"],
-          "lms-notifications": prefetchMap.student["lms-notifications"],
-          "lms-groups": prefetchMap.student["lms-groups"],
-          "lms-evaluations": prefetchMap.student["lms-evaluations"],
+          calendar: prefetchMap.student.calendar,
+          grades: prefetchMap.student.grades,
+          messages: prefetchMap.student.messages,
+          notifications: prefetchMap.student.notifications,
         }
       : {};
     const base = {
       dashboard: prefetchMap.student.dashboard,
-      practice: prefetchMap.student.practice,
-      EFAIXbot: prefetchMap.student.EFAIXbot,
+      courses: prefetchMap.student.courses,
+      tests: prefetchMap.student.tests,
       settings: prefetchMap.student.settings,
       support: prefetchMap.student.support,
     };
-    if (isSchoolPlan) {
-      return {
-        ...prefetchMap,
-        student: {
-          ...base,
-          assigned: prefetchMap.student.assigned,
-          reports: prefetchMap.student.reports,
-          weaknesses: prefetchMap.student.weaknesses,
-          ...lms,
-        },
-      };
-    }
-    if (planLevel === "pro") {
+    if (isSchoolPlan || planLevel === "pro") {
       return {
         ...prefetchMap,
         student: {
           ...base,
           reports: prefetchMap.student.reports,
-          weaknesses: prefetchMap.student.weaknesses,
+          progress: prefetchMap.student.progress,
           ...lms,
         },
       };
     }
     return { ...prefetchMap, student: { ...base, ...lms } };
   }, [planLevel, role, isSchoolPlan, lmsEnabled]);
+
+  const prefetchFor = (navId: string) => {
+    const paths = planAwarePrefetchMap[role]?.[navId] || [];
+    paths.forEach((p) => void prefetchApi(p));
+  };
 
   const rolePrefetchPaths = useMemo(() => {
     const byNav = Object.values(planAwarePrefetchMap[role] || {});
@@ -238,295 +218,268 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     return () => window.clearInterval(id);
   }, []);
 
-  // Reset avatar error when photo URL changes
-  useEffect(() => {
-    setAvatarError(false);
-  }, [userPhotoUrl]);
-
   const navItems = {
     admin: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
-      { id: "users", label: "Users", icon: Users },
-      { id: "classes", label: "Classes", icon: GraduationCap },
-      { id: "tests", label: "Tests", icon: FileText },
-      { id: "reports", label: "Reports", icon: BarChart3 },
-      { id: "lms-courses", label: "LMS Courses", icon: BookOpen },
-      { id: "lms-groups", label: "LMS Groups", icon: Users },
-      { id: "lms-calendar", label: "LMS Calendar", icon: CalendarDays },
-      { id: "lms-evaluations", label: "LMS Evaluations", icon: Target },
-      { id: "lms-messages", label: "LMS Messages", icon: Mail },
-      { id: "lms-notifications", label: "LMS Notifications", icon: Bell },
-      { id: "support", label: "Support", icon: Headphones },
+      { id: "dashboard", label: "Dashboard" },
+      { id: "users", label: "Users" },
+      { id: "classes", label: "Classes" },
+      { id: "tests", label: "Tests" },
+      { id: "reports", label: "Reports" },
+      { id: "lms-courses", label: "LMS Courses" },
+      { id: "lms-groups", label: "LMS Groups" },
+      { id: "lms-calendar", label: "LMS Calendar" },
+      { id: "lms-evaluations", label: "LMS Evaluations" },
+      { id: "lms-messages", label: "LMS Messages" },
+      { id: "lms-notifications", label: "LMS Notifications" },
+      { id: "support", label: "Support" },
     ],
     superadmin: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
-      { id: "support-tickets", label: "Support Tickets", icon: Headphones },
-      { id: "users", label: "Users", icon: Users },
-      { id: "schools", label: "Schools", icon: GraduationCap },
-      { id: "tests", label: "Tests", icon: FileText },
-      { id: "settings", label: "Settings", icon: Settings },
+      { id: "dashboard", label: "Dashboard" },
+      { id: "support-tickets", label: "Support Tickets" },
+      { id: "users", label: "Users" },
+      { id: "schools", label: "Schools" },
+      { id: "tests", label: "Tests" },
+      { id: "settings", label: "Settings" },
     ],
     teacher: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
-      { id: "studio", label: "Quiz Studio", icon: Sparkles },
-      { id: "tests", label: "My Tests", icon: FileText },
-      { id: "reports", label: "Reports", icon: BarChart3 },
-      { id: "lms-courses", label: "LMS Courses", icon: BookOpen },
-      { id: "lms-groups", label: "LMS Groups", icon: Users },
-      { id: "lms-assignments", label: "LMS Assignments", icon: ClipboardList },
-      { id: "lms-gradebook", label: "LMS Gradebook", icon: FileText },
-      { id: "lms-calendar", label: "LMS Calendar", icon: CalendarDays },
-      { id: "lms-analytics", label: "LMS Analytics", icon: BarChart3 },
-      { id: "lms-evaluations", label: "LMS Evaluations", icon: Target },
-      { id: "lms-messages", label: "LMS Messages", icon: Mail },
-      { id: "lms-notifications", label: "LMS Notifications", icon: Bell },
-      { id: "support", label: "Support", icon: Headphones },
+      { id: "dashboard", label: "Dashboard" },
+      { id: "studio", label: "Quiz Studio" },
+      { id: "tests", label: "My Tests" },
+      { id: "reports", label: "Reports" },
+      { id: "lms-courses", label: "LMS Courses" },
+      { id: "lms-groups", label: "LMS Groups" },
+      { id: "lms-assignments", label: "LMS Assignments" },
+      { id: "lms-gradebook", label: "LMS Gradebook" },
+      { id: "lms-calendar", label: "LMS Calendar" },
+      { id: "lms-analytics", label: "LMS Analytics" },
+      { id: "lms-evaluations", label: "LMS Evaluations" },
+      { id: "lms-messages", label: "LMS Messages" },
+      { id: "lms-notifications", label: "LMS Notifications" },
+      { id: "support", label: "Support" },
     ],
     student: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutGrid },
-      { id: "assigned", label: "Assigned Tests", icon: Target },
-      { id: "practice", label: "Practice", icon: BookOpen },
-      { id: "reports", label: "Reports", icon: BarChart3 },
-      { id: "EFAIXbot", label: "EFAIXBot", icon: Bot },
-      { id: "weaknesses", label: "Your Weaknesses", icon: AlertTriangle },
-      { id: "lms-courses", label: "LMS Courses", icon: BookOpen },
-      { id: "lms-assignments", label: "LMS Assignments", icon: ClipboardList },
-      { id: "lms-grades", label: "LMS Grades", icon: FileText },
-      { id: "lms-groups", label: "LMS Groups", icon: Users },
-      { id: "lms-calendar", label: "LMS Calendar", icon: CalendarDays },
-      { id: "lms-evaluations", label: "LMS Evaluations", icon: Target },
-      { id: "lms-messages", label: "LMS Messages", icon: Mail },
-      { id: "lms-notifications", label: "LMS Notifications", icon: Bell },
-      { id: "support", label: "Support", icon: Headphones },
+      { id: "dashboard", label: "Dashboard" },
+      { id: "courses", label: "Courses" },
+      { id: "calendar", label: "Calendar" },
+      { id: "grades", label: "Grades" },
+      { id: "tests", label: "Tests" },
+      { id: "reports", label: "Reports" },
+      { id: "progress", label: "My progress" },
     ],
-  };
-
-  const roleColors = {
-    admin: "#EF4444",
-    superadmin: "#1865c1",
-    teacher: "#1865c1",
-    student: "#1865c1",
   };
 
   const items = useMemo(() => {
-    const stripLms = (list: typeof navItems.admin) =>
-      lmsEnabled ? list : list.filter((item) => !item.id.startsWith("lms-"));
+    if (role !== "student") {
+      const base = navItems[role].filter((item) => !MENU_ONLY_IDS.has(item.id));
+      return lmsEnabled ? base : base.filter((item) => !item.id.startsWith("lms-"));
+    }
 
-    if (role !== "student") return stripLms(navItems[role]);
-
-    const getStudentItem = (id: string) => navItems.student.find((item) => item.id === id)!;
-    const baseIds = isSchoolPlan
-      ? ["dashboard", "assigned", "practice", "reports", "EFAIXbot", "weaknesses", "support"]
-      : planLevel === "pro"
-        ? ["dashboard", "practice", "reports", "EFAIXbot", "weaknesses", "support"]
-        : ["dashboard", "practice", "EFAIXbot", "support"];
-    const core = baseIds.map(getStudentItem);
-    if (!lmsEnabled) return core;
-    const lmsItems = navItems.student.filter((item) => item.id.startsWith("lms-"));
-    return [...core, ...lmsItems];
+    const allowed = new Set<string>(["dashboard", "courses", "tests"]);
+    if (planLevel === "pro" || isSchoolPlan) {
+      allowed.add("reports");
+      allowed.add("progress");
+    }
+    if (lmsEnabled) {
+      allowed.add("calendar");
+      allowed.add("grades");
+    }
+    return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan, lmsEnabled]);
-  const hasSettingsInNav = items.some((item) => item.id === "settings");
 
-  const handleNavClick = (navId: string) => {
-    onNavClick(navId);
-    setMobileMenuOpen(false);
+  const menuItems = [
+    { id: "profile", label: "Profile", icon: User },
+    { id: "settings", label: "Settings", icon: Settings },
+    { id: "subscription", label: "Subscription", icon: CreditCard },
+    { id: "support", label: "Support", icon: Headphones },
+  ];
+
+  const showComms = role !== "superadmin";
+  const badge = (value: number) =>
+    value > 0 ? (
+      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-[var(--efaix-badge)] text-[10px] leading-[18px] text-white text-center font-semibold px-1">
+        {value > 9 ? "9+" : value}
+      </span>
+    ) : null;
+
+  const handleMenuAction = (action: string) => {
+    if (action === "logout") {
+      onLogout();
+      return;
+    }
+    onNavClick(action);
   };
 
-  const RoleChip = (
-    <Chip variant={role === "admin" || role === "superadmin" ? "error" : role === "teacher" ? "secondary" : "primary"} size="md">
-      {role === "superadmin" ? "Superadmin" : role.charAt(0).toUpperCase() + role.slice(1)}
-    </Chip>
-  );
-
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#f5f7fb]">
-      {/* Top Header (GitHub-style horizontal nav; no sidebar) */}
+    <div className="efaix-shell min-h-screen flex flex-col bg-[var(--efaix-surface)]">
+      <div className="h-[3px] w-full bg-[var(--efaix-line-top)]" />
       <motion.header
-        initial={{ y: -16, opacity: 0 }}
+        initial={{ y: -12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="glass border-b border-[#1E293B]/10"
+        className="bg-[var(--efaix-surface)] border-b-[3px] border-[var(--efaix-line)]"
       >
-        <div className="px-4 md:px-6 py-3 grid grid-cols-3 items-center gap-4">
-          {/* Left side: Mobile menu & Role */}
-          <div className="flex items-center gap-3 justify-start">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden w-10 h-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-[#0F172A] hover:bg-[#E3EBFF] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4169E1]/60 focus-visible:ring-offset-2"
-              aria-label="Open menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            {RoleChip}
-          </div>
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3">
+          <div className="flex items-center gap-4">
+            <img src="/logo.svg" alt="EFAIX" className="h-9 w-auto" />
 
-          {/* Center: Logo */}
-          <div className="flex justify-center">
-            <img
-              src="/logo.svg"
-              alt="EFAIX"
-              className="h-14 w-auto object-contain mix-blend-multiply select-none"
-            />
-          </div>
-
-          {/* Right side: User info, Profile photo */}
-          <div className="flex justify-end">
-            <div className="flex items-center gap-4">
-              <div className="text-right hidden sm:flex items-center gap-3">
-                <div>
-                  <p className="text-sm font-medium leading-tight text-slate-800">{userName}</p>
-                </div>
-              </div>
-              
-              <div
-                className="w-14 h-14 rounded-full bg-gradient-to-br flex items-center justify-center text-white overflow-hidden text-2xl shrink-0 border-2 border-white shadow-md"
-                style={{
-                  backgroundImage: userPhotoUrl && !avatarError ? undefined : `linear-gradient(135deg, ${roleColors[role]}, ${roleColors[role]}CC)`,
-                }}
-              >
-                {userPhotoUrl && !avatarError ? (
-                  <img 
-                    key={userPhotoUrl}
-                    src={userPhotoUrl} 
-                    alt={userName} 
-                    className="w-full h-full object-contain"
-                    onError={() => setAvatarError(true)}
-                    onLoad={() => setAvatarError(false)}
-                  />
-                ) : (
-                  userName.charAt(0).toUpperCase()
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop tab row */}
-        <nav className="hidden md:block px-4 md:px-6 border-t border-slate-200">
-          <div className="flex items-center gap-2 py-2 overflow-x-auto overflow-y-hidden whitespace-nowrap no-scrollbar">
-            {items.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  onPointerDown={() => prefetchFor(item.id)}
-                  onMouseEnter={() => prefetchFor(item.id)}
-                  onFocus={() => prefetchFor(item.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
-                    isActive
-                      ? "bg-[#1865c1]/10 text-[#1865c1]"
-                      : "text-slate-600 hover:bg-slate-200 hover:text-slate-800"
-                  }`}
-                >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-
-            {!hasSettingsInNav && (
-              <button
-                type="button"
-                onClick={() => handleNavClick("settings")}
-                onMouseEnter={() => prefetchFor("settings")}
-                onFocus={() => prefetchFor("settings")}
-                className={`ml-auto inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
-                  activeNav === "settings"
-                    ? "bg-[#E3EBFF] text-[#4169E1]"
-                    : "text-slate-600 hover:bg-slate-200 hover:text-slate-800"
-                }`}
-              >
-                <Settings size={16} />
-                <span>Settings</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onLogout}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all ${
-                hasSettingsInNav ? "ml-auto" : ""
-              } text-red-600 hover:bg-red-100`}
-            >
-              <LogOut size={16} />
-              <span>Logout</span>
-            </button>
-          </div>
-        </nav>
-      </motion.header>
-
-      {/* Mobile dropdown menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-0 z-50">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/30 z-40 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="fixed left-4 right-4 top-[4.5rem] z-50 glass border border-[#1E293B]/10 shadow-xl rounded-xl overflow-hidden"
-            >
-              <nav className="p-2">
-                <div className="px-2 pt-2 pb-2 flex items-center justify-between">
-                  {RoleChip}
-                  <div className="text-sm text-slate-500">{userName}</div>
-                </div>
-                <div className="h-px bg-slate-200 mx-2 my-1"></div>
+            <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-2 min-w-max">
                 {items.map((item) => {
-                  const Icon = item.icon;
                   const isActive = activeNav === item.id;
                   return (
                     <button
                       key={item.id}
-                      onClick={() => handleNavClick(item.id)}
+                      type="button"
+                      onClick={() => onNavClick(item.id)}
                       onPointerDown={() => prefetchFor(item.id)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-all ${
-                        isActive ? "bg-[#1865c1] text-white" : "text-slate-700 hover:bg-[#1865c1]/10"
+                      onMouseEnter={() => prefetchFor(item.id)}
+                      onFocus={() => prefetchFor(item.id)}
+                      className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
+                        isActive
+                          ? "bg-[var(--efaix-blue-soft)] text-[var(--efaix-blue)]"
+                          : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
                       }`}
                     >
-                      <Icon size={20} />
-                      <span>{item.label}</span>
+                      {item.label}
                     </button>
                   );
                 })}
+              </div>
+            </nav>
 
-                <div className="h-px bg-slate-200 mx-2 my-1"></div>
+            <div className="ml-auto flex items-center gap-3">
+              {showComms && (
+                <button
+                  type="button"
+                  onClick={() => onNavClick("messages")}
+                  className="relative w-10 h-10 rounded-full bg-white border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
+                  aria-label="Messages"
+                >
+                  <Mail size={18} className="mx-auto text-[#111827]" />
+                  {badge(1)}
+                </button>
+              )}
+              {showComms && (
+                <button
+                  type="button"
+                  onClick={() => onNavClick("notifications")}
+                  className="relative w-10 h-10 rounded-full bg-white border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
+                  aria-label="Notifications"
+                >
+                  <Bell size={18} className="mx-auto text-[#111827]" />
+                  {badge(1)}
+                </button>
+              )}
 
-                {!hasSettingsInNav && (
+              <div ref={menuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="flex items-center gap-2 rounded-full bg-white pr-2 pl-1.5 py-1 border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                >
+                  <div
+                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--efaix-blue-soft)] flex items-center justify-center text-lg font-semibold text-[var(--efaix-blue)]"
+                    style={{
+                      backgroundImage: userPhotoUrl && !avatarError ? undefined : "linear-gradient(135deg, #1f5ed7, #3f7cf0)",
+                    }}
+                  >
+                    {userPhotoUrl && !avatarError ? (
+                      <img
+                        src={userPhotoUrl}
+                        alt={userName}
+                        className="w-full h-full object-cover"
+                        onError={() => setAvatarError(true)}
+                        onLoad={() => setAvatarError(false)}
+                      />
+                    ) : (
+                      userName.charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <ChevronDown size={18} className="text-[#111827]" />
+                </button>
+
+                <AnimatePresence>
+                  {menuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      className="absolute right-0 mt-3 w-72 rounded-2xl bg-white shadow-xl border border-[#e2e8f0] overflow-hidden z-50"
+                    >
+                      <div className="px-4 py-3 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-[#0f172a]">{userName}</p>
+                        </div>
+                        <span className="px-3 py-1 rounded-xl text-xs font-semibold text-white bg-[var(--efaix-badge)]">
+                          {role === "superadmin" ? "Superadmin" : role.charAt(0).toUpperCase() + role.slice(1)}
+                        </span>
+                      </div>
+                      <div className="h-px bg-[#e2e8f0]" />
+                      <div className="py-2">
+                        {menuItems.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setMenuOpen(false);
+                                handleMenuAction(item.id);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#f1f5ff] transition-colors"
+                            >
+                              <Icon size={18} />
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="h-px bg-[#e2e8f0]" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          handleMenuAction("logout");
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--efaix-badge)] hover:bg-[#fff1f1] transition-colors"
+                      >
+                        <LogOut size={18} />
+                        Log out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+
+          <nav className="mt-3 lg:hidden overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 min-w-max">
+              {items.map((item) => {
+                const isActive = activeNav === item.id;
+                return (
                   <button
+                    key={item.id}
                     type="button"
-                    onClick={() => handleNavClick("settings")}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-all ${
-                      activeNav === "settings" ? "bg-[#1865c1] text-white" : "text-slate-700 hover:bg-[#1865c1]/10"
+                    onClick={() => onNavClick(item.id)}
+                    onPointerDown={() => prefetchFor(item.id)}
+                    className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "bg-[var(--efaix-blue-soft)] text-[var(--efaix-blue)]"
+                        : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
                     }`}
                   >
-                    <Settings size={20} />
-                    <span>Settings</span>
+                    {item.label}
                   </button>
-                )}
-                <button
-                  onClick={onLogout}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium text-red-600 hover:bg-red-100 transition-all"
-                >
-                  <LogOut size={20} />
-                  <span>Logout</span>
-                </button>
-              </nav>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      </motion.header>
 
-      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8">
+      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[var(--efaix-surface)]">
         <div className="max-w-7xl mx-auto">{children}</div>
       </main>
     </div>

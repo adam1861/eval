@@ -10,8 +10,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "classes") return "classes";
   if (segment === "tests") return "tests";
   if (segment === "reports") return "reports";
-  if (segment === "settings") return "settings";
-  if (segment === "support") return "support";
+  if (segment === "settings" || segment === "support") return "";
   return "dashboard";
 }
 
@@ -27,6 +26,11 @@ export function AdminLayout() {
 
   const onNavClick = (nav: string) => {
     if (nav === "dashboard") navigate("/admin/dashboard");
+    else if (nav === "messages") navigate("/admin/lms-messages");
+    else if (nav === "notifications") navigate("/admin/lms-notifications");
+    else if (nav === "profile" || nav === "settings") navigate("/admin/settings");
+    else if (nav === "support") navigate("/admin/support");
+    else if (nav === "subscription") navigate("/sales");
     else navigate(`/admin/${nav}`);
   };
 

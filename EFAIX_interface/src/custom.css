@@ -1,3 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  --efaix-font: "Space Grotesk", "Segoe UI", sans-serif;
+  --efaix-blue: #1f5ed7;
+  --efaix-blue-soft: #e3edff;
+  --efaix-slate: #0f172a;
+  --efaix-slate-muted: #475569;
+  --efaix-surface: #f7f9fc;
+  --efaix-surface-strong: #eef2fb;
+  --efaix-line: #1f5ed7;
+  --efaix-line-top: #7c3aed;
+  --efaix-badge: #ff5a5f;
+}
+
+.efaix-shell {
+  font-family: var(--efaix-font);
+  color: var(--efaix-slate);
+}
 .no-scrollbar {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
