@@ -604,12 +604,9 @@ export function EFAIXBotWithProjects({
 
           {showHero ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-8">
-            <div className="flex items-center gap-5">
-              <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-[#0F172A]">
-                <img src="/icon.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
-              </span>
-              <h1 className="text-2xl font-medium text-[#0F172A] md:text-3xl">{greeting}</h1>
-            </div>
+              <div className="flex items-center gap-5">
+                <h1 className="text-2xl font-medium text-[#1865c1] md:text-3xl">{greeting}</h1>
+              </div>
               {inputArea}
               {activeProject && projectFiles.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-2">
