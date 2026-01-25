@@ -107,7 +107,7 @@ A question bank page would let educators browse, tag, and reuse questions across
 A calendar view would show upcoming releases, due dates, and student pacing at a glance. Teachers could schedule assessments and students would see their study timeline. This page would connect scheduling with accountability and progress tracking.
 
 ### Integrations Hub Page (not yet) — Plans: school
-An integrations hub would manage LMS connections, roster sync, and grade passback settings. Admins could configure connected platforms and monitor data flows. This page would streamline adoption for institutions.
+An integrations hub would manage external platform connections, roster sync, and grade passback settings. Admins could configure connected systems and monitor data flows. This page would streamline adoption for institutions.
 
 ### Peer Review Workspace Page (not yet) — Plans: school
 A peer review workspace would enable structured feedback cycles with prompts and rubrics. It could pair with EFAIXBot summaries to help students reflect on peer input. This page would add collaborative learning to the platform.

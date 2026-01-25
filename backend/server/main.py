@@ -610,7 +610,7 @@ def _is_superadmin(user: Dict[str, Any]) -> bool:
 
 def _normalize_plan_level(value: Any) -> str:
     plan = str(value or "").strip().lower()
-    if plan in {"school_basic", "school_advanced"}:
+    if plan in {"school_basic"}:
         plan = "school"
     if plan in {"free", "pro", "school"}:
         return plan

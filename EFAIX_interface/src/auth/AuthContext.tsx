@@ -33,7 +33,6 @@ function toRole(value: any): Role {
 
 function toPlanLevel(value: any): PlanLevel {
   const plan = String(value || "").toLowerCase();
-  if (plan === "school_advanced") return "school";
   if (plan === "free" || plan === "pro" || plan === "school") return plan;
   return "free";
 }

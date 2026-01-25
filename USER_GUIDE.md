@@ -443,7 +443,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 - **Mastery Overview**: Strengths and weaknesses by concept
 - **Next Actions**: Personalized recommendations from Memory Agent
 - **Recent Activity**: Latest practice sessions and test results
-- **Upcoming**: Assigned tests and deadlines (School plans)
+- **Upcoming**: Assigned tests and deadlines (School Basic plan)
 
 **Screenshot Placeholder**: [Student dashboard with gamification elements]
 
@@ -902,7 +902,7 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 
 **Issue: Weakness analysis not showing weaknesses**
 - **Solutions**:
-  - Verify you have Pro or School plan (not available on Free)
+  - Verify you have Pro or School Basic plan (not available on Free)
   - Complete more quizzes to generate data
   - Ensure quizzes have concept tags
   - Check that questions were answered incorrectly
@@ -962,11 +962,11 @@ A: Not directly, but you can create quizzes manually or upload content for AI ge
 
 #### For Administrators
 
-**Q: How do I migrate from another LMS?**
+**Q: How do I migrate from another assessment platform?**
 A: Contact EFAIX support for migration assistance. We provide CSV templates and guidance for bulk user import.
 
-**Q: Can we integrate EFAIX with our existing LMS?**
-A: Currently, EFAIX operates as a standalone platform. Contact sales about custom integration options for enterprise clients.
+**Q: Can we integrate EFAIX with our existing systems?**
+A: EFAIX supports exports and custom integrations on request. Contact sales to discuss your integration needs.
 
 **Q: What reports are available for institutional oversight?**
 A: School Basic includes class and school-wide performance reports with exportable data.
@@ -1023,7 +1023,7 @@ A: Custom branding options are available for enterprise agreements. Contact sale
 **Response Times:**
 - Free plan: 48-72 hours
 - Pro plan: 24-48 hours (priority support)
-- School plans: 12-24 hours (dedicated support)
+- School Basic plan: 12-24 hours (dedicated support)
 - Critical issues: Escalated immediately for all plans
 
 ---

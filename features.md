@@ -37,9 +37,6 @@ Introduce a centralized question bank with tagging, difficulty ratings, and lear
 ### Assignment Scheduling and Notifications (not yet) — Plans: school
 Add scheduling for quiz release, due dates, and timed availability windows. Students would receive automated reminders and clear pacing cues, while teachers could stagger content to match the syllabus. This feature would integrate with existing reports to track on-time completion and late trends. It would also reduce manual coordination for instructors.
 
-### LMS Integrations (not yet) — Plans: school
-Provide native integrations with common LMS platforms such as Canvas, Moodle, and Blackboard. Features would include roster sync, grade passback, single sign-on, and assignment linking. This would reduce setup overhead and help EFAIX fit cleanly into existing academic workflows. Institutions would adopt faster when data flows are automatic and reliable.
-
 ### Collaborative Feedback and Peer Review (not yet) — Plans: school
 Enable structured feedback workflows where teachers can annotate questions, add rubric notes, and share targeted coaching with students. Add optional peer review modules for discussion and reflection, especially in higher-level courses. EFAIXBot could summarize peer feedback and highlight patterns for instructors. This would extend EFAIX beyond assessment into collaborative learning.
 

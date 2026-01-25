@@ -94,16 +94,6 @@ export function apiUrl(path: string): string {
   return resolveUrl(path);
 }
 
-function lmsPath(path: string): string {
-  if (path.startsWith("/api/lms/")) return path;
-  if (path.startsWith("/api/")) return path.replace("/api", "/api/lms");
-  return `/api/lms${path.startsWith("/") ? "" : "/"}${path}`;
-}
-
-export function lmsApiUrl(path: string): string {
-  return resolveUrl(lmsPath(path));
-}
-
 function urlPathname(url: string): string {
   try {
     return new URL(url, window.location.origin).pathname;
@@ -510,10 +500,6 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
   if (inflight) return inflight as Promise<T>;
 
   return startAndCache();
-}
-
-export async function lmsApi<T = any>(path: string, options: RequestInit = {}): Promise<T> {
-  return api<T>(lmsPath(path), options);
 }
 
 hydrateCacheFromSession();

@@ -89,11 +89,8 @@ export function DocumentationPage() {
                 )}
                 {activeSection === "roles" && (
                   <>
-                    <a href="#basic-admin" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
-                      School - Basic Admin
-                    </a>
-                    <a href="#advanced-admin" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
-                      School - Advanced Admin
+                    <a href="#school-admin" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
+                      School Admin
                     </a>
                     <a href="#teacher" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
                       Teacher
@@ -310,7 +307,7 @@ export function DocumentationPage() {
                         <li>Upload a profile photo (optional)</li>
                         <li>Update your learning preferences (Pro plan only)</li>
                         <li>Save your changes</li>
-                        <li>Join a class using the class code from your teacher (School plans)</li>
+                        <li>Join a class using the class code from your teacher (School Basic)</li>
                       </ol>
                     </Card>
                     <Card>
@@ -344,11 +341,11 @@ export function DocumentationPage() {
 
             {activeSection === "roles" && (
               <div className="space-y-8">
-                <section id="basic-admin">
-                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">School - Basic Admin</h2>
+                <section id="school-admin">
+                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">School Admin</h2>
                   <Card className="mb-4">
                     <p className="text-[#475569] mb-4">
-                      Basic admins manage users, classes, and monitor institutional performance within their school.
+                      School admins manage users, classes, and monitor institutional performance within their school.
                     </p>
                     <h3 className="font-semibold text-[#0F172A] mb-2">Key Permissions:</h3>
                     <ul className="list-disc list-inside text-[#64748B] text-sm space-y-1">
@@ -382,25 +379,6 @@ export function DocumentationPage() {
                         </ol>
                       </div>
                     </div>
-                  </Card>
-                </section>
-
-                <section id="advanced-admin">
-                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">School - Advanced Admin</h2>
-                  <Card>
-                    <p className="text-[#475569] mb-4">
-                      Advanced admins have all Basic Admin capabilities plus full access to LMS features, 
-                      enabling comprehensive learning management.
-                    </p>
-                    <h3 className="font-semibold text-[#0F172A] mb-2">Additional Features:</h3>
-                    <ul className="list-disc list-inside text-[#64748B] text-sm space-y-1">
-                      <li>Full LMS configuration and management</li>
-                      <li>Advanced analytics and reporting</li>
-                      <li>Course content management</li>
-                      <li>Certificate generation and management</li>
-                      <li>Messaging system administration</li>
-                      <li>Group management</li>
-                    </ul>
                   </Card>
                 </section>
 
@@ -458,7 +436,7 @@ export function DocumentationPage() {
                   <Card>
                     <h3 className="font-semibold text-[#0F172A] mb-3">Quick Start:</h3>
                     <ol className="space-y-2 list-decimal list-inside text-[#475569] text-sm">
-                      <li>Join a class (School plans) or go to Practice</li>
+                      <li>Join a class (School Basic) or go to Practice</li>
                       <li>Complete assigned quizzes or generate practice sessions</li>
                       <li>Review results and mastery insights</li>
                       <li>Ask EFAIXBot for help on difficult concepts</li>
