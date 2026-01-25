@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: EFAIX-backend
+    name: EVAL-backend
     runtime: python
     plan: free
     rootDir: backend
@@ -43,7 +43,7 @@ services:
         value: "1"
 
   - type: web
-    name: EFAIX-frontend
+    name: EVAL-frontend
     runtime: static
     rootDir: EFAIX_interface
     buildCommand: npm install --include=dev && npm run build
