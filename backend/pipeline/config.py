@@ -36,9 +36,9 @@ DEFAULT_REPAIR_MAX = 2
 # Review/regeneration attempts. Keeping this higher reduces user-facing "missing questions"
 # failures when the reviewer removes a few hard-invalid questions.
 DEFAULT_REVIEW_MAX = 4
-CACHE_ENV_FLAG = "EFAIX_PIPELINE_CACHE"
-CHECKPOINT_ENV_FLAG = "EFAIX_ENABLE_CHECKPOINTS"
-EARLY_EXIT_ENV_FLAG = "EFAIX_ENABLE_EARLY_EXIT"
+CACHE_ENV_FLAG = "EVAL_PIPELINE_CACHE"
+CHECKPOINT_ENV_FLAG = "EVAL_ENABLE_CHECKPOINTS"
+EARLY_EXIT_ENV_FLAG = "EVAL_ENABLE_EARLY_EXIT"
 PROMPT_VERSIONS = {
     "extract_text": "v1",
     "rewrite_text": "v1",

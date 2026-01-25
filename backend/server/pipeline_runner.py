@@ -387,7 +387,7 @@ def compute_quality(quiz: Any) -> Dict[str, Any]:
 
 
 def _parse_cli_payload(stdout: str) -> Dict[str, Any]:
-    marker = "__EFAIX_JSON__"
+    marker = "__EVAL_JSON__"
     lines = [line.strip() for line in stdout.splitlines() if line.strip()]
     for line in lines:
         if line.startswith(marker):
@@ -413,6 +413,7 @@ def _run_cli_pipeline(
     topics: str,
     question_type: str,
     mcq_ratio: Optional[int],
+    question_review_max: Optional[int],
     env: Dict[str, str],
 ) -> Dict[str, Any]:
     cli_path = Path(__file__).resolve().parents[1] / "pipeline" / "cli.py"
@@ -445,6 +446,8 @@ def _run_cli_pipeline(
         cmd.extend(["--question-type", question_type])
     if mcq_ratio is not None:
         cmd.extend(["--mcq-ratio", str(mcq_ratio)])
+    if question_review_max is not None:
+        cmd.extend(["--question-review-max", str(question_review_max)])
 
     result = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if result.returncode != 0:
@@ -512,32 +515,32 @@ def run_generation_job(
             env["CEREBRAS_API_KEY"] = api_key
         goals = payload.get("goals") if isinstance(payload.get("goals"), dict) else {}
         topics = str(goals.get("topics") or "").strip()
-        # CLI pipeline uses EFAIX_* env vars internally.
+        # CLI pipeline uses EVAL_* env vars internally.
         if topics:
-            env.setdefault("EFAIX_GOALS_TOPICS", topics)
+            env.setdefault("EVAL_GOALS_TOPICS", topics)
 
         cache_root = Path(job_dir).parent / ".pipeline_cache"
         cache_root.mkdir(parents=True, exist_ok=True)
-        env.setdefault("EFAIX_PIPELINE_CACHE", "1")
-        env.setdefault("EFAIX_PIPELINE_CACHE_DIR", str(cache_root))
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE", "1")
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
-        env.setdefault("EFAIX_RENDER_PDF", "0")
-        env.setdefault("EFAIX_ENABLE_EARLY_EXIT", "1")
-        env.setdefault("EFAIX_REWRITE_MODE", "copy" if kind == "practice" else "auto")
-        env.setdefault("EFAIX_QUESTIONS_BATCH_SIZE", "70")
-        env.setdefault("EFAIX_QUESTIONS_DELAY", "0.01")
-        env.setdefault("EFAIX_DIFFICULTY_BATCH_SIZE", "80")
-        env.setdefault("EFAIX_DIFFICULTY_DELAY", "0.01")
-        env.setdefault("EFAIX_TRANSLATE_BATCH_SIZE", "30")
-        env.setdefault("EFAIX_QUESTION_TYPE", question_type)
+        env.setdefault("EVAL_PIPELINE_CACHE", "1")
+        env.setdefault("EVAL_PIPELINE_CACHE_DIR", str(cache_root))
+        env.setdefault("EVAL_PIPELINE_REMOTE_CACHE", "1")
+        env.setdefault("EVAL_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
+        env.setdefault("EVAL_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
+        env.setdefault("EVAL_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
+        env.setdefault("EVAL_RENDER_PDF", "0")
+        env.setdefault("EVAL_ENABLE_EARLY_EXIT", "1")
+        env.setdefault("EVAL_REWRITE_MODE", "copy" if kind == "practice" else "auto")
+        env.setdefault("EVAL_QUESTIONS_BATCH_SIZE", "70")
+        env.setdefault("EVAL_QUESTIONS_DELAY", "0.01")
+        env.setdefault("EVAL_DIFFICULTY_BATCH_SIZE", "80")
+        env.setdefault("EVAL_DIFFICULTY_DELAY", "0.01")
+        env.setdefault("EVAL_TRANSLATE_BATCH_SIZE", "30")
+        env.setdefault("EVAL_QUESTION_TYPE", question_type)
         if mcq_ratio is not None:
-            env.setdefault("EFAIX_MCQ_RATIO", str(mcq_ratio))
-        if "EFAIX_STRUCTURE_MAX_INPUT_CHARS" not in env:
+            env.setdefault("EVAL_MCQ_RATIO", str(mcq_ratio))
+        if "EVAL_STRUCTURE_MAX_INPUT_CHARS" not in env:
             scaled = max(30_000, min(160_000, int(raw_bank) * 1200))
-            env["EFAIX_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
+            env["EVAL_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
 
         result_state: Dict[str, Any] = {"metrics": {"status": "success"}, "language": None}
         if use_seed:
@@ -557,6 +560,7 @@ def run_generation_job(
                 topics=topics,
                 question_type=question_type,
                 mcq_ratio=mcq_ratio,
+                question_review_max=question_review_max,
                 env=env,
             )
             result_state = {"metrics": {"status": cli_payload.get("status") or "success"}, "language": quiz_language}

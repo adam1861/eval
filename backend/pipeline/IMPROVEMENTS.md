@@ -248,7 +248,7 @@ except Exception as e:
 3. **Config Validation Tests**:
    ```python
    def test_config_validation_rejects_invalid_int():
-       os.environ['EFAIX_GENERATION_MAX_WORKERS'] = 'invalid'
+       os.environ['EVAL_GENERATION_MAX_WORKERS'] = 'invalid'
        with pytest.raises(ConfigValidationError):
            validate_pipeline_config()
    ```

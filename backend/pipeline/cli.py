@@ -63,7 +63,7 @@ def _build_demo_quiz(text: str, title: str, question_limit: int) -> dict:
     # Deterministic, low-effort quiz builder for demo mode (no API key).
     sentences = [s.strip() for s in text.replace("\n", " ").split(".") if s.strip()]
     if not sentences:
-        sentences = ["EFAIX Academy content recap."]
+        sentences = ["Eval Academy content recap."]
 
     max_q = max(1, min(question_limit, 5))
     questions = []
@@ -94,7 +94,7 @@ def _write_json(path: Path, payload: dict) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run the EFAIX quiz pipeline in one command.")
+    parser = argparse.ArgumentParser(description="Run the Eval quiz pipeline in one command.")
     parser.add_argument("--source", required=True, help="Source file or directory (pdf/docx/pptx/txt).")
     parser.add_argument("--job-dir", help="Job output directory (defaults to Model/jobs/<timestamp>).")
     parser.add_argument("--output-dir", help="Directory for quiz.json and quiz.pdf (defaults to job dir).")
@@ -104,6 +104,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--raw-bank-questions", type=int, default=60)
     parser.add_argument("--quiz-language", default=None)
     parser.add_argument("--include-difficulty", action="store_true")
+    parser.add_argument("--question-type", default="mcq")
+    parser.add_argument("--mcq-ratio", type=int, default=None)
+    parser.add_argument("--question-review-max", type=int, default=None)
     parser.add_argument("--topics", default="", help="Comma-separated goal topics for structure focus.")
     parser.add_argument("--demo", action="store_true", help="Run without LLM calls and generate a demo quiz.")
     parser.add_argument("--quiet", action="store_true", help="Suppress pipeline logs and emit only JSON.")
@@ -128,25 +131,36 @@ def main() -> None:
 
     env = dict(os.environ)
     if args.topics:
-        env["EFAIX_GOALS_TOPICS"] = args.topics
+        env["EVAL_GOALS_TOPICS"] = args.topics
 
     if args.demo or not args.api_key:
         text = _read_source_text(job_root, source_names)
         if not text:
-            text = "EFAIX Academy content summary."
+            text = "Eval Academy content summary."
         quiz = _build_demo_quiz(text, title=f"Quiz: {sources[0].stem}", question_limit=args.question_limit)
         _write_json(quiz_json_path, quiz)
         # Generate PDF from the same JSON
         pdf_path = None
         try:
-            from questions_generator.quiz_to_pdf import create_pdf_quiz
+            import importlib.util
 
+            quiz_to_pdf_path = REPO_ROOT / "questions_generator" / "quiz_to_pdf.py"
+            if not quiz_to_pdf_path.exists():
+                quiz_to_pdf_path = REPO_ROOT / "questions generator" / "quiz_to_pdf.py"
+            spec = importlib.util.spec_from_file_location("quiz_to_pdf", str(quiz_to_pdf_path))
+            if not spec or not spec.loader:
+                raise RuntimeError("quiz_to_pdf module not found")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)  # type: ignore[attr-defined]
+            create_pdf_quiz = getattr(module, "create_pdf_quiz", None)
+            if not callable(create_pdf_quiz):
+                raise RuntimeError("create_pdf_quiz not available")
             create_pdf_quiz(str(quiz_json_path), str(quiz_pdf_path), limit=args.question_limit)
             pdf_path = str(quiz_pdf_path)
         except Exception as exc:
             print(f"PDF generation skipped: {exc}")
         payload = {"status": "demo", "quiz_json": str(quiz_json_path), "quiz_pdf": pdf_path}
-        print(f"__EFAIX_JSON__{json.dumps(payload)}")
+        print(f"__EVAL_JSON__{json.dumps(payload)}")
         return
 
     from pipeline.graph import run_pipeline_graph
@@ -173,11 +187,12 @@ def main() -> None:
         quiz_language=args.quiz_language,
         question_limit=args.question_limit,
         raw_bank_questions=args.raw_bank_questions,
-        question_type="mcq",
-        mcq_ratio=None,
+        question_type=args.question_type,
+        mcq_ratio=args.mcq_ratio,
         paths=paths,
         env=env,
         cwd=str(job_root),
+        question_review_max=args.question_review_max,
     )
 
     log_fn = None if args.quiet else print
@@ -188,7 +203,7 @@ def main() -> None:
         "quiz_pdf": str(quiz_pdf_path) if Path(quiz_pdf_path).exists() else None,
         "job_dir": str(job_root),
     }
-    print(f"__EFAIX_JSON__{json.dumps(payload)}")
+    print(f"__EVAL_JSON__{json.dumps(payload)}")
 
 
 if __name__ == "__main__":

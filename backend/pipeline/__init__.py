@@ -1,1 +1,1 @@
-"""EFAIX LangGraph pipeline package."""
+"""Eval LangGraph pipeline package."""

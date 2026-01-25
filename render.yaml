@@ -45,7 +45,7 @@ services:
   - type: web
     name: EVAL-frontend
     runtime: static
-    rootDir: EFAIX_interface
+    rootDir: Eval_interface
     buildCommand: npm install --include=dev && npm run build
     staticPublishPath: build
     routes:

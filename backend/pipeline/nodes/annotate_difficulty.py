@@ -62,9 +62,9 @@ def annotate_difficulty(state: PipelineState, log_fn: Optional[Callable[[str], N
         "--api-key",
         state.api_key,
         "--batch-size",
-        str(_env_int(state.env, "EFAIX_DIFFICULTY_BATCH_SIZE", 80, min_value=1, max_value=120)),
+        str(_env_int(state.env, "EVAL_DIFFICULTY_BATCH_SIZE", 80, min_value=1, max_value=120)),
         "--delay",
-        str(_env_float(state.env, "EFAIX_DIFFICULTY_DELAY", 0.01, min_value=0.0, max_value=2.0)),
+        str(_env_float(state.env, "EVAL_DIFFICULTY_DELAY", 0.01, min_value=0.0, max_value=2.0)),
     ]
     run_subprocess_step(state, step_name="Annotate difficulty", cmd=cmd, log_fn=log_fn)
     if cached_path is not None and quiz_path.exists():

@@ -172,7 +172,7 @@ Old assignments without course_name will show under "General" - this is correct 
 ```bash
 # Get student assignments (requires auth token)
 curl -H "Authorization: Bearer YOUR_SESSION_TOKEN" \
-  http://localhost:8001/api/assignments/my-assignments
+  http://localhost:8000/api/assignments/my-assignments
 
 # Expected response includes:
 # {

@@ -134,7 +134,7 @@ def validate_pipeline_config() -> Dict[str, any]:
     # Validate worker configuration
     try:
         config['max_workers'] = validate_env_int(
-            'EFAIX_GENERATION_MAX_WORKERS',
+            'EVAL_GENERATION_MAX_WORKERS',
             default=1,
             min_value=1,
             max_value=8
@@ -144,7 +144,7 @@ def validate_pipeline_config() -> Dict[str, any]:
     
     try:
         config['queue_limit'] = validate_env_int(
-            'EFAIX_GENERATION_QUEUE_LIMIT',
+            'EVAL_GENERATION_QUEUE_LIMIT',
             default=3,
             min_value=1,
             max_value=20
@@ -153,17 +153,17 @@ def validate_pipeline_config() -> Dict[str, any]:
         errors.append(str(e))
     
     # Validate feature flags
-    config['enable_checkpoints'] = validate_env_bool('EFAIX_ENABLE_CHECKPOINTS', default=True)
-    config['enable_cache'] = validate_env_bool('EFAIX_PIPELINE_CACHE', default=True)
-    config['enable_early_exit'] = validate_env_bool('EFAIX_ENABLE_EARLY_EXIT', default=True)
-    config['store_logs'] = validate_env_bool('EFAIX_PIPELINE_STORE_LOGS', default=False)
-    config['use_worker'] = validate_env_bool('EFAIX_USE_WORKER', default=True)
+    config['enable_checkpoints'] = validate_env_bool('EVAL_ENABLE_CHECKPOINTS', default=True)
+    config['enable_cache'] = validate_env_bool('EVAL_PIPELINE_CACHE', default=True)
+    config['enable_early_exit'] = validate_env_bool('EVAL_ENABLE_EARLY_EXIT', default=True)
+    config['store_logs'] = validate_env_bool('EVAL_PIPELINE_STORE_LOGS', default=False)
+    config['use_worker'] = validate_env_bool('EVAL_USE_WORKER', default=True)
     
     # Validate optional configuration
     try:
-        if os.environ.get('EFAIX_QUESTIONS_BATCH_SIZE'):
+        if os.environ.get('EVAL_QUESTIONS_BATCH_SIZE'):
             config['questions_batch_size'] = validate_env_int(
-                'EFAIX_QUESTIONS_BATCH_SIZE',
+                'EVAL_QUESTIONS_BATCH_SIZE',
                 min_value=1,
                 max_value=100
             )
@@ -171,9 +171,9 @@ def validate_pipeline_config() -> Dict[str, any]:
         errors.append(str(e))
     
     try:
-        if os.environ.get('EFAIX_TRANSLATE_BATCH_SIZE'):
+        if os.environ.get('EVAL_TRANSLATE_BATCH_SIZE'):
             config['translate_batch_size'] = validate_env_int(
-                'EFAIX_TRANSLATE_BATCH_SIZE',
+                'EVAL_TRANSLATE_BATCH_SIZE',
                 min_value=1,
                 max_value=60
             )
