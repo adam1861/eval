@@ -321,7 +321,7 @@ export function prefetchCriticalDataForRole(role: "admin" | "teacher" | "student
   // Create a copy of the endpoints array to avoid mutating the original
   const endpoints = [...(roleEndpoints[role] || [])];
   
-  // For School Basic plan students, also prefetch assignments
+  // For School plan students, also prefetch assignments
   if (role === "student" && planLevel === "school") {
     endpoints.push("/api/assignments/my-assignments");
   }

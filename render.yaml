@@ -20,7 +20,7 @@ services:
       - key: Eval_STORAGE_BUCKET
         value: Eval-artifacts
       - key: Eval_CORS_ORIGINS
-        value: https://Eval-frontend.onrender.com,https://Eval.academy,https://www.Eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
+        value: https://eval-frontend.onrender.com,https://eval.academy,https://www.eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
       - key: Eval_COOKIE_SECURE
         value: "true"
       - key: Eval_COOKIE_SAMESITE
@@ -45,7 +45,7 @@ services:
   - type: web
     name: EVAL-frontend
     runtime: static
-    rootDir: Eval_interface
+    rootDir: EFAIX_interface
     buildCommand: npm install --include=dev && npm run build
     staticPublishPath: build
     routes:
@@ -60,7 +60,7 @@ services:
       - key: NODE_OPTIONS
         value: --max-old-space-size=1024
       - key: VITE_API_BASE_URL
-        value: https://Eval-backend.onrender.com
+        value: https://eval-backend.onrender.com
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY

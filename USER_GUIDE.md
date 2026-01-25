@@ -37,7 +37,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 |------|-------|----------|--------------|
 | **Free** | $0/month | Individual students | Limited practice quizzes, basic dashboard, restricted EvalBot access |
 | **Pro** | $5/month | Advanced learners | Unlimited practice, full reports, weakness analysis, priority support, full EvalBot access |
-| **School Basic** | Custom pricing | Schools & universities | Teacher/student dashboards, assigned tests, class management, admin console |
+| **School** | Custom pricing | Schools & universities | Teacher/student dashboards, assigned tests, class management, admin console |
 
 **Screenshot Placeholder**: [Pricing comparison table on landing page]
 
@@ -215,7 +215,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Overview**: Basic admins manage users, classes, and monitor institutional performance within their school.
 
-**Screenshot Placeholder**: [School Basic Admin Dashboard overview]
+**Screenshot Placeholder**: [School Admin Dashboard overview]
 
 #### Key Permissions
 - Create and manage user accounts
@@ -302,7 +302,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 1: Creating Courses and Uploading Materials**
 
-**Basic Course Creation (School Basic):**
+**Basic Course Creation (School):**
 1. Navigate to **"Quiz Studio"** from the teacher dashboard
 2. Upload course materials:
    - Click **"Upload Files"**
@@ -315,7 +315,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 2: Generating Evaluations**
 
-**For School Basic (Quiz Studio):**
+**For School (Quiz Studio):**
 1. Open **"Quiz Studio"**
 2. Click **"New Assessment"**
 3. Upload or select course materials
@@ -359,7 +359,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 4: Viewing Analytics and Performance Insights**
 
-**Basic Reports (School Basic):**
+**Basic Reports (School):**
 1. Navigate to **"Reports"** from the teacher dashboard
 2. Select a class
 3. Choose report type:
@@ -432,7 +432,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 - Learning preference customization
 - Priority support
 
-**School Basic:**
+**School:**
 - All Pro features
 - Assigned tests from teachers
 - Class enrollment
@@ -443,7 +443,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 - **Mastery Overview**: Strengths and weaknesses by concept
 - **Next Actions**: Personalized recommendations from Memory Agent
 - **Recent Activity**: Latest practice sessions and test results
-- **Upcoming**: Assigned tests and deadlines (School Basic plan)
+- **Upcoming**: Assigned tests and deadlines (School plan)
 
 **Screenshot Placeholder**: [Student dashboard with gamification elements]
 
@@ -464,7 +464,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 2: Taking Evaluations**
 
-**Practice Sessions (Free/Pro/School Basic):**
+**Practice Sessions (Free/Pro/School):**
 1. Click **"Practice"** from the student dashboard
 2. Choose practice mode:
    - **Upload files**: Upload your own study materials
@@ -508,7 +508,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 4. See explanations for each question
 5. Identify concepts to review
 
-**Full Reports (Pro/School Basic):**
+**Full Reports (Pro/School):**
 1. Navigate to **"Reports"** from the dashboard
 2. View comprehensive analytics:
    - Overall performance trends
@@ -523,7 +523,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Screenshot Placeholder**: [Student performance report with trend graphs]
 
-**Weakness Analysis (Pro/School Basic):**
+**Weakness Analysis (Pro/School):**
 1. Go to **"Weaknesses"** from the dashboard
 2. View concept-level breakdown:
    - Concepts you struggle with
@@ -902,7 +902,7 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 
 **Issue: Weakness analysis not showing weaknesses**
 - **Solutions**:
-  - Verify you have Pro or School Basic plan (not available on Free)
+  - Verify you have Pro or School plan (not available on Free)
   - Complete more quizzes to generate data
   - Ensure quizzes have concept tags
   - Check that questions were answered incorrectly
@@ -969,7 +969,7 @@ A: Contact Eval support for migration assistance. We provide CSV templates and g
 A: Eval supports exports and custom integrations on request. Contact sales to discuss your integration needs.
 
 **Q: What reports are available for institutional oversight?**
-A: School Basic includes class and school-wide performance reports with exportable data.
+A: School includes class and school-wide performance reports with exportable data.
 
 **Q: How do we handle data privacy and FERPA compliance?**
 A: Eval is FERPA-compliant. We provide data processing agreements and meet educational data privacy standards. See Privacy Policy.
@@ -1023,7 +1023,7 @@ A: Custom branding options are available for enterprise agreements. Contact sale
 **Response Times:**
 - Free plan: 48-72 hours
 - Pro plan: 24-48 hours (priority support)
-- School Basic plan: 12-24 hours (dedicated support)
+- School plan: 12-24 hours (dedicated support)
 - Critical issues: Escalated immediately for all plans
 
 ---

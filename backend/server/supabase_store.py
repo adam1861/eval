@@ -1919,7 +1919,7 @@ class SupabaseStore:
         if role not in {"admin", "teacher", "student", "superadmin"}:
             role = "student"
         plan_level = str(profile.get("plan_level") or profile.get("planLevel") or "free").strip().lower()
-        if plan_level in {"school_basic"}:
+        if plan_level in {"school"}:
             plan_level = "school"
         if plan_level not in {"free", "pro", "school"}:
             plan_level = "free"
@@ -2032,7 +2032,7 @@ class SupabaseStore:
                 row["role"] = role
         if "plan_level" in patch or "planLevel" in patch:
             plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "").strip().lower()
-            if plan_level in {"school_basic"}:
+            if plan_level in {"school"}:
                 plan_level = "school"
             if plan_level in {"free", "pro", "school"}:
                 row["plan_level"] = plan_level
@@ -2553,7 +2553,7 @@ class SupabaseStore:
         name = str(school.get("name") or "School").strip() or "School"
         status = str(school.get("status") or "active").strip() or "active"
         plan_level = str(school.get("plan_level") or school.get("planLevel") or "school").strip().lower()
-        if plan_level in {"school_basic"}:
+        if plan_level in {"school"}:
             plan_level = "school"
         if plan_level not in {"school"}:
             plan_level = "school"
@@ -2609,7 +2609,7 @@ class SupabaseStore:
             row["status"] = str(patch.get("status") or "active").strip() or "active"
         if "plan_level" in patch or "planLevel" in patch:
             plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "school").strip().lower()
-            if plan_level in {"school_basic"}:
+            if plan_level in {"school"}:
                 plan_level = "school"
             if plan_level not in {"school"}:
                 plan_level = "school"
@@ -2632,7 +2632,7 @@ class SupabaseStore:
                         s["status"] = str(patch.get("status") or "active").strip() or "active"
                     if "plan_level" in patch or "planLevel" in patch:
                         plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "school").strip().lower()
-                        if plan_level in {"school_basic"}:
+                        if plan_level in {"school"}:
                             plan_level = "school"
                         if plan_level not in {"school"}:
                             plan_level = "school"

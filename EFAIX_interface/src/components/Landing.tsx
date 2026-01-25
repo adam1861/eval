@@ -462,24 +462,24 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
             >
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mb-6 leading-[1.05] text-[#0F172A]">
-                <span className="block">From course materials</span>
+                <span className="block">Turn course materials</span>
                 <span className="block">
-                  to <span className="text-[#2f7ad8]">meaningful quizzes</span>
+                  into <span className="text-[#2f7ad8]">rigorous assessments</span>
                 </span>
                 <span className="block text-2xl sm:text-3xl lg:text-4xl font-normal text-[#64748B] mt-3">
-                  in minutes.
+                  and smarter practice.
                 </span>
               </h1>
 
               <p className="text-lg sm:text-xl text-[#64748B] leading-relaxed mb-14 max-w-2xl">
-                Eval is an AI-powered educational platform, built for universities, that helps educators transform PDFs, slides, and documents into intelligent assessments, personalized practice, and deep learning insights.
+                Eval is the AI assessment engine for learners and schools. Upload PDFs, slides, or notes to generate aligned quizzes, then track mastery with targeted practice and clear insights.
               </p>
 
               <button
                 onClick={() => onNavClick("modules")}
                 className="mt-8 px-8 py-4 rounded-xl font-semibold text-lg text-white bg-[#1865c1] transition-all hover:opacity-90 flex items-center gap-2"
               >
-                Our Services
+                Explore modules
                 <ArrowRight size={20} />
               </button>
             </motion.div>
@@ -533,13 +533,13 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               </h2>
               <div className="max-w-3xl mx-auto space-y-6 text-lg text-[#64748B] leading-relaxed">
                 <p>
-                  Eval is an AI-powered educational platform designed to transform how educators create assessments and how students learn. We bridge the gap between course materials and meaningful learning outcomes.
+                  Eval is an AI-first assessment platform for learners, tutors, and schools. It turns course materials into quizzes, practice sets, and feedback that reveal real understanding.
                 </p>
                 <p>
-                  Traditional assessment creation is time-consuming and often fails to measure deep understanding. Eval uses advanced AI to analyze course content, generate pedagogically-aligned quizzes, and provide real-time insights into student mastery at the concept level.
+                  Instead of manual question writing, Eval analyzes your content to build aligned questions, calibrated difficulty, and concept tagging so you can see where learners struggle.
                 </p>
                 <p>
-                  Built specifically for universities and modern classrooms, Eval ensures educators remain in control while leveraging AI to scale assessment creation, personalize student practice, and unlock insights that traditional methods cannot provide.
+                  Eval stays focused on assessment and practice rather than full learning management, with plans that scale from individual learners to school-wide evaluation.
                 </p>
               </div>
             </div>
@@ -569,7 +569,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Platform <span className="text-[#1865c1]">Modules</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Eval is built on three core pillars that work together to transform assessment and learning.
+                Eval centers on assessment, practice, and mastery insights.
               </p>
             </div>
 
@@ -578,17 +578,17 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 {
                   icon: Wand2,
                   title: "Quiz Studio",
-                  description: "AI-powered quiz generation from course materials. Upload PDFs, slides, or documents, and Eval creates pedagogically-aligned questions aligned with Bloom's taxonomy.",
+                  description: "Generate quizzes from PDFs, slides, and notes with Bloom-aligned difficulty and editable questions.",
                 },
                 {
                   icon: BookOpen,
-                  title: "Student Practice",
-                  description: "Personalized practice sessions that adapt to each student's learning needs. Practice from real course content with instant explanations and weakness-driven recommendations.",
+                  title: "Practice & Remediation",
+                  description: "Adaptive practice that targets weaknesses, explains mistakes, and reinforces mastery using your real course content.",
                 },
                 {
                   icon: BarChart3,
-                  title: "Mastery Analytics",
-                  description: "Concept-level tracking and analytics that go beyond grades. Identify gaps, misconceptions, and progress over time with exportable reports for institutions.",
+                  title: "Mastery Insights",
+                  description: "Concept-level tracking that goes beyond grades. Identify gaps and progress over time with exportable reports.",
                 },
               ].map((module, idx) => (
                 <motion.div
@@ -650,13 +650,13 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 </h2>
                 <div className="space-y-6 text-lg text-[#64748B] leading-relaxed">
                   <p>
-                    Traditional assessment creation is a bottleneck. Writing quality questions takes hours. Repetitive quizzes don't measure understanding. Educators have no visibility into student weaknesses at the concept level.
+                    Assessment creation is a bottleneck. Writing quality questions takes hours, and repetitive quizzes fail to measure understanding. Teachers and learners lack visibility into real concept gaps.
                   </p>
                   <p>
-                    Eval exists to change this. We believe that assessment should be insightful, not just evaluative. Learning should be personalized, not one-size-fits-all. And educators should have tools that amplify their expertise, not replace it.
+                    Eval exists to fix this. We believe assessment should be insightful, practice should be targeted, and educators should have tools that amplify their expertise.
                   </p>
                   <p>
-                    Our vision is to align AI innovation with pedagogical seriousness — creating a platform where educators stay in control while leveraging AI to scale assessment creation and unlock deep learning insights.
+                    Our vision is to bring AI to assessment responsibly so schools and learners can measure progress, close gaps, and improve outcomes faster.
                   </p>
                 </div>
               </div>
@@ -708,18 +708,18 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Use <span className="text-[#1865c1]">Cases</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Eval adapts to different academic disciplines and learning contexts.
+                Eval fits self-study, tutoring, and school-wide assessment needs.
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
-                { icon: Code, title: "Engineering & STEM", description: "Generate technical quizzes from course materials, track concept mastery, and identify knowledge gaps in programming and engineering courses." },
-                { icon: Briefcase, title: "Business & Economics", description: "Create case-study based assessments, track analytical thinking, and provide personalized practice for business students." },
-                { icon: Microscope, title: "Medicine", description: "Transform medical course materials into clinical scenario quizzes, track diagnostic reasoning, and support medical education." },
-                { icon: BookOpen, title: "Humanities", description: "Generate analytical questions from texts, track critical thinking development, and support writing-intensive courses." },
-                { icon: Languages, title: "Languages", description: "Create language learning assessments from course materials, track proficiency levels, and provide adaptive practice." },
-                { icon: FlaskConical, title: "Natural Sciences", description: "Generate lab-based assessments, track scientific reasoning, and support hands-on learning with concept-level analytics." },
+                { icon: BookOpen, title: "Self-Study & Exam Prep", description: "Build practice sets from your own materials and get targeted recommendations." },
+                { icon: Briefcase, title: "Tutoring & Coaching", description: "Create aligned assessments, track gaps, and deliver focused feedback." },
+                { icon: Code, title: "STEM Courses", description: "Generate technical assessments and diagnose concept-level misconceptions." },
+                { icon: Microscope, title: "Health & Life Sciences", description: "Turn dense material into case-based checks with mastery tracking." },
+                { icon: Languages, title: "Language Proficiency", description: "Create skill checks from readings and practice specific weaknesses." },
+                { icon: FlaskConical, title: "Professional Certification", description: "Build study-ready assessments and monitor readiness over time." },
               ].map((useCase, idx) => (
                 <motion.div
                   key={idx}
@@ -778,23 +778,23 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Example <span className="text-[#1865c1]">Workflows</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                See how Eval transforms assessment creation and learning analytics.
+                See how Eval moves learners from content to mastery.
               </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
               {[
                 {
-                  title: "From PDF to Quiz in Minutes",
-                  steps: ["Upload course materials", "AI analyzes content", "Generate quiz questions", "Review and publish"],
+                  title: "From material to assessment",
+                  steps: ["Upload course materials", "AI generates aligned questions", "Review and edit", "Share with learners"],
                 },
                 {
-                  title: "Identify Misconceptions by Concept",
-                  steps: ["Students complete assessments", "Eval tracks concept mastery", "Identify knowledge gaps", "Generate personalized recommendations"],
+                  title: "Practice to mastery",
+                  steps: ["Students practice quizzes", "Eval flags weak concepts", "Targeted remediation", "Track improvement"],
                 },
                 {
-                  title: "Personalized Remediation Paths",
-                  steps: ["Analytics identify weaknesses", "Generate targeted practice", "Track improvement over time", "Export reports for educators"],
+                  title: "Reports for schools",
+                  steps: ["Assign quizzes to classes", "Monitor mastery trends", "Export reports", "Plan interventions"],
                 },
               ].map((workflow, idx) => (
                 <motion.div
@@ -863,11 +863,11 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 <span className="text-[#1865c1]">Pricing</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Three plans for learners and schools, from individual practice to institution-wide evaluation.
+                Three plans for learners and schools, from free practice to institution-wide assessment.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
               {[
                 {
                   name: "Free",
@@ -900,7 +900,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                   onClick: openProModal,
                 },
                 {
-                  name: "School Basic",
+                  name: "School",
                   price: "Custom",
                   description: "Evaluation system for schools and universities",
                   features: [
@@ -1123,7 +1123,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
       <Modal
         isOpen={salesOpen}
         onClose={closeSalesModal}
-        title="Contact us about School Basic plan"
+        title="Contact us about School plan"
         description="Tell us about your institution and we will follow up quickly."
         size="lg"
       >

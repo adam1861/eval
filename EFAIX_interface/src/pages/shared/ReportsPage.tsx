@@ -22,7 +22,7 @@ export function ReportsPage() {
         />
         <Card>
           <p className="text-sm text-[#475569]">
-            Reports and weakness insights are available on Pro or School Basic plan.
+            Reports and weakness insights are available on Pro or School plan.
           </p>
         </Card>
       </div>

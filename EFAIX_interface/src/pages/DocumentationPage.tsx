@@ -235,7 +235,7 @@ export function DocumentationPage() {
                             <td className="py-3 px-4 text-[#64748B]">Unlimited practice, full reports, EvalBot</td>
                           </tr>
                           <tr className="border-b border-[#E2E8F0]">
-                            <td className="py-3 px-4 font-medium text-[#0F172A]">School Basic</td>
+                            <td className="py-3 px-4 font-medium text-[#0F172A]">School</td>
                             <td className="py-3 px-4 text-[#64748B]">Custom</td>
                             <td className="py-3 px-4 text-[#64748B]">Schools & universities</td>
                             <td className="py-3 px-4 text-[#64748B]">Assigned tests, class management, admin console</td>
@@ -307,7 +307,7 @@ export function DocumentationPage() {
                         <li>Upload a profile photo (optional)</li>
                         <li>Update your learning preferences (Pro plan only)</li>
                         <li>Save your changes</li>
-                        <li>Join a class using the class code from your teacher (School Basic)</li>
+                        <li>Join a class using the class code from your teacher (School)</li>
                       </ol>
                     </Card>
                     <Card>
@@ -395,7 +395,7 @@ export function DocumentationPage() {
                       <li>Assign tests to classes</li>
                       <li>Access student reports and analytics</li>
                       <li>Manage class rosters</li>
-                      <li>Assigned tests and class-level reporting (School Basic)</li>
+                      <li>Assigned tests and class-level reporting (School)</li>
                     </ul>
                   </Card>
                   <Card>
@@ -428,7 +428,7 @@ export function DocumentationPage() {
                         <p className="text-[#64748B]">Unlimited practice, full reports, weakness analysis, complete EvalBot access</p>
                       </div>
                       <div>
-                        <p className="font-medium text-[#0F172A]">School Basic:</p>
+                        <p className="font-medium text-[#0F172A]">School:</p>
                         <p className="text-[#64748B]">Assigned tests, class enrollment, and school-wide reporting</p>
                       </div>
                     </div>
@@ -436,7 +436,7 @@ export function DocumentationPage() {
                   <Card>
                     <h3 className="font-semibold text-[#0F172A] mb-3">Quick Start:</h3>
                     <ol className="space-y-2 list-decimal list-inside text-[#475569] text-sm">
-                      <li>Join a class (School Basic) or go to Practice</li>
+                      <li>Join a class (School) or go to Practice</li>
                       <li>Complete assigned quizzes or generate practice sessions</li>
                       <li>Review results and mastery insights</li>
                       <li>Ask EvalBot for help on difficult concepts</li>

@@ -49,7 +49,7 @@ export function WeaknessPage() {
         />
         <Card>
           <p className="text-sm text-[#475569]">
-            Weakness insights are available for Pro or School Basic plan. Keep practicing to improve, or upgrade to unlock
+            Weakness insights are available for Pro or School plan. Keep practicing to improve, or upgrade to unlock
             deeper analytics.
           </p>
         </Card>

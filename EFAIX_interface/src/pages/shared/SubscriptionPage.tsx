@@ -30,7 +30,7 @@ export function SubscriptionPage() {
         };
       case "school":
         return {
-          name: "School Basic",
+          name: "School",
           price: "Managed by your institution",
           description: "Teacher/student dashboards, assigned tests, class management.",
           cta: "Contact admin",

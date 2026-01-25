@@ -171,7 +171,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
         ? "Free"
         : plan === "pro"
           ? "Pro"
-          : "School Basic",
+          : "School",
   }));
 
   const schoolPlanById = useMemo(() => {
@@ -475,7 +475,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
     const normalizedPlan = String(nextPlan || "").toLowerCase();
     if (!planOptions.includes(normalizedPlan)) return;
     if (String(user.school_id || user.schoolId || "")) {
-      showToast("School Basic plan are managed by the school settings.", "info");
+      showToast("School plan are managed by the school settings.", "info");
       return;
     }
     if ((normalizedPlan === "free" || normalizedPlan === "pro") && role !== "student" && role !== "superadmin") {
@@ -484,7 +484,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
     }
     const nextSchoolId = isSchoolPlan(normalizedPlan) ? String(user.school_id || user.schoolId || schoolIdFilter || "") : "";
     if (isSchoolPlan(normalizedPlan) && !nextSchoolId) {
-      showToast("Select a school before assigning a School Basic plan.", "error");
+      showToast("Select a school before assigning a School plan.", "error");
       return;
     }
     setUpdatingUsers((prev) => new Set(prev).add(userId));
@@ -735,7 +735,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
               if (hasSchool) {
                 return (
                   <span className="text-xs text-[#9CA3AF]">
-                    School Basic
+                    School
                   </span>
                 );
               }

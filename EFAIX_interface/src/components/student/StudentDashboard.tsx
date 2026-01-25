@@ -116,7 +116,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
     const cta = String(action?.cta || "");
     if (cta.startsWith("resume_assignment:")) {
       if (!canUseAssigned) {
-        showToast("Assigned tests are available only for School Basic plan.", "info");
+        showToast("Assigned tests are available only for School plan.", "info");
         return;
       }
       const id = cta.split(":")[1];

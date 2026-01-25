@@ -610,7 +610,7 @@ def _is_superadmin(user: Dict[str, Any]) -> bool:
 
 def _normalize_plan_level(value: Any) -> str:
     plan = str(value or "").strip().lower()
-    if plan in {"school_basic"}:
+    if plan in {"school"}:
         plan = "school"
     if plan in {"free", "pro", "school"}:
         return plan
@@ -1698,7 +1698,7 @@ def create_user(body: Dict[str, Any], session: Optional[str] = Depends(_session_
             if requested_plan in {"free", "pro"} and role != "student":
                 raise HTTPException(status_code=400, detail="Free/Pro plans are limited to student accounts")
             if _is_school_plan(requested_plan) and not school_id:
-                raise HTTPException(status_code=400, detail="school_id is required for School Basic plan users")
+                raise HTTPException(status_code=400, detail="school_id is required for School plan users")
             if school_id:
                 requested_plan = _school_plan_for_id(store, school_id)
 
@@ -1803,7 +1803,7 @@ def update_user(user_id: str, body: Dict[str, Any], session: Optional[str] = Dep
     if requested_plan in {"free", "pro"} and target_role and target_role not in {"student", "superadmin"}:
         raise HTTPException(status_code=400, detail="Free/Pro plans are limited to student accounts")
     if requested_plan and _is_school_plan(requested_plan) and not effective_school_id and target_role != "superadmin":
-        raise HTTPException(status_code=400, detail="school_id is required for School Basic plan users")
+        raise HTTPException(status_code=400, detail="school_id is required for School plan users")
     if school_id_provided and requested_school_id is None and requested_plan is None:
         existing_plan = _user_plan_level(target_user or {})
         if _is_school_plan(existing_plan):
@@ -2096,7 +2096,7 @@ def superadmin_overview(session: Optional[str] = Depends(_session_token)):
     cutoff_30d = now - timedelta(days=30)
     cutoff_24h = now - timedelta(hours=24)
 
-    plan_counts = {"free_users": 0, "pro_users": 0, "school_basic": 0}
+    plan_counts = {"free_users": 0, "pro_users": 0, "school": 0}
     for u in users:
         plan = str(u.get("plan_level") or "free").lower()
         if plan == "pro":
@@ -2105,9 +2105,9 @@ def superadmin_overview(session: Optional[str] = Depends(_session_token)):
             plan_counts["free_users"] += 1
     for s in schools:
         plan = str(s.get("plan_level") or "school").lower()
-        plan_counts["school_basic"] += 1
+        plan_counts["school"] += 1
 
-    active_subscriptions = plan_counts["pro_users"] + plan_counts["school_basic"]
+    active_subscriptions = plan_counts["pro_users"] + plan_counts["school"]
 
     active_user_ids: set[str] = set()
     failed_logins = 0
@@ -2623,7 +2623,7 @@ def mutate_class(action: str, body: Dict[str, Any], session: Optional[str] = Dep
         if not teacher or str(teacher.get("role") or "") != "teacher":
             raise HTTPException(status_code=400, detail="Teacher not found")
         if not _has_school_access(teacher):
-            raise HTTPException(status_code=403, detail="Teacher must belong to a School Basic plan")
+            raise HTTPException(status_code=403, detail="Teacher must belong to a School plan")
         if class_school_id and _user_school_id(teacher) != class_school_id:
             raise HTTPException(status_code=403, detail="Teacher must belong to the same school as the class")
 
@@ -2632,7 +2632,7 @@ def mutate_class(action: str, body: Dict[str, Any], session: Optional[str] = Dep
         if not student or str(student.get("role") or "") != "student":
             raise HTTPException(status_code=400, detail="Student not found")
         if not _has_school_access(student):
-            raise HTTPException(status_code=403, detail="Student must belong to a School Basic plan")
+            raise HTTPException(status_code=403, detail="Student must belong to a School plan")
         if class_school_id and _user_school_id(student) != class_school_id:
             raise HTTPException(status_code=403, detail="Student must belong to the same school as the class")
 
@@ -3048,7 +3048,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
 
     plan_level = _user_plan_level(user)
     if kind != "practice" and not _is_school_plan(plan_level) and user.get("role") != "superadmin":
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     if kind == "practice" and plan_level == "free":
         _enforce_daily_limit(
             user=user,
@@ -3369,7 +3369,7 @@ def test_assigned_classes(test_id: str, session: Optional[str] = Depends(_sessio
     store = STORE.load()
     user = _require_user(store, session)
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     class_ids = sorted(set([a.get("class_id") for a in (store.get("assignments") or []) if a.get("test_id") == test_id]))
     classes_by_id = {c.get("id"): c for c in (store.get("classes") or [])}
     if user.get("role") == "admin" and not _is_superadmin(user):
@@ -4277,7 +4277,7 @@ def assign_test(body: Dict[str, Any], session: Optional[str] = Depends(_session_
     if user.get("role") != "teacher":
         raise HTTPException(status_code=403, detail="Teacher only")
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     cfg = store.get("config") or {}
     if not bool(cfg.get("teacher_can_assign", True)):
         raise HTTPException(status_code=403, detail="Teacher assignments require admin approval")
@@ -4372,7 +4372,7 @@ def approve_test(body: Dict[str, Any], session: Optional[str] = Depends(_session
     if not _is_admin_or_superadmin(user):
         raise HTTPException(status_code=403, detail="Admin only")
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     test_id = str(body.get("test_id") or "")
     class_id = str(body.get("class_id") or "")
     if not test_id or not class_id:
@@ -4537,7 +4537,7 @@ def assignment_results(class_id: Optional[str] = Query(default=None), session: O
     if user.get("role") not in {"teacher", "admin", "superadmin"}:
         return {"assignments": []}
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     teacher_id = str(user.get("id") or "")
     allowed_class_ids: Optional[set[str]] = None
     if user.get("role") == "teacher":
@@ -5744,7 +5744,7 @@ def assigned_start(body: Dict[str, Any], session: Optional[str] = Depends(_sessi
     if user.get("role") != "student" or assignment.get("student_id") != user.get("id"):
         raise HTTPException(status_code=403, detail="Forbidden")
     if not _is_school_plan(_user_plan_level(user)):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     test_id = str(assignment.get("test_id") or "")
     test = next((t for t in (store.get("tests") or []) if t.get("id") == test_id), None)
     if not test:
@@ -6139,7 +6139,7 @@ def assigned_submit(body: Dict[str, Any], session: Optional[str] = Depends(_sess
     if user.get("role") != "student" or assignment.get("student_id") != user.get("id"):
         raise HTTPException(status_code=403, detail="Forbidden")
     if not _is_school_plan(_user_plan_level(user)):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School plan")
     test_id = str(assignment.get("test_id") or "")
     test = next((t for t in (store.get("tests") or []) if t.get("id") == test_id), None)
     if not test:

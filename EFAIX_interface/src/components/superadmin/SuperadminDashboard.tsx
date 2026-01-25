@@ -51,7 +51,7 @@ interface OverviewData {
   plans: {
     free_users: number;
     pro_users: number;
-    school_basic: number;
+    school: number;
   };
   system: {
     uptime?: string | null;
@@ -517,11 +517,11 @@ export function SuperadminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-lg">
                 <div>
-                  <h3 className="font-medium">School Basic Plan</h3>
-                  <p className="text-sm text-[#9CA3AF]">{plans.school_basic ?? 0} active schools</p>
+                  <h3 className="font-medium">School Plan</h3>
+                  <p className="text-sm text-[#9CA3AF]">{plans.school ?? 0} active schools</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-semibold">{plans.school_basic ?? 0}</p>
+                  <p className="text-lg font-semibold">{plans.school ?? 0}</p>
                 </div>
               </div>
 

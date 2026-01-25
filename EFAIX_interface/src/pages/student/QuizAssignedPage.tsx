@@ -17,7 +17,7 @@ export function StudentQuizAssignedPage() {
       <div>
         <Hero
           title="Assigned Tests"
-          description="Assigned tests are available only on School Basic plan."
+          description="Assigned tests are available only on School plan."
           primaryAction={{
             label: "Go to Practice",
             onClick: () => navigate("/student/tests"),
@@ -25,7 +25,7 @@ export function StudentQuizAssignedPage() {
         />
         <Card>
           <p className="text-sm text-[#475569]">
-            This assignment is available only for students on a School Basic plan. Contact your administrator if you believe
+            This assignment is available only for students on a School plan. Contact your administrator if you believe
             this is a mistake.
           </p>
         </Card>
