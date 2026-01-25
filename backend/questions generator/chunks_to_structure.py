@@ -2,7 +2,7 @@
 Build a hierarchical course structure JSON from chunked text using the Cerebras Chat Completions API.
 
 Pipeline role:
-  - Reads <*_chunks.json> produced by text_to_chunks.Py
+  - Reads <*_chunks.json> produced by text_to_chunks.py
   - Produces a structured JSON with hierarchy:
       course -> modules -> mini_modules -> concepts -> mini_concepts
   - Each mini_concept includes grounding evidence excerpts to reduce out-of-context questions.

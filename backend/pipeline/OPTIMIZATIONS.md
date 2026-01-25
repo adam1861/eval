@@ -1,12 +1,12 @@
 # Pipeline Optimizations - Implementation Guide
 
-This document describes the optimizations implemented for the Eval LangGraph pipeline.
+This document describes the optimizations implemented for the EFAIX LangGraph pipeline.
 
 ## Implemented Optimizations
 
 ### ✅ 1. Streaming/Checkpointing (PRIORITY 1)
 
-**Location**: `backend/pipeline/checkpoint.py`
+**Location**: `Model/pipeline/checkpoint.py`
 
 **What it does**: Automatically saves pipeline state after each successful node execution, allowing recovery from failures without restarting from scratch.
 
@@ -18,7 +18,7 @@ This document describes the optimizations implemented for the Eval LangGraph pip
 
 **Configuration**:
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "1"  # Enable (default: enabled)
+EFAIX_ENABLE_CHECKPOINTS: "1"  # Enable (default: enabled)
 ```
 
 **Usage** (automatic):
@@ -52,9 +52,9 @@ resumed_state = resume_from_checkpoint(job_dir)
 
 **Configuration**:
 ```yaml
-Eval_PIPELINE_CACHE: "1"  # Enable caching
-Eval_PIPELINE_CACHE_DIR: "/path/to/cache"  # Optional custom cache location
-Eval_PIPELINE_REMOTE_CACHE: "1"  # Enable Supabase remote cache
+EFAIX_PIPELINE_CACHE: "1"  # Enable caching
+EFAIX_PIPELINE_CACHE_DIR: "/path/to/cache"  # Optional custom cache location
+EFAIX_PIPELINE_REMOTE_CACHE: "1"  # Enable Supabase remote cache
 ```
 
 **Benefits**:
@@ -74,7 +74,7 @@ Eval_PIPELINE_REMOTE_CACHE: "1"  # Enable Supabase remote cache
 
 ### ✅ 3. Early Exit Conditions (PRIORITY 3)
 
-**Location**: `backend/pipeline/graph.py` routing functions
+**Location**: `Model/pipeline/graph.py` routing functions
 
 **What it does**: Skips unnecessary validation/review steps when quality is perfect or when high-quality input is detected.
 
@@ -103,7 +103,7 @@ if state.questions_missing == 0 and not state.review_notes:
 
 **Configuration**:
 ```yaml
-Eval_ENABLE_EARLY_EXIT: "1"  # Enable early exit optimization
+EFAIX_ENABLE_EARLY_EXIT: "1"  # Enable early exit optimization
 ```
 
 **Benefits**:
@@ -116,7 +116,7 @@ Eval_ENABLE_EARLY_EXIT: "1"  # Enable early exit optimization
 
 ### ✅ 4. Parallel Node Execution (PRIORITY 4)
 
-**Location**: `backend/pipeline/parallel.py`
+**Location**: `Model/pipeline/parallel.py`
 
 **What it does**: Provides utilities to execute independent nodes in parallel using ThreadPoolExecutor.
 
@@ -152,7 +152,7 @@ result_state = run_parallel_nodes(state, nodes, log_fn=log_fn, max_workers=2)
 
 ### ✅ 5. Async LLM Call Support (PRIORITY 5)
 
-**Location**: `backend/pipeline/async_graph.py`
+**Location**: `Model/pipeline/async_graph.py`
 
 **What it does**: Provides async wrapper for pipeline execution, allowing non-blocking execution when multiple pipelines run simultaneously.
 
@@ -232,51 +232,51 @@ print(f"Resumed from checkpoint: {metrics.checkpoint_resumed}")
 **Default Settings (Optimized for Speed)**:
 These settings are now enabled by default in the pipeline:
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "1"         # Save progress
-Eval_PIPELINE_CACHE: "1"              # Cache LLM responses
-Eval_ENABLE_EARLY_EXIT: "1"           # Skip unnecessary review steps
-Eval_QUESTIONS_BATCH_SIZE: "70"       # Questions per batch (increased from 50)
-Eval_QUESTIONS_DELAY: "0.01"          # Delay between batches (reduced from 0.02)
-Eval_DIFFICULTY_BATCH_SIZE: "80"      # Difficulty rating batch size (increased from 60)
-Eval_DIFFICULTY_DELAY: "0.01"         # Delay between batches (reduced from 0.02)
-Eval_TRANSLATE_BATCH_SIZE: "30"       # Translation batch size (increased from 20)
+EFAIX_ENABLE_CHECKPOINTS: "1"         # Save progress
+EFAIX_PIPELINE_CACHE: "1"              # Cache LLM responses
+EFAIX_ENABLE_EARLY_EXIT: "1"           # Skip unnecessary review steps
+EFAIX_QUESTIONS_BATCH_SIZE: "70"       # Questions per batch (increased from 50)
+EFAIX_QUESTIONS_DELAY: "0.01"          # Delay between batches (reduced from 0.02)
+EFAIX_DIFFICULTY_BATCH_SIZE: "80"      # Difficulty rating batch size (increased from 60)
+EFAIX_DIFFICULTY_DELAY: "0.01"         # Delay between batches (reduced from 0.02)
+EFAIX_TRANSLATE_BATCH_SIZE: "30"       # Translation batch size (increased from 20)
 DEFAULT_REVIEW_MAX: "2"                 # Review attempts (reduced from 4)
 ```
 
 **Development (Fast Iteration)**:
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "1"     # Save progress
-Eval_PIPELINE_CACHE: "1"          # Cache everything
-Eval_ENABLE_EARLY_EXIT: "1"       # Skip unnecessary steps
-Eval_GENERATION_MAX_WORKERS: "1"  # Single worker for debugging
+EFAIX_ENABLE_CHECKPOINTS: "1"     # Save progress
+EFAIX_PIPELINE_CACHE: "1"          # Cache everything
+EFAIX_ENABLE_EARLY_EXIT: "1"       # Skip unnecessary steps
+EFAIX_GENERATION_MAX_WORKERS: "1"  # Single worker for debugging
 ```
 
 **Production (Render Free Tier)**:
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "1"
-Eval_PIPELINE_CACHE: "1"
-Eval_ENABLE_EARLY_EXIT: "1"
-Eval_GENERATION_MAX_WORKERS: "2"   # Increased from 1
-Eval_GENERATION_QUEUE_LIMIT: "5"   # Increased from 3
+EFAIX_ENABLE_CHECKPOINTS: "1"
+EFAIX_PIPELINE_CACHE: "1"
+EFAIX_ENABLE_EARLY_EXIT: "1"
+EFAIX_GENERATION_MAX_WORKERS: "2"   # Increased from 1
+EFAIX_GENERATION_QUEUE_LIMIT: "5"   # Increased from 3
 ```
 
 **Production (Paid Tier)**:
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "1"
-Eval_PIPELINE_CACHE: "1"
-Eval_PIPELINE_REMOTE_CACHE: "1"    # Enable Supabase cache
-Eval_ENABLE_EARLY_EXIT: "1"
-Eval_GENERATION_MAX_WORKERS: "4"
-Eval_GENERATION_QUEUE_LIMIT: "10"
+EFAIX_ENABLE_CHECKPOINTS: "1"
+EFAIX_PIPELINE_CACHE: "1"
+EFAIX_PIPELINE_REMOTE_CACHE: "1"    # Enable Supabase cache
+EFAIX_ENABLE_EARLY_EXIT: "1"
+EFAIX_GENERATION_MAX_WORKERS: "4"
+EFAIX_GENERATION_QUEUE_LIMIT: "10"
 ```
 
 ### Disabling Optimizations
 
 To disable any optimization (e.g., for debugging):
 ```yaml
-Eval_ENABLE_CHECKPOINTS: "0"  # Disable checkpointing
-Eval_PIPELINE_CACHE: "0"      # Disable caching
-Eval_ENABLE_EARLY_EXIT: "0"   # Disable early exits
+EFAIX_ENABLE_CHECKPOINTS: "0"  # Disable checkpointing
+EFAIX_PIPELINE_CACHE: "0"      # Disable caching
+EFAIX_ENABLE_EARLY_EXIT: "0"   # Disable early exits
 ```
 
 ---
@@ -332,7 +332,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Pipeline restarts from beginning after failure
 
 **Solution**:
-1. Check `Eval_ENABLE_CHECKPOINTS` is set to "1"
+1. Check `EFAIX_ENABLE_CHECKPOINTS` is set to "1"
 2. Verify job directory is writable
 3. Check for `.checkpoint_*.json` files in job directory
 4. Look for checkpoint errors in logs
@@ -342,7 +342,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Cache misses on identical inputs
 
 **Solution**:
-1. Verify `Eval_PIPELINE_CACHE` is "1"
+1. Verify `EFAIX_PIPELINE_CACHE` is "1"
 2. Check cache directory exists and is writable
 3. Ensure inputs are truly identical (model, prompt version, content)
 4. Look at `cache_hit_rate()` metric
@@ -353,7 +353,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Skipping validation that should run
 
 **Solution**:
-1. Disable early exit: `Eval_ENABLE_EARLY_EXIT: "0"`
+1. Disable early exit: `EFAIX_ENABLE_EARLY_EXIT: "0"`
 2. Adjust quality thresholds in routing functions
 3. Monitor `early_exits` metric
 
@@ -361,27 +361,9 @@ Total duration: 30-45 seconds (75-85% faster)
 
 ## Testing
 
-### Unit Tests
-
 ```bash
-# Test checkpointing
-pytest backend/tests/test_checkpoint.py
-
-# Test caching
-pytest backend/tests/test_node_cache.py
-
-# Test routing logic
-pytest backend/tests/test_graph.py
-```
-
-### Integration Tests
-
-```bash
-# Test full pipeline with optimizations
-pytest backend/tests/test_pipeline_optimized.py
-
-# Test checkpoint recovery
-pytest backend/tests/test_checkpoint_recovery.py
+# Lightweight smoke tests (no external API calls)
+python Model/tests/smoke.py
 ```
 
 ---
@@ -406,32 +388,17 @@ Current async support wraps sync subprocess calls. For full async:
 
 ---
 
-## Migration Checklist
-
-If upgrading from pre-optimization version:
-
-- [ ] Update `render.yaml` with new environment variables
-- [ ] Deploy backend changes
-- [ ] Monitor metrics for cache hit rate
-- [ ] Test checkpoint recovery with intentional failure
-- [ ] Verify early exit behavior with high-quality inputs
-- [ ] Check logs for optimization messages
-- [ ] Measure performance improvements
-- [ ] Adjust configuration based on metrics
-
----
-
 ## Support
 
 For issues or questions:
 1. Check this README
-2. Review `langraph optimization.md` for architecture details
+2. Review `pipeline/graph.py` routing logic
 3. Check pipeline logs for error messages
 4. Verify environment variables are set correctly
 5. Test with optimizations disabled to isolate issues
 
 ---
 
-**Last Updated**: January 4, 2026
+**Last Updated**: January 25, 2026
 **Version**: 1.0
-**Author**: GitHub Copilot
+**Author**: EFAIX

@@ -29,6 +29,7 @@ SUPPORTED_EXTENSIONS = {
     ".pdf",
     ".docx",
     ".pptx",
+    ".txt",
 }
 
 # Minimum image size (in pixels) to attempt OCR - skip tiny icons/decorations
@@ -270,6 +271,13 @@ def extract_text_from_pptx(pptx_path: Path) -> str:
         raise ExtractionError(f"Failed to extract PPTX '{pptx_path.name}': {exc}") from exc
 
 
+def extract_text_from_txt(txt_path: Path) -> str:
+    try:
+        return txt_path.read_text(encoding="utf-8", errors="ignore")
+    except Exception as exc:
+        raise ExtractionError(f"Failed to extract TXT '{txt_path.name}': {exc}") from exc
+
+
 def extract_text_for_file(path: Path) -> str:
     ext = path.suffix.lower()
     if ext == ".pdf":
@@ -278,6 +286,8 @@ def extract_text_for_file(path: Path) -> str:
         return extract_text_from_docx(path)
     if ext == ".pptx":
         return extract_text_from_pptx(path)
+    if ext == ".txt":
+        return extract_text_from_txt(path)
     raise ExtractionError(f"Unsupported file type: {ext}")
 
 

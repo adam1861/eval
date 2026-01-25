@@ -5,6 +5,8 @@ import logging
 import os
 from typing import Dict, List, Optional, Tuple
 
+from pipeline.config import validate_script_paths
+
 logger = logging.getLogger(__name__)
 
 
@@ -132,7 +134,7 @@ def validate_pipeline_config() -> Dict[str, any]:
     # Validate worker configuration
     try:
         config['max_workers'] = validate_env_int(
-            'Eval_GENERATION_MAX_WORKERS',
+            'EFAIX_GENERATION_MAX_WORKERS',
             default=1,
             min_value=1,
             max_value=8
@@ -142,7 +144,7 @@ def validate_pipeline_config() -> Dict[str, any]:
     
     try:
         config['queue_limit'] = validate_env_int(
-            'Eval_GENERATION_QUEUE_LIMIT',
+            'EFAIX_GENERATION_QUEUE_LIMIT',
             default=3,
             min_value=1,
             max_value=20
@@ -151,17 +153,17 @@ def validate_pipeline_config() -> Dict[str, any]:
         errors.append(str(e))
     
     # Validate feature flags
-    config['enable_checkpoints'] = validate_env_bool('Eval_ENABLE_CHECKPOINTS', default=True)
-    config['enable_cache'] = validate_env_bool('Eval_PIPELINE_CACHE', default=True)
-    config['enable_early_exit'] = validate_env_bool('Eval_ENABLE_EARLY_EXIT', default=True)
-    config['store_logs'] = validate_env_bool('Eval_PIPELINE_STORE_LOGS', default=False)
-    config['use_worker'] = validate_env_bool('Eval_USE_WORKER', default=True)
+    config['enable_checkpoints'] = validate_env_bool('EFAIX_ENABLE_CHECKPOINTS', default=True)
+    config['enable_cache'] = validate_env_bool('EFAIX_PIPELINE_CACHE', default=True)
+    config['enable_early_exit'] = validate_env_bool('EFAIX_ENABLE_EARLY_EXIT', default=True)
+    config['store_logs'] = validate_env_bool('EFAIX_PIPELINE_STORE_LOGS', default=False)
+    config['use_worker'] = validate_env_bool('EFAIX_USE_WORKER', default=True)
     
     # Validate optional configuration
     try:
-        if os.environ.get('Eval_QUESTIONS_BATCH_SIZE'):
+        if os.environ.get('EFAIX_QUESTIONS_BATCH_SIZE'):
             config['questions_batch_size'] = validate_env_int(
-                'Eval_QUESTIONS_BATCH_SIZE',
+                'EFAIX_QUESTIONS_BATCH_SIZE',
                 min_value=1,
                 max_value=100
             )
@@ -169,15 +171,21 @@ def validate_pipeline_config() -> Dict[str, any]:
         errors.append(str(e))
     
     try:
-        if os.environ.get('Eval_TRANSLATE_BATCH_SIZE'):
+        if os.environ.get('EFAIX_TRANSLATE_BATCH_SIZE'):
             config['translate_batch_size'] = validate_env_int(
-                'Eval_TRANSLATE_BATCH_SIZE',
+                'EFAIX_TRANSLATE_BATCH_SIZE',
                 min_value=1,
                 max_value=60
             )
     except ConfigValidationError as e:
         errors.append(str(e))
     
+    # Validate local script paths
+    missing_scripts = validate_script_paths()
+    config['missing_scripts'] = [str(path) for path in missing_scripts]
+    if missing_scripts:
+        logger.warning("Missing pipeline scripts: %s", ", ".join(str(p) for p in missing_scripts))
+
     # Validate Supabase configuration (optional)
     supabase_url = validate_env_string('SUPABASE_URL')
     supabase_key = validate_env_string('SUPABASE_SERVICE_ROLE_KEY')
@@ -221,3 +229,6 @@ def log_config_summary(config: Optional[Dict] = None) -> None:
     logger.info(f"  Early Exit: {'Enabled' if config.get('enable_early_exit') else 'Disabled'}")
     logger.info(f"  Supabase: {'Enabled' if config.get('supabase_enabled') else 'Disabled'}")
     logger.info(f"  Cerebras API: {'Configured' if config.get('has_cerebras_key') else 'Not configured'}")
+    missing_scripts = config.get('missing_scripts') or []
+    if missing_scripts:
+        logger.warning("  Missing Scripts: %s", ", ".join(missing_scripts))

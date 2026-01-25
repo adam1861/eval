@@ -8,8 +8,8 @@ This document summarizes all improvements made to enhance code quality, reliabil
 ### 1. ✅ Comprehensive Logging System
 
 **Files Modified**: 
-- `backend/pipeline/checkpoint.py`
-- `backend/pipeline/node_cache.py`
+- `Model/pipeline/checkpoint.py`
+- `Model/pipeline/node_cache.py`
 
 **What Changed**:
 - Added structured logging throughout checkpoint and cache operations
@@ -36,7 +36,7 @@ ERROR: Unexpected error saving checkpoint for node 'review_questions': Disk full
 ### 2. ✅ Input Validation with Pydantic
 
 **Files Modified**:
-- `backend/pipeline/state.py`
+- `Model/pipeline/state.py`
 
 **What Changed**:
 - Added `field_validator` decorators to `PipelineState`
@@ -65,7 +65,7 @@ state = PipelineState(question_limit=-5)
 ### 3. ✅ Configuration Validation Utility
 
 **Files Created**:
-- `backend/pipeline/config_validation.py`
+- `Model/pipeline/config_validation.py`
 
 **What Changed**:
 - Created comprehensive environment variable validation
@@ -105,10 +105,10 @@ except ConfigValidationError as e:
 ### 4. ✅ Retry Logic with Exponential Backoff
 
 **Files Created**:
-- `backend/pipeline/retry.py`
+- `Model/pipeline/retry.py`
 
 **Files Modified**:
-- `backend/pipeline/checkpoint.py` (integrated retry logic)
+- `Model/pipeline/checkpoint.py` (integrated retry logic)
 
 **What Changed**:
 - Created generic retry utility with exponential backoff
@@ -147,8 +147,8 @@ result = retry_with_backoff(
 ### 5. ✅ Improved Error Messages
 
 **Files Modified**:
-- `backend/pipeline/checkpoint.py`
-- `backend/pipeline/node_cache.py`
+- `Model/pipeline/checkpoint.py`
+- `Model/pipeline/node_cache.py`
 
 **What Changed**:
 - Specific exception types (OSError, JSONDecodeError, KeyError)
@@ -192,6 +192,23 @@ except Exception as e:
 
 ---
 
+### 6. ✅ Script Path Validation
+
+**Files Modified**:
+- `Model/pipeline/config.py`
+- `Model/pipeline/config_validation.py`
+- `Model/pipeline/graph.py`
+
+**What Changed**:
+- Added validation for required generator scripts (`questions_generator/*.py`)
+- Missing script paths are surfaced early with clear errors
+
+**Benefits**:
+- **Fail fast** when a required script is missing
+- **Clear diagnostics** for misconfigured installs
+
+---
+
 ## Code Quality Metrics
 
 ### Before Improvements:
@@ -231,7 +248,7 @@ except Exception as e:
 3. **Config Validation Tests**:
    ```python
    def test_config_validation_rejects_invalid_int():
-       os.environ['Eval_GENERATION_MAX_WORKERS'] = 'invalid'
+       os.environ['EFAIX_GENERATION_MAX_WORKERS'] = 'invalid'
        with pytest.raises(ConfigValidationError):
            validate_pipeline_config()
    ```
@@ -255,7 +272,7 @@ except Exception as e:
 
 ### Recommended Setup:
 
-Add to your startup code (`backend/server/main.py`):
+Add to your startup code (`Model/server/main.py`):
 ```python
 import logging
 from pipeline.config_validation import validate_pipeline_config, log_config_summary

@@ -8,7 +8,7 @@ from pipeline.state import PipelineState, model_dump_safe
 
 
 def render_pdf(state: PipelineState, log_fn: Optional[Callable[[str], None]] = None) -> dict:
-    raw_flag = str((state.env or {}).get("Eval_RENDER_PDF") or "").strip().lower()
+    raw_flag = str((state.env or {}).get("EFAIX_RENDER_PDF") or "").strip().lower()
     if raw_flag in {"0", "false", "no", "off"}:
         record_step(state, step_name="Render PDF", duration_seconds=0.0, status="success")
         if log_fn:

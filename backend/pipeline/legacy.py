@@ -16,8 +16,6 @@ def _load_module(path: Path, name: str) -> ModuleType:
     path_str = str(path)
     spec = importlib.util.spec_from_file_location(name, path_str)
     if not spec or not spec.loader:
-        # Some legacy files use non-standard suffix casing (e.g. ".Py"),
-        # which the default loader may not recognize. Force a source loader.
         loader = SourceFileLoader(name, path_str)
         spec = importlib.util.spec_from_file_location(name, path_str, loader=loader)
     if not spec or not spec.loader:
@@ -28,7 +26,7 @@ def _load_module(path: Path, name: str) -> ModuleType:
 
 
 def _ensure_legacy_path() -> None:
-    legacy_dir = str(REPO_ROOT / "questions generator")
+    legacy_dir = str(REPO_ROOT / "questions_generator")
     if legacy_dir not in sys.path:
         sys.path.insert(0, legacy_dir)
 
@@ -47,6 +45,6 @@ def load_reviewer_module() -> ModuleType:
     if _REVIEWER_MODULE is not None:
         return _REVIEWER_MODULE
     _ensure_legacy_path()
-    reviewer_path = REPO_ROOT / "questions generator" / "reviewer.py"
+    reviewer_path = REPO_ROOT / "questions_generator" / "reviewer.py"
     _REVIEWER_MODULE = _load_module(reviewer_path, "reviewer")
     return _REVIEWER_MODULE

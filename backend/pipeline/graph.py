@@ -7,7 +7,7 @@ from langgraph.graph import END, StateGraph
 
 from pipeline.checkpoint import checkpoint_enabled, save_checkpoint
 from pipeline.errors import PipelineStepError
-from pipeline.config import EARLY_EXIT_ENV_FLAG
+from pipeline.config import EARLY_EXIT_ENV_FLAG, validate_script_paths
 from pipeline.nodes.annotate_difficulty import annotate_difficulty
 from pipeline.nodes.chunk_text import chunk_text
 from pipeline.nodes.detect_language import detect_language_node
@@ -262,6 +262,10 @@ def run_pipeline_graph(
     Execute the LangGraph pipeline. Each node wraps a legacy script call, so
     outputs and filenames remain identical to the subprocess-based pipeline.
     """
+    missing_scripts = validate_script_paths()
+    if missing_scripts:
+        missing_list = ", ".join(str(path) for path in missing_scripts)
+        raise PipelineStepError(f"Missing pipeline scripts: {missing_list}", state)
     app = build_graph(log_fn=log_fn)
     try:
         result = app.invoke(state)

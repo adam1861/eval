@@ -37,11 +37,35 @@ def normalize_text(value: str) -> str:
     return " ".join(value.strip().lower().split())
 
 
+def tokenize(value: str) -> list[str]:
+    cleaned = normalize_text(value)
+    return [token for token in cleaned.split(" ") if token]
+
+
+def token_f1_score(correct: str, student: str) -> float:
+    correct_tokens = tokenize(correct)
+    student_tokens = tokenize(student)
+    if not correct_tokens or not student_tokens:
+        return 0.0
+    correct_set = set(correct_tokens)
+    student_set = set(student_tokens)
+    overlap = len(correct_set & student_set)
+    if overlap == 0:
+        return 0.0
+    precision = overlap / len(student_set)
+    recall = overlap / len(correct_set)
+    if precision + recall == 0:
+        return 0.0
+    return (2 * precision * recall) / (precision + recall)
+
+
 def similarity_score(correct_answer: str, student_answer: str) -> float:
     if not correct_answer or not student_answer:
         return 0.0
     matcher = SequenceMatcher(None, normalize_text(correct_answer), normalize_text(student_answer))
-    return clamp(matcher.ratio())
+    seq_ratio = matcher.ratio()
+    token_f1 = token_f1_score(correct_answer, student_answer)
+    return clamp(max(seq_ratio, token_f1))
 
 
 def compute_confidence(normalized_accuracy: float, speed_score: float, timing_alignment: float) -> float:
@@ -174,6 +198,11 @@ def parse_args() -> argparse.Namespace:
         help="Question type (mcq or open).",
     )
     parser.add_argument(
+        "--question-id",
+        default="",
+        help="Optional question id for tracking.",
+    )
+    parser.add_argument(
         "--output",
         help="Optional path to write the evaluation JSON. Prints to stdout when omitted.",
     )
@@ -198,6 +227,8 @@ def main() -> None:
         position=args.position,
         question_type=args.question_type,
     )
+    if args.question_id:
+        evaluation["question_id"] = args.question_id
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as f:

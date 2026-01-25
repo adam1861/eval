@@ -39,7 +39,7 @@ def _redact_state_dict(state_dict: dict) -> dict:
 
 def checkpoint_enabled(state: PipelineState) -> bool:
     """Check if checkpointing is enabled."""
-    value = (state.env or {}).get("Eval_ENABLE_CHECKPOINTS", "")
+    value = (state.env or {}).get("EFAIX_ENABLE_CHECKPOINTS", "")
     if not value:
         # Default to enabled for production reliability
         return True

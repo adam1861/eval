@@ -2,7 +2,7 @@
 Annotate quiz JSON with difficulty metadata using the Cerebras Chat Completions API.
 
 Pipeline role:
-  - Reads a quiz JSON (same format produced by structure_to_questions.Py)
+  - Reads a quiz JSON (same format produced by structure_to_questions.py)
   - Adds difficulty metadata to each question (easy|medium|hard)
   - Writes an updated quiz JSON (by default to <input>_difficulty.json, or in-place)
 """

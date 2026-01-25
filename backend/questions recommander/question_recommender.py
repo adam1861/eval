@@ -5,6 +5,7 @@ Inputs:
 - A quiz JSON (same format produced by the question generator).
 - An evaluation JSON from answer_evaluator.py.
 - Optionally a mastery JSON from mastery_scorer.py or a manual score.
+ - Optional threshold tuning via --low-cut / --mid-cut.
 Outputs a JSON object with the chosen question, its position, reason, and score used.
 """
 
@@ -280,6 +281,8 @@ def recommend_question(
     mastery: Optional[Dict[str, Any]],
     override_score: Optional[float],
     exclude_questions: Optional[List[str]] = None,
+    low_cut: float = 50.0,
+    mid_cut: float = 75.0,
 ) -> Dict[str, Any]:
     position = normalize_position(evaluation.get("position", ""))
     current_question_id = evaluation.get("question_id") or evaluation.get("questionId") or ""
@@ -309,7 +312,6 @@ def recommend_question(
     ctx = derive_context(trace)
 
     score = performance_score(evaluation, mastery, override_score)
-    low_cut, mid_cut = 50.0, 75.0
     reason = ""
     selected_question: Optional[Dict[str, Any]] = None
     source_node: Optional[Dict[str, Any]] = None
@@ -424,7 +426,7 @@ def parse_args() -> argparse.Namespace:
     )
     default_quiz = (
         Path(__file__).resolve().parents[1]
-        / "questions generator"
+        / "questions_generator"
         / "python-cheatsheet_extracted_chunks_structure_quiz.json"
     )
     parser.add_argument(
@@ -447,6 +449,22 @@ def parse_args() -> argparse.Namespace:
         help="Optional manual performance score to override other inputs.",
     )
     parser.add_argument(
+        "--exclude-json",
+        help="Optional path to JSON list of question ids/texts to exclude.",
+    )
+    parser.add_argument(
+        "--low-cut",
+        type=float,
+        default=50.0,
+        help="Score threshold for remediation behavior.",
+    )
+    parser.add_argument(
+        "--mid-cut",
+        type=float,
+        default=75.0,
+        help="Score threshold for advancement behavior.",
+    )
+    parser.add_argument(
         "--indent",
         type=int,
         default=2,
@@ -460,12 +478,21 @@ def main() -> None:
     quiz = load_json(args.quiz)
     evaluation = load_json(args.evaluation)
     mastery = load_json(args.mastery) if args.mastery else None
+    exclude_list = None
+    if args.exclude_json:
+        try:
+            exclude_list = load_json(args.exclude_json)
+        except Exception:
+            exclude_list = None
 
     recommendation = recommend_question(
         quiz=quiz,
         evaluation=evaluation,
         mastery=mastery,
         override_score=args.score,
+        exclude_questions=exclude_list if isinstance(exclude_list, list) else None,
+        low_cut=args.low_cut,
+        mid_cut=args.mid_cut,
     )
     print(json.dumps(recommendation, indent=args.indent, ensure_ascii=False))
 

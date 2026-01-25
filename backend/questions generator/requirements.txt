@@ -1,5 +1,6 @@
-PyPDF2
-requests
-reportlab
-python-docx
-python-pptx
+# For full pipeline dependencies, use ../requirements.txt
+PyPDF2>=3.0
+requests>=2.31
+reportlab>=4.0
+python-docx>=1.1
+python-pptx>=0.6

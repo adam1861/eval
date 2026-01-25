@@ -75,7 +75,7 @@ def translate_quiz(state: PipelineState, log_fn: Optional[Callable[[str], None]]
         "--model",
         state.model,
         "--batch-size",
-        str(max(1, min(60, int(float(str(state.env.get("Eval_TRANSLATE_BATCH_SIZE") or 30)))))),
+        str(max(1, min(60, int(float(str(state.env.get("EFAIX_TRANSLATE_BATCH_SIZE") or 30)))))),
         "--api-key",
         state.api_key,
     ]
