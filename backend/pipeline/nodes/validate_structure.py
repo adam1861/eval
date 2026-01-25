@@ -234,10 +234,23 @@ def validate_structure(state: PipelineState, log_fn: Optional[Callable[[str], No
     state.mini_concept_count = len(mini_concepts)
     # We must be able to deliver the requested question_limit even when the
     # document yields fewer mini-concepts (generate multiple questions per concept).
-    desired = max(int(state.question_limit or 0), int(state.mini_concept_count or 0))
-    if desired <= 0:
-        desired = int(state.mini_concept_count or 0)
-    state.question_target = min(int(state.raw_bank_questions or 0) or desired, desired)
+    #
+    # Important: when the document yields *few* mini-concepts (<= question_limit),
+    # the reviewer can legitimately remove a couple of "hard invalid" questions
+    # (ungrounded/vague/etc). If we only generate exactly `question_limit`, this
+    # causes failures like: "Reviewer flagged N question(s); missing ...".
+    #
+    # To prevent that, generate a small buffer above the requested limit when
+    # mini-concepts are scarce, while still respecting the configured raw bank cap.
+    required = max(1, int(state.question_limit or 0))
+    mini = int(state.mini_concept_count or 0)
+    desired = max(required, mini)
+    raw_bank = int(state.raw_bank_questions or 0) or desired
+    buffer = 0
+    if mini <= required:
+        # Buffer scales with requested size but stays small for typical use.
+        buffer = max(2, int(round(required * 0.5)))
+    state.question_target = max(required, min(raw_bank, desired + buffer))
 
     # Evidence grounding check against cleaned text
     cleaned_path = Path(state.paths.get("cleaned_text", ""))

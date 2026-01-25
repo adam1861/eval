@@ -449,7 +449,7 @@ export function Reports() {
                           ...(baseTestId ? { base_test_id: baseTestId } : {}),
                         }),
                       );
-                      if (baseTestId) navigate("/student/practice");
+                      if (baseTestId) navigate("/student/tests");
                       else showToast("Open Practice to start this focus session.", "info");
                     }}
                   >

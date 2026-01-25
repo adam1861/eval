@@ -23,9 +23,9 @@ DEFAULT_RAW_BANK_QUESTIONS = 60
 DEFAULT_MAX_MINI_CONCEPTS = 120
 DEFAULT_VALIDATION_MAX = 2
 DEFAULT_REPAIR_MAX = 2
-# Reduced from 4 to 2 to speed up quiz generation - most quizzes pass on first attempt
-# If quality issues occur, the pipeline will retry with regeneration
-DEFAULT_REVIEW_MAX = 2
+# Review/regeneration attempts. Keeping this higher reduces user-facing "missing questions"
+# failures when the reviewer removes a few hard-invalid questions.
+DEFAULT_REVIEW_MAX = 4
 CACHE_ENV_FLAG = "EFAIX_PIPELINE_CACHE"
 CHECKPOINT_ENV_FLAG = "EFAIX_ENABLE_CHECKPOINTS"
 EARLY_EXIT_ENV_FLAG = "EFAIX_ENABLE_EARLY_EXIT"
@@ -34,7 +34,7 @@ PROMPT_VERSIONS = {
     "rewrite_text": "v1",
     "chunk_text": "v1",
     "structure_text": "v1",
-    "generate_questions": "v2",
+    "generate_questions": "v3",
     "annotate_difficulty": "v1",
     "translate_quiz": "v1",
     "review_questions": "v1",

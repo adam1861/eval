@@ -1,11 +1,9 @@
 import { motion } from "motion/react";
 import { Users, GraduationCap, FileText, TrendingUp, Brain, AlertTriangle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Hero } from "../Hero";
-import { Button } from "../Button";
 import { Card, StatCard } from "../Card";
-import { api, lmsApi, peekApiCache } from "../../utils/api";
+import { api, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
 import { SkeletonStatCard } from "../LoadingSkeleton";
 
@@ -13,16 +11,11 @@ interface AdminDashboardProps {
   planLevel?: PlanLevel;
 }
 
-export function AdminDashboard({ planLevel = "free" }: AdminDashboardProps) {
-  const navigate = useNavigate();
+export function AdminDashboard({ planLevel: _planLevel = "free" }: AdminDashboardProps) {
   // Initialize from cache for instant display
   const cachedOverview = peekApiCache<any>("/api/admin/overview").value;
   const [overview, setOverview] = useState<any>(cachedOverview);
   const [loading, setLoading] = useState(!cachedOverview);
-  const lmsEnabled = planLevel === "school_advanced";
-  const cachedLmsOverview = lmsEnabled ? peekApiCache<any>("/api/lms/admin/overview").value : null;
-  const [lmsOverview, setLmsOverview] = useState<any>(cachedLmsOverview);
-  const [lmsLoading, setLmsLoading] = useState(lmsEnabled && !cachedLmsOverview);
 
   useEffect(() => {
     const load = async () => {
@@ -37,23 +30,6 @@ export function AdminDashboard({ planLevel = "free" }: AdminDashboardProps) {
     };
     load();
   }, []);
-
-  useEffect(() => {
-    if (!lmsEnabled) return;
-    let mounted = true;
-    setLmsLoading(!cachedLmsOverview);
-    lmsApi<any>("/api/admin/overview")
-      .then((data) => {
-        if (mounted) setLmsOverview(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setLmsLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [lmsEnabled, cachedLmsOverview]);
 
   const totals = overview?.totals || {};
   const mastery = overview?.mastery || {};
@@ -120,9 +96,7 @@ export function AdminDashboard({ planLevel = "free" }: AdminDashboardProps) {
     return action.replace(/_/g, " ");
   };
 
-  const heroDescription = lmsEnabled
-    ? "AI visibility for mastery plus LMS performance across courses and assignments."
-    : "AI visibility for mastery, risk, pipeline health, and concept coverage.";
+  const heroDescription = "AI visibility for mastery, risk, pipeline health, and concept coverage.";
 
   return (
     <div>
@@ -148,38 +122,6 @@ export function AdminDashboard({ planLevel = "free" }: AdminDashboardProps) {
           ))
         )}
       </div>
-
-      {lmsEnabled && (
-        <div className="mb-8">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4">
-            <div>
-              <h3 className="text-xl">LMS Snapshot</h3>
-              <p className="text-sm text-[#9CA3AF]">Courses, users, and assignments across the LMS.</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => navigate("/admin/lms-courses")}>Manage courses</Button>
-              <Button variant="secondary" onClick={() => navigate("/admin/lms-calendar")}>Open calendar</Button>
-            </div>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Active courses</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.course_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Running this term.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Total users</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.user_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Across students and staff.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Assignments due</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.assignment_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Across active courses.</p>
-            </Card>
-          </div>
-        </div>
-      )}
 
       <div className="glass rounded-2xl p-6">
         <h3 className="text-xl mb-4">Recent Activity</h3>

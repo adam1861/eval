@@ -12,7 +12,7 @@ export function StudentQuizAssignedPage() {
   const { user } = useAuth();
   const planLevel = user?.planLevel || "free";
 
-  if (planLevel !== "school" && planLevel !== "school_advanced") {
+  if (planLevel !== "school") {
     return (
       <div>
         <Hero
@@ -20,7 +20,7 @@ export function StudentQuizAssignedPage() {
           description="Assigned tests are available only on School plans."
           primaryAction={{
             label: "Go to Practice",
-            onClick: () => navigate("/student/practice"),
+            onClick: () => navigate("/student/tests"),
           }}
         />
         <Card>

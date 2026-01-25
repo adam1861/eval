@@ -3,7 +3,7 @@ import { ApiError, api, prefetchCriticalDataForRole } from "../utils/api";
 import { getSupabase } from "../utils/supabaseClient";
 
 export type Role = "admin" | "teacher" | "student" | "superadmin";
-export type PlanLevel = "free" | "pro" | "school" | "school_advanced";
+export type PlanLevel = "free" | "pro" | "school";
 
 export interface AuthUser {
   id: string;
@@ -33,7 +33,8 @@ function toRole(value: any): Role {
 
 function toPlanLevel(value: any): PlanLevel {
   const plan = String(value || "").toLowerCase();
-  if (plan === "free" || plan === "pro" || plan === "school" || plan === "school_advanced") return plan;
+  if (plan === "school_advanced") return "school";
+  if (plan === "free" || plan === "pro" || plan === "school") return plan;
   return "free";
 }
 

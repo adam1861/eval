@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Target, Sparkles, Flame, Clock, BarChart3, Puzzle, Trophy, GraduationCap, ClipboardCheck, Lock } from "lucide-react";
 import { Hero } from "../Hero";
 import { Card } from "../Card";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
-import { api, lmsApi, peekApiCache } from "../../utils/api";
+import { api, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
@@ -15,14 +15,6 @@ interface StudentDashboardProps {
   onStartTest: (assignmentId: string) => void;
   onStartPractice?: (testId: string) => void;
   planLevel?: PlanLevel;
-}
-
-interface CalendarEvent {
-  start_at?: string;
-  end_at?: string;
-  title?: string;
-  event_type?: string;
-  teacher_names?: string[];
 }
 
 export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, planLevel = "free" }: StudentDashboardProps) {
@@ -36,14 +28,8 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const [overview, setOverview] = useState<any>(cachedOverview);
   const [plan, setPlan] = useState<any[]>(cachedPlan?.actions || []);
   const [loading, setLoading] = useState(!hasCachedData);
-  const canUseAssigned = planLevel === "school" || planLevel === "school_advanced";
+  const canUseAssigned = planLevel === "school";
   const showGamification = planLevel !== "free";
-  const lmsEnabled = planLevel === "school_advanced";
-  const cachedLmsOverview = lmsEnabled ? peekApiCache<any>("/api/lms/student/overview").value : null;
-  const cachedLmsCalendar = lmsEnabled ? peekApiCache<{ events: CalendarEvent[] }>("/api/lms/calendar").value : null;
-  const [lmsOverview, setLmsOverview] = useState<any>(cachedLmsOverview);
-  const [lmsEvents, setLmsEvents] = useState<CalendarEvent[]>(cachedLmsCalendar?.events || []);
-  const [lmsLoading, setLmsLoading] = useState(lmsEnabled && !cachedLmsOverview && !cachedLmsCalendar);
 
   useEffect(() => {
     const load = async () => {
@@ -66,28 +52,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
     };
     load();
   }, [showToast]);
-
-  useEffect(() => {
-    if (!lmsEnabled) return;
-    let mounted = true;
-    setLmsLoading(!cachedLmsOverview && !cachedLmsCalendar);
-    Promise.all([
-      lmsApi<any>("/api/student/overview"),
-      lmsApi<{ events: CalendarEvent[] }>("/api/calendar"),
-    ])
-      .then(([overviewRes, calendarRes]) => {
-        if (!mounted) return;
-        setLmsOverview(overviewRes);
-        setLmsEvents(calendarRes?.events || []);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setLmsLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [lmsEnabled, cachedLmsOverview, cachedLmsCalendar]);
 
   const mastery = overview?.mastery || {};
   const streak = overview?.gamification?.streak || overview?.streak || {};
@@ -148,14 +112,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
       locked: true,
     },
   ];
-  const lmsUpcoming = useMemo(() => lmsEvents.slice(0, 3), [lmsEvents]);
-
-  const formatDate = (value?: string) => {
-    if (!value) return "—";
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
-  };
-
   const handlePlanAction = (action: any) => {
     const cta = String(action?.cta || "");
     if (cta.startsWith("resume_assignment:")) {
@@ -308,59 +264,6 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         </Card>
       </div>
 
-      {lmsEnabled && (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xl">LMS Snapshot</h3>
-            <Chip variant="secondary" size="sm">School Advanced</Chip>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Upcoming</p>
-              <h3 className="text-xl mt-2">{lmsLoading ? "..." : (lmsOverview?.assignment_count ?? 0)} assignments</h3>
-              <p className="text-sm text-[#64748B] mt-2">Due across your active courses.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Courses</p>
-              <h3 className="text-xl mt-2">{lmsLoading ? "..." : (lmsOverview?.course_count ?? 0)} active</h3>
-              <p className="text-sm text-[#64748B] mt-2">Track modules and weekly lessons.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Announcements</p>
-              <h3 className="text-xl mt-2">{lmsLoading ? "..." : (lmsOverview?.announcement_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Latest instructor updates.</p>
-            </Card>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2 mt-6">
-            <Card>
-              <h3 className="text-lg font-semibold">Today’s schedule</h3>
-              <ul className="mt-3 space-y-2 text-sm text-[#64748B]">
-                {lmsUpcoming.length === 0 ? (
-                  <li>No upcoming deadlines yet.</li>
-                ) : (
-                  lmsUpcoming.map((item, index) => (
-                    <li key={`${item.title}-${index}`}>
-                      {item.start_at ? new Date(item.start_at).toLocaleDateString() : "Upcoming"} — {item.title}
-                      {item.teacher_names?.length ? ` · ${item.teacher_names.join(", ")}` : ""}
-                      {item.start_at && item.end_at ? ` · ${new Date(item.start_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}-${new Date(item.end_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}
-                    </li>
-                  ))
-                )}
-              </ul>
-            </Card>
-            <Card>
-              <h3 className="text-lg font-semibold">LMS quick actions</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => onNavigate("lms-courses")}>Open courses</Button>
-                <Button variant="secondary" onClick={() => onNavigate("lms-courses#assignments")}>View assignments</Button>
-                <Button variant="secondary" onClick={() => onNavigate("lms-courses#groups")}>View groups</Button>
-                <Button variant="secondary" onClick={() => onNavigate("lms-calendar")}>Calendar</Button>
-              </div>
-            </Card>
-          </div>
-        </div>
-      )}
       {showGamification ? (
         <div className="mb-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">

@@ -149,7 +149,7 @@ export function SuperadminSchoolsPage() {
       label: "Plan",
       render: (school: any) => (
         <Chip variant="secondary" size="sm">
-          {school.plan_level === "school_advanced" ? "School Advanced" : "School Basic"}
+          School Basic
         </Chip>
       ),
     },
@@ -224,7 +224,7 @@ export function SuperadminSchoolsPage() {
                 <h2 className="text-lg font-semibold">{selectedSchool.name}</h2>
                 <p className="text-sm text-[#9CA3AF]">Status: {selectedSchool.status || "active"}</p>
                 <p className="text-sm text-[#9CA3AF]">
-                  Plan: {selectedSchool.plan_level === "school_advanced" ? "School Advanced" : "School Basic"}
+                  Plan: School Basic
                 </p>
                 {(selectedSchool.admin_id || selectedSchool.adminId) && (
                   <p className="text-sm text-[#9CA3AF]">
@@ -280,7 +280,6 @@ export function SuperadminSchoolsPage() {
           onChange={(e) => setNewSchoolPlan(e.target.value)}
           options={[
             { value: "school", label: "School Basic" },
-            { value: "school_advanced", label: "School Advanced" },
           ]}
         />
       </Modal>

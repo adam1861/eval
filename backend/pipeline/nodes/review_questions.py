@@ -262,13 +262,10 @@ def review_questions(state: PipelineState, log_fn: Optional[Callable[[str], None
 
         q_type = _question_type(question)
         sig = _normalize_signature(question)
-        # Hard requirement: no repeated questions for MCQ. For open-ended
-        # questions, treat duplicates as soft so we don't fail small banks.
+        # Prefer no repeated questions, but treat duplicates as "soft" so we can
+        # still satisfy the user-requested question_limit when the bank is thin.
         if sig and sig in seen_sigs:
-            if q_type == "open":
-                soft_reasons[idx] = max(soft_reasons.get(idx, 0), 1)
-            else:
-                hard_invalid.add(idx)
+            soft_reasons[idx] = max(soft_reasons.get(idx, 0), 2)
         else:
             seen_sigs[sig] = idx
         options = question.get("options") or []
@@ -404,6 +401,12 @@ def review_questions(state: PipelineState, log_fn: Optional[Callable[[str], None
     # repeating) to compensate if the reviewer removed many questions.
     regen_targets: List[Dict[str, str]] = []
     if state.questions_missing > 0:
+        # Generate a small buffer above the minimum missing count. Some regenerated
+        # questions can still be rejected as hard-invalid (e.g., duplicate stems,
+        # broken options). Buffering reduces repeated failures.
+        buffer = max(1, int(round(state.questions_missing * 0.5)))
+        regen_needed = int(state.questions_missing) + buffer
+
         # Count how many questions exist per selected mini-concept.
         counts_by_key: Dict[tuple[str, str, str], int] = {}
         for item in selected_items:
@@ -418,7 +421,7 @@ def review_questions(state: PipelineState, log_fn: Optional[Callable[[str], None
         regen_targets.extend(missing_keys)
 
         # If we still need more, pick from the lowest-count items (allow repeats).
-        if len(regen_targets) < state.questions_missing:
+        if len(regen_targets) < regen_needed:
             sortable: List[tuple[int, Dict[str, str]]] = []
             for item in selected_items:
                 key = _item_key(item)
@@ -427,7 +430,7 @@ def review_questions(state: PipelineState, log_fn: Optional[Callable[[str], None
             sortable.sort(key=lambda pair: pair[0])
             if sortable:
                 idx = 0
-                while len(regen_targets) < state.questions_missing:
+                while len(regen_targets) < regen_needed:
                     regen_targets.append(sortable[idx % len(sortable)][1])
                     idx += 1
 

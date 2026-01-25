@@ -44,7 +44,7 @@ export function WeaknessPage() {
           description="Upgrade to Pro to unlock personalized weakness insights."
           primaryAction={{
             label: "Go to Practice",
-            onClick: () => navigate("/student/practice"),
+            onClick: () => navigate("/student/tests"),
           }}
         />
         <Card>

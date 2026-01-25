@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import { RequireAuth, RequireLmsPlan, RequireRole } from "./guards";
+import { RequireAuth, RequireRole } from "./guards";
 import { LoadingSpinner } from "../components/LoadingSkeleton";
 
 const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
@@ -23,12 +23,6 @@ const AdminReportsIndexPage = lazy(() =>
 const AdminReportsClassPage = lazy(() =>
   import("../pages/admin/ReportsPage").then((m) => ({ default: m.AdminReportsClassPage })),
 );
-const AdminLmsCoursesPage = lazy(() =>
-  import("../pages/admin/LmsCoursesPage").then((m) => ({ default: m.AdminLmsCoursesPage })),
-);
-const AdminLmsCalendarPage = lazy(() =>
-  import("../pages/admin/LmsCalendarPage").then((m) => ({ default: m.AdminLmsCalendarPage })),
-);
 
 const SuperadminLayout = lazy(() => import("../pages/superadmin/SuperadminLayout").then((m) => ({ default: m.SuperadminLayout })));
 const SuperadminDashboardPage = lazy(() =>
@@ -50,25 +44,10 @@ const TeacherReportsIndexPage = lazy(() =>
 const TeacherReportsClassPage = lazy(() =>
   import("../pages/teacher/ReportsPage").then((m) => ({ default: m.TeacherReportsClassPage })),
 );
-const TeacherLmsCoursesPage = lazy(() =>
-  import("../pages/teacher/LmsCoursesPage").then((m) => ({ default: m.TeacherLmsCoursesPage })),
-);
-const TeacherLmsGradebookPage = lazy(() =>
-  import("../pages/teacher/LmsGradebookPage").then((m) => ({ default: m.TeacherLmsGradebookPage })),
-);
-const TeacherLmsCalendarPage = lazy(() =>
-  import("../pages/teacher/LmsCalendarPage").then((m) => ({ default: m.TeacherLmsCalendarPage })),
-);
-const TeacherLmsAnalyticsPage = lazy(() =>
-  import("../pages/teacher/LmsAnalyticsPage").then((m) => ({ default: m.TeacherLmsAnalyticsPage })),
-);
 
 const StudentLayout = lazy(() => import("../pages/student/StudentLayout").then((m) => ({ default: m.StudentLayout })));
 const StudentDashboardPage = lazy(() => import("../pages/student/DashboardPage").then((m) => ({ default: m.StudentDashboardPage })));
-const StudentAssignedTestsPage = lazy(() =>
-  import("../pages/student/AssignedTestsPage").then((m) => ({ default: m.StudentAssignedTestsPage })),
-);
-const StudentPracticePage = lazy(() => import("../pages/student/PracticePage").then((m) => ({ default: m.StudentPracticePage })));
+const StudentTestsPage = lazy(() => import("../pages/student/TestsPage").then((m) => ({ default: m.StudentTestsPage })));
 const StudentCoursesPage = lazy(() => import("../pages/student/CoursesPage").then((m) => ({ default: m.StudentCoursesPage })));
 const StudentCourseDetailPage = lazy(() =>
   import("../pages/student/CourseDetailPage").then((m) => ({ default: m.StudentCourseDetailPage })),
@@ -81,25 +60,12 @@ const StudentQuizPracticePage = lazy(() =>
 );
 const EFAIXBotPage = lazy(() => import("../pages/student/EFAIXBotPage").then((m) => ({ default: m.EFAIXBotPage })));
 const WeaknessPage = lazy(() => import("../pages/student/WeaknessPage").then((m) => ({ default: m.WeaknessPage })));
-const StudentLmsCoursesPage = lazy(() =>
-  import("../pages/student/LmsCoursesPage").then((m) => ({ default: m.StudentLmsCoursesPage })),
-);
-const StudentLmsGradesPage = lazy(() =>
-  import("../pages/student/LmsGradesPage").then((m) => ({ default: m.StudentLmsGradesPage })),
-);
-const StudentLmsCalendarPage = lazy(() =>
-  import("../pages/student/LmsCalendarPage").then((m) => ({ default: m.StudentLmsCalendarPage })),
-);
 
 const ReportsPage = lazy(() => import("../pages/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
 const SettingsPage = lazy(() => import("../pages/shared/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const SupportPage = lazy(() => import("../pages/shared/SupportPage").then((m) => ({ default: m.SupportPage })));
 const ProfilePage = lazy(() => import("../pages/shared/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const SubscriptionPage = lazy(() => import("../pages/shared/SubscriptionPage").then((m) => ({ default: m.SubscriptionPage })));
-const LmsMessagesPage = lazy(() => import("../pages/shared/LmsMessagesPage").then((m) => ({ default: m.LmsMessagesPage })));
-const LmsNotificationsPage = lazy(() =>
-  import("../pages/shared/LmsNotificationsPage").then((m) => ({ default: m.LmsNotificationsPage })),
-);
 
 function RouteFallback() {
   return (
@@ -134,13 +100,6 @@ export function AppRouter() {
               <Route path="tests" element={<AdminTestsPage />} />
               <Route path="reports" element={<AdminReportsIndexPage />} />
               <Route path="reports/:classId" element={<AdminReportsClassPage />} />
-              <Route element={<RequireLmsPlan />}>
-                <Route path="lms-dashboard" element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="lms-courses" element={<AdminLmsCoursesPage />} />
-                <Route path="lms-calendar" element={<AdminLmsCalendarPage />} />
-                <Route path="lms-messages" element={<LmsMessagesPage />} />
-                <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-              </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="subscription" element={<SubscriptionPage />} />
@@ -172,15 +131,6 @@ export function AppRouter() {
               <Route path="tests" element={<TeacherTestsPage />} />
               <Route path="reports" element={<TeacherReportsIndexPage />} />
               <Route path="reports/:classId" element={<TeacherReportsClassPage />} />
-              <Route element={<RequireLmsPlan />}>
-                <Route path="lms-dashboard" element={<Navigate to="/teacher/dashboard" replace />} />
-                <Route path="lms-courses" element={<TeacherLmsCoursesPage />} />
-                <Route path="lms-gradebook" element={<TeacherLmsGradebookPage />} />
-                <Route path="lms-calendar" element={<TeacherLmsCalendarPage />} />
-                <Route path="lms-analytics" element={<TeacherLmsAnalyticsPage />} />
-                <Route path="lms-messages" element={<LmsMessagesPage />} />
-                <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-              </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="subscription" element={<SubscriptionPage />} />
@@ -192,21 +142,14 @@ export function AppRouter() {
           <Route path="/student" element={<RequireRole role="student" />}>
             <Route element={<StudentLayout />}>
               <Route path="dashboard" element={<StudentDashboardPage />} />
-              <Route path="assigned-tests" element={<StudentAssignedTestsPage />} />
-              <Route path="practice" element={<StudentPracticePage />} />
+              <Route path="tests" element={<StudentTestsPage />} />
+              <Route path="assigned-tests" element={<Navigate to="/student/tests" replace />} />
+              <Route path="practice" element={<Navigate to="/student/tests" replace />} />
               <Route path="practice/courses" element={<StudentCoursesPage />} />
               <Route path="practice/courses/:courseId" element={<StudentCourseDetailPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="EFAIXbot" element={<EFAIXBotPage />} />
               <Route path="weaknesses" element={<WeaknessPage />} />
-              <Route element={<RequireLmsPlan />}>
-                <Route path="lms-dashboard" element={<Navigate to="/student/dashboard" replace />} />
-                <Route path="lms-courses" element={<StudentLmsCoursesPage />} />
-                <Route path="lms-grades" element={<StudentLmsGradesPage />} />
-                <Route path="lms-calendar" element={<StudentLmsCalendarPage />} />
-                <Route path="lms-messages" element={<LmsMessagesPage />} />
-                <Route path="lms-notifications" element={<LmsNotificationsPage />} />
-              </Route>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="subscription" element={<SubscriptionPage />} />

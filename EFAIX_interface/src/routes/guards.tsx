@@ -36,14 +36,3 @@ export function RequireRole({ role }: { role: Role }) {
   return <Outlet />;
 }
 
-export function RequireLmsPlan() {
-  const { user, loading } = useAuth();
-
-  if (loading && !user) return <AuthLoading />;
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.role === "superadmin") return <Outlet />;
-  if (user.planLevel !== "school_advanced") {
-    return <Navigate to={`/${user.role}/${user.role === "superadmin" ? "support-tickets" : "dashboard"}`} replace />;
-  }
-  return <Outlet />;
-}

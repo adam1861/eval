@@ -125,8 +125,8 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
   const isSuperadmin = currentUser?.role === "superadmin";
   const isScopedToSchool = Boolean(schoolIdFilter);
   const currentPlan = currentUser?.planLevel || "free";
-  const isSchoolPlan = (plan: string) => plan === "school" || plan === "school_advanced";
-  const scopedPlan = currentPlan === "school_advanced" ? "school_advanced" : "school";
+  const isSchoolPlan = (plan: string) => plan === "school";
+  const scopedPlan = "school";
   const cachedUsers = useMemo(() => peekApiCache<{ users: any[] }>("/api/users").value, []);
   const cachedClasses = useMemo(() => peekApiCache<{ classes: any[] }>("/api/classes").value, []);
   const cachedSchools = useMemo(() => peekApiCache<{ schools: any[] }>("/api/schools").value, []);
@@ -163,7 +163,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
     school_id: "",
   });
 
-  const planOptions = ["free", "pro", "school", "school_advanced"];
+  const planOptions = ["free", "pro", "school"];
   const planSelectOptions = planOptions.map((plan) => ({
     value: plan,
     label:
@@ -171,9 +171,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
         ? "Free"
         : plan === "pro"
           ? "Pro"
-          : plan === "school_advanced"
-            ? "School Advanced"
-            : "School Basic",
+          : "School Basic",
   }));
 
   const schoolPlanById = useMemo(() => {
@@ -181,8 +179,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
     (schools || []).forEach((s: any) => {
       const sid = String(s?.id || "");
       if (!sid) return;
-      const plan = String(s?.plan_level || s?.planLevel || "school");
-      map[sid] = plan === "school_advanced" ? "school_advanced" : "school";
+      map[sid] = "school";
     });
     return map;
   }, [schools]);
@@ -738,7 +735,7 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
               if (hasSchool) {
                 return (
                   <span className="text-xs text-[#9CA3AF]">
-                    {planLevel === "school_advanced" ? "School Advanced" : "School Basic"}
+                    School Basic
                   </span>
                 );
               }

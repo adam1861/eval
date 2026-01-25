@@ -1919,7 +1919,9 @@ class SupabaseStore:
         if role not in {"admin", "teacher", "student", "superadmin"}:
             role = "student"
         plan_level = str(profile.get("plan_level") or profile.get("planLevel") or "free").strip().lower()
-        if plan_level not in {"free", "pro", "school", "school_advanced"}:
+        if plan_level in {"school_basic", "school_advanced"}:
+            plan_level = "school"
+        if plan_level not in {"free", "pro", "school"}:
             plan_level = "free"
 
         prefs = profile.get("learning_preferences") if isinstance(profile.get("learning_preferences"), dict) else {}
@@ -2030,7 +2032,9 @@ class SupabaseStore:
                 row["role"] = role
         if "plan_level" in patch or "planLevel" in patch:
             plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "").strip().lower()
-            if plan_level in {"free", "pro", "school", "school_advanced"}:
+            if plan_level in {"school_basic", "school_advanced"}:
+                plan_level = "school"
+            if plan_level in {"free", "pro", "school"}:
                 row["plan_level"] = plan_level
         if "practice_daily_count" in patch or "practiceDailyCount" in patch:
             row["practice_daily_count"] = int(patch.get("practice_daily_count") or patch.get("practiceDailyCount") or 0)
@@ -2549,9 +2553,9 @@ class SupabaseStore:
         name = str(school.get("name") or "School").strip() or "School"
         status = str(school.get("status") or "active").strip() or "active"
         plan_level = str(school.get("plan_level") or school.get("planLevel") or "school").strip().lower()
-        if plan_level == "school_basic":
+        if plan_level in {"school_basic", "school_advanced"}:
             plan_level = "school"
-        if plan_level not in {"school", "school_advanced"}:
+        if plan_level not in {"school"}:
             plan_level = "school"
         admin_id = school.get("admin_id") or school.get("adminId") or None
         if admin_id:
@@ -2605,9 +2609,9 @@ class SupabaseStore:
             row["status"] = str(patch.get("status") or "active").strip() or "active"
         if "plan_level" in patch or "planLevel" in patch:
             plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "school").strip().lower()
-            if plan_level == "school_basic":
+            if plan_level in {"school_basic", "school_advanced"}:
                 plan_level = "school"
-            if plan_level not in {"school", "school_advanced"}:
+            if plan_level not in {"school"}:
                 plan_level = "school"
             row["plan_level"] = plan_level
         self._rest.patch_where("EFAIX_schools", {"id": f"eq.{sid}"}, row)
@@ -2628,9 +2632,9 @@ class SupabaseStore:
                         s["status"] = str(patch.get("status") or "active").strip() or "active"
                     if "plan_level" in patch or "planLevel" in patch:
                         plan_level = str(patch.get("plan_level") or patch.get("planLevel") or "school").strip().lower()
-                        if plan_level == "school_basic":
+                        if plan_level in {"school_basic", "school_advanced"}:
                             plan_level = "school"
-                        if plan_level not in {"school", "school_advanced"}:
+                        if plan_level not in {"school"}:
                             plan_level = "school"
                         s["plan_level"] = plan_level
                     s["updatedAt"] = row["updated_at"]

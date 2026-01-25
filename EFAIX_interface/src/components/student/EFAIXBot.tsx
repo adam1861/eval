@@ -172,8 +172,7 @@ function FormattedMessage({ content }: { content: string }) {
 const planLabels: Record<PlanLevel, string> = {
   free: "Free Plan",
   pro: "Pro Plan",
-  school: "Student",
-  school_advanced: "Student",
+  school: "School Basic",
 };
 
 const getPlanLabel = (planLevel?: PlanLevel) => {

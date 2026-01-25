@@ -4,7 +4,7 @@ import { Upload, Sparkles, FileText, BarChart3, AlertTriangle, Brain, Flame } fr
 import { Hero } from "../Hero";
 import { StatCard, Card } from "../Card";
 import { Button } from "../Button";
-import { api, lmsApi, peekApiCache } from "../../utils/api";
+import { api, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
 import { Chip } from "../Chip";
 import { useToast } from "../Toast";
@@ -23,15 +23,13 @@ interface Stat {
   iconColor: string;
 }
 
-export function TeacherDashboard({ onNavigate, planLevel = "free" }: TeacherDashboardProps) {
+export function TeacherDashboard({ onNavigate, planLevel: _planLevel = "free" }: TeacherDashboardProps) {
   const { showToast } = useToast();
   
   // Initialize from cache for instant display
   const cachedTests = peekApiCache<{ tests: any[] }>("/api/tests/my-tests").value;
   const cachedHealth = peekApiCache<any>("/api/classes/health").value;
   const cachedEngagement = peekApiCache<any>("/api/teacher/engagement").value;
-  const lmsEnabled = planLevel === "school_advanced";
-  const cachedLmsOverview = lmsEnabled ? peekApiCache<any>("/api/lms/teacher/overview").value : null;
   
   const initialStats = (): Stat[] => {
     if (!cachedTests?.tests) {
@@ -55,8 +53,6 @@ export function TeacherDashboard({ onNavigate, planLevel = "free" }: TeacherDash
   };
   
   const [stats, setStats] = useState<Stat[]>(initialStats);
-  const [lmsOverview, setLmsOverview] = useState<any>(cachedLmsOverview);
-  const [lmsLoading, setLmsLoading] = useState(lmsEnabled && !cachedLmsOverview);
 
   const [recentTests, setRecentTests] = useState<any[]>(() => {
     if (!cachedTests?.tests) return [];
@@ -235,23 +231,6 @@ export function TeacherDashboard({ onNavigate, planLevel = "free" }: TeacherDash
     load();
   }, []);
 
-  useEffect(() => {
-    if (!lmsEnabled) return;
-    let mounted = true;
-    setLmsLoading(!cachedLmsOverview);
-    lmsApi<any>("/api/teacher/overview")
-      .then((data) => {
-        if (mounted) setLmsOverview(data);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setLmsLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [lmsEnabled, cachedLmsOverview]);
-
   const quickActions = [
     {
       title: "Quiz Studio",
@@ -308,41 +287,6 @@ export function TeacherDashboard({ onNavigate, planLevel = "free" }: TeacherDash
           ))
         )}
       </div>
-
-      {lmsEnabled && (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xl">LMS Snapshot</h3>
-            <Chip variant="secondary" size="sm">School Advanced</Chip>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Active courses</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.course_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Active classes this term.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Assignments</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.assignment_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Published across your courses.</p>
-            </Card>
-            <Card>
-              <p className="text-sm text-[#94A3B8]">Submissions</p>
-              <h3 className="text-2xl font-semibold mt-2">{lmsLoading ? "..." : (lmsOverview?.submission_count ?? 0)}</h3>
-              <p className="text-sm text-[#64748B] mt-2">Waiting for review.</p>
-            </Card>
-          </div>
-          <Card className="mt-6">
-            <h3 className="text-lg font-semibold">LMS quick actions</h3>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => onNavigate("lms-courses")}>Open courses</Button>
-              <Button variant="secondary" onClick={() => onNavigate("lms-courses#assignments")}>View assignments</Button>
-              <Button variant="secondary" onClick={() => onNavigate("lms-courses#groups")}>View groups</Button>
-              <Button variant="secondary" onClick={() => onNavigate("lms-calendar")}>Calendar</Button>
-            </div>
-          </Card>
-        </div>
-      )}
 
       <Card className="mb-8">
         <div className="flex items-center justify-between mb-3">

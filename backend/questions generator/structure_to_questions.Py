@@ -152,6 +152,8 @@ def ensure_options(questions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     clean: List[Dict[str, Any]] = []
     for q in questions:
         question = str(q.get("question", "")).strip()
+        if not question:
+            continue
         correct = str(q.get("correct_answer", "")).strip() or "Not provided"
         question_type = _normalize_question_type(q.get("question_type"))
         if question_type == "open":
@@ -517,6 +519,10 @@ def generate_questions_batch(
         "TASK:\n"
         "For each item in the input JSON array, generate EXACTLY ONE question that can be answered\n"
         "using ONLY that item's evidence/summary.\n\n"
+        "VARIANTS (IMPORTANT):\n"
+        "- Some concepts may appear multiple times with a `variant` number.\n"
+        "- When that happens, generate a DIFFERENT question for each variant.\n"
+        "- If a `focus` is provided, base the question primarily on that focus to avoid repeats.\n\n"
         "SUBJECT FOCUS (CRITICAL):\n"
         "- Each question must target the specific mini-concept in the item (not general-world trivia).\n"
         "- The correct answer must be directly supported by the item's evidence or summary.\n"
@@ -734,6 +740,15 @@ def generate_questions_from_seed(
     if not selected:
         return 0
 
+    # Annotate repeats so the LLM can generate diverse questions for the same concept.
+    # Deterministic and in-place.
+    counts_by_key: Dict[str, int] = {}
+    for item in selected:
+        mc = item.get("mini_concept") or {}
+        key = f"{item.get('path','')}|{mc.get('title','')}|{mc.get('summary','')}"
+        counts_by_key[key] = counts_by_key.get(key, 0) + 1
+        item["_variant"] = counts_by_key[key]
+
     selected_types = _assign_question_types(selected, question_type, mcq_ratio)
     generated = 0
 
@@ -747,6 +762,17 @@ def generate_questions_from_seed(
             keywords = mc.get("keywords") or []
             if not isinstance(keywords, list):
                 keywords = [str(keywords)]
+            variant = 1
+            try:
+                variant = int(item.get("_variant") or 1)
+            except Exception:
+                variant = 1
+            focus = ""
+            if variant > 1:
+                if evidence:
+                    focus = str(evidence[(variant - 1) % len(evidence)] or "").strip()
+                if (not focus) and keywords:
+                    focus = str(keywords[(variant - 1) % len(keywords)] or "").strip()
             inputs.append(
                 {
                     "index": local_idx,
@@ -756,6 +782,8 @@ def generate_questions_from_seed(
                     "keywords": [str(k).strip() for k in keywords[:8] if str(k).strip()],
                     "evidence": [str(e).strip() for e in evidence[:3] if str(e).strip()],
                     "question_type": _normalize_question_type(batch_types[local_idx]),
+                    "variant": variant,
+                    "focus": focus,
                 }
             )
         return inputs
@@ -789,18 +817,17 @@ def generate_questions_from_seed(
                 continue
             by_index[i] = q
 
-        if len(by_index) != len(batch_items):
-            if len(batch_items) > 1:
-                mid = len(batch_items) // 2
-                process_items(batch_items[:mid], batch_types[:mid])
-                process_items(batch_items[mid:], batch_types[mid:])
-            return
-
+        # If the model returned only a partial batch, salvage what we got and retry
+        # only the missing items (instead of discarding the whole batch).
+        missing_items: List[Dict[str, Any]] = []
+        missing_types: List[str] = []
         for i in range(len(batch_items)):
             if generated >= question_target:
                 break
             q = by_index.get(i)
             if not q:
+                missing_items.append(batch_items[i])
+                missing_types.append(batch_types[i])
                 continue
             requested_type = _normalize_question_type(batch_types[i])
             raw_type = _normalize_question_type(q.get("question_type"), default=requested_type)
@@ -812,12 +839,30 @@ def generate_questions_from_seed(
             }
             cleaned = ensure_options([base])
             if not cleaned:
+                missing_items.append(batch_items[i])
+                missing_types.append(batch_types[i])
                 continue
             if not str(cleaned[0].get("id") or "").strip():
                 cleaned[0]["id"] = uuid.uuid4().hex
             concept_ref = batch_items[i]["concept_ref"]
             concept_ref.setdefault("questions", []).append(cleaned[0])
             generated += 1
+
+        if generated < question_target and missing_items:
+            # Nothing salvageable: fall back to splitting to reduce failure surface.
+            if len(missing_items) == len(batch_items):
+                if len(batch_items) > 1:
+                    mid = len(batch_items) // 2
+                    process_items(batch_items[:mid], batch_types[:mid])
+                    process_items(batch_items[mid:], batch_types[mid:])
+                return
+            # Retry only the missing subset (recursively split to smaller batches).
+            if len(missing_items) > 1:
+                mid = len(missing_items) // 2
+                process_items(missing_items[:mid], missing_types[:mid])
+                process_items(missing_items[mid:], missing_types[mid:])
+            else:
+                process_items(missing_items, missing_types)
 
     cursor = 0
     batch_num = 1

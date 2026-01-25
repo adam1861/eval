@@ -36,14 +36,6 @@ export function SubscriptionPage() {
           cta: "Contact admin",
           action: supportAction,
         };
-      case "school_advanced":
-        return {
-          name: "School Advanced",
-          price: "Managed by your institution",
-          description: "Everything in School Basic plus LMS features and advanced analytics.",
-          cta: "Contact admin",
-          action: supportAction,
-        };
       default:
         return {
           name: "Free",

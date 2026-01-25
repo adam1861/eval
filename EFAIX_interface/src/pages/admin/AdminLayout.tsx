@@ -4,8 +4,6 @@ import { useAuth } from "../../auth/AuthContext";
 
 function activeNavFromPath(pathname: string): string {
   const segment = pathname.split("/").filter(Boolean)[1] || "dashboard";
-  if (segment === "lms-dashboard") return "dashboard";
-  if (segment.startsWith("lms-")) return segment;
   if (segment === "users") return "users";
   if (segment === "classes") return "classes";
   if (segment === "tests") return "tests";
@@ -27,8 +25,6 @@ export function AdminLayout() {
 
   const onNavClick = (nav: string) => {
     if (nav === "dashboard") navigate("/admin/dashboard");
-    else if (nav === "messages") navigate("/admin/lms-messages");
-    else if (nav === "notifications") navigate("/admin/lms-notifications");
     else if (nav === "profile") navigate("/admin/profile");
     else if (nav === "settings") navigate("/admin/settings");
     else if (nav === "support") navigate("/admin/support");

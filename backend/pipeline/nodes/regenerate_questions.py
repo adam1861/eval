@@ -224,6 +224,9 @@ def regenerate_questions(state: PipelineState, log_fn: Optional[Callable[[str], 
                 if not cleaned:
                     next_remaining.append(item)
                     continue
+                if not str(cleaned[0].get("question") or "").strip():
+                    next_remaining.append(item)
+                    continue
                 if not str(cleaned[0].get("id") or "").strip():
                     cleaned[0]["id"] = uuid.uuid4().hex
                 concept_ref = item.get("concept_ref")

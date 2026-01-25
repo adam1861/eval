@@ -29,20 +29,7 @@ EFAIX is an AI-powered educational platform that transforms course materials int
 
 ### EFAIX Products Overview
 
-EFAIX offers integrated solutions tailored to different educational needs:
-
-#### EVAL (Evaluation System)
-The core assessment engine that generates quiz questions from course materials, evaluates student responses, and provides detailed performance analytics. Available across all subscription plans with varying features.
-
-#### LMS (Learning Management System)
-A comprehensive learning platform available with School Advanced plans, offering:
-- Course management and organization
-- Assignment creation and submission tracking
-- Gradebook and performance analytics
-- Calendar and scheduling tools
-- Student-teacher messaging and announcements
-- Certificate generation
-- Group collaboration tools
+This guide covers **Eval**, the assessment system that generates quiz questions from course materials, evaluates student responses, and provides detailed performance analytics.
 
 ### Subscription Plans
 
@@ -51,7 +38,6 @@ A comprehensive learning platform available with School Advanced plans, offering
 | **Free** | $0/month | Individual students | Limited practice quizzes, basic dashboard, restricted EFAIXBot access |
 | **Pro** | $5/month | Advanced learners | Unlimited practice, full reports, weakness analysis, priority support, full EFAIXBot access |
 | **School Basic** | Custom pricing | Schools & universities | Teacher/student dashboards, assigned tests, class management, admin console |
-| **School Advanced** | Custom pricing | Enterprise institutions | Everything in Basic + full LMS features, advanced analytics, messaging, certificates |
 
 **Screenshot Placeholder**: [Pricing comparison table on landing page]
 
@@ -171,7 +157,7 @@ A comprehensive learning platform available with School Advanced plans, offering
 1. Access advanced permissions in **"Settings" > "Roles & Permissions"**
 2. Define custom permission levels
 3. Assign permissions to user groups
-4. Configure LMS access (School Advanced only)
+4. Configure assessment permissions (e.g., teacher assignment rules)
 5. Save permission structure
 
 **Screenshot Placeholder**: [User management interface showing role assignment]
@@ -292,104 +278,6 @@ A comprehensive learning platform available with School Advanced plans, offering
 
 ---
 
-### School - Advanced Admin
-
-**Overview**: Advanced admins have all Basic Admin capabilities plus full access to LMS features, enabling comprehensive learning management.
-
-**Screenshot Placeholder**: [School Advanced Admin Dashboard with LMS features]
-
-#### Additional Permissions (Beyond Basic Admin)
-- Full LMS configuration and management
-- Advanced analytics and reporting
-- Course content management
-- Certificate generation and management
-- Messaging system administration
-- Group management
-- Calendar system administration
-
-#### Dashboard Features
-All Basic Admin features plus:
-- **LMS Overview**: Course enrollments, assignment completion rates
-- **Advanced Analytics**: Predictive insights, learning path recommendations
-- **Content Library**: Centralized course materials and resources
-- **Communication Hub**: Announcements, messages, and notifications
-
-**Screenshot Placeholder**: [Advanced admin LMS overview panel]
-
-#### Step-by-Step Workflows
-
-**Workflow 1: Managing LMS Courses**
-1. Navigate to **"LMS" > "Courses"**
-2. View all institutional courses
-3. Click **"Create Course"** or select an existing course
-4. Configure course settings:
-   - Course name and description
-   - Instructors and teaching assistants
-   - Enrollment settings (open/closed/by invitation)
-   - Grading policies
-   - Course materials and resources
-5. Set up course modules and units
-6. Publish or save as draft
-7. Monitor enrollment and student progress
-
-**Screenshot Placeholder**: [LMS course creation interface]
-
-**Workflow 2: Managing Announcements**
-1. Go to **"LMS" > "Announcements"**
-2. Click **"New Announcement"**
-3. Enter announcement title and message
-4. Select target audience:
-   - Entire school
-   - Specific classes
-   - User groups
-   - Individual users
-5. Set priority level (normal, important, urgent)
-6. Schedule or publish immediately
-7. Enable email notifications if needed
-8. Click **"Publish"**
-
-**Workflow 3: Configuring Advanced Analytics**
-1. Navigate to **"Analytics" > "Advanced"**
-2. Select analysis type:
-   - Cohort performance trends
-   - Predictive risk assessment
-   - Learning path effectiveness
-   - Engagement metrics
-3. Configure parameters and filters
-4. Generate report
-5. Review insights and recommendations
-6. Export data for further analysis
-7. Share reports with stakeholders
-
-**Screenshot Placeholder**: [Advanced analytics dashboard with predictive insights]
-
-**Workflow 4: Certificate Management**
-1. Go to **"LMS" > "Certificates"**
-2. Click **"Create Certificate Template"**
-3. Design certificate:
-   - Upload school logo
-   - Set text styles and layout
-   - Add dynamic fields (student name, course, date, grade)
-   - Preview certificate
-4. Save template
-5. Configure award criteria:
-   - Course completion requirements
-   - Minimum grade threshold
-   - Additional conditions
-6. Enable auto-generation or manual approval
-7. View issued certificates and download records
-
-**Screenshot Placeholder**: [Certificate template designer]
-
-#### Best Practices
-- **Course Structure**: Organize courses hierarchically with clear modules and units
-- **Communication**: Use announcements strategically—avoid overloading users
-- **Analytics**: Review advanced reports monthly to identify institutional trends
-- **Certificates**: Set clear, achievable criteria to maintain credential value
-- **Content Management**: Maintain a centralized library to avoid content duplication
-
----
-
 ### Teacher
 
 **Overview**: Teachers create assessments, manage classes, track student performance, and provide personalized learning support.
@@ -401,14 +289,12 @@ All Basic Admin features plus:
 - Assign tests to classes
 - Access student reports and analytics
 - Manage class rosters
-- Full LMS features (School Advanced plans)
 
 #### Dashboard Features
 - **Class Overview**: Active classes and student counts
 - **Recent Tests**: Status of created assessments
 - **Student Performance**: Quick view of class averages and trends
 - **Quick Actions**: Create quiz, view reports, manage assignments
-- **Upcoming Schedule**: Deadlines and important dates (LMS feature)
 
 **Screenshot Placeholder**: [Teacher dashboard with class overview cards]
 
@@ -426,28 +312,6 @@ All Basic Admin features plus:
 3. Files are stored and ready for quiz generation
 
 **Screenshot Placeholder**: [Quiz Studio file upload interface]
-
-**Advanced Course Creation (School Advanced with LMS):**
-1. Go to **"LMS" > "My Courses"**
-2. Click **"Create Course"**
-3. Enter course details:
-   - Course name (e.g., "Introduction to Biology")
-   - Course code (e.g., "BIO101")
-   - Description and learning objectives
-   - Course duration and schedule
-4. Set up course structure:
-   - Create modules (units/chapters)
-   - Add lessons within each module
-   - Upload course materials (PDFs, videos, links)
-   - Set module prerequisites if needed
-5. Configure course settings:
-   - Enrollment options
-   - Grading scale
-   - Late submission policies
-6. Save as draft or publish
-7. Enroll students from your classes
-
-**Screenshot Placeholder**: [LMS course builder with module structure]
 
 **Workflow 2: Generating Evaluations**
 
@@ -473,30 +337,6 @@ All Basic Admin features plus:
 10. Save quiz or publish immediately
 
 **Screenshot Placeholder**: [Quiz generation interface with parameter settings]
-
-**For School Advanced (LMS Evaluations):**
-1. Navigate to **"LMS" > "Evaluations"**
-2. Click **"Create Evaluation"**
-3. Choose evaluation type:
-   - Auto-generated quiz (uses Quiz Studio)
-   - Manual quiz creation
-   - Assignment with rubric
-   - Discussion board evaluation
-4. For auto-generated quizzes, follow Quiz Studio steps above
-5. For manual creation:
-   - Add questions one by one
-   - Set point values
-   - Configure answer keys
-   - Add feedback for each option
-6. Set evaluation details:
-   - Due date and time
-   - Time limit (optional)
-   - Number of attempts allowed
-   - Show answers after submission (yes/no)
-7. Assign to courses or specific student groups
-8. Publish evaluation
-
-**Screenshot Placeholder**: [LMS evaluation creation with rubric settings]
 
 **Workflow 3: Managing Users and Classes**
 
@@ -536,27 +376,6 @@ All Basic Admin features plus:
 6. Download reports as PDF
 
 **Screenshot Placeholder**: [Teacher class performance report]
-
-**Advanced Analytics (School Advanced):**
-1. Go to **"LMS" > "Analytics"**
-2. Access advanced insights:
-   - **Course Analytics**: Enrollment trends, completion rates, time spent
-   - **Assignment Analytics**: Submission patterns, grade distributions
-   - **Student Analytics**: Individual progress tracking, engagement scores
-   - **Predictive Analytics**: At-risk student identification
-3. Use filters:
-   - Date range
-   - Specific assignments or modules
-   - Student groups
-4. View visualizations:
-   - Progress charts
-   - Grade distribution graphs
-   - Engagement heatmaps
-5. Export data for external analysis
-6. Create custom reports
-7. Share insights with administrators
-
-**Screenshot Placeholder**: [Advanced LMS analytics dashboard with charts]
 
 #### Best Practices for Teachers
 
@@ -619,13 +438,6 @@ All Basic Admin features plus:
 - Class enrollment
 - Teacher feedback access
 
-**School Advanced:**
-- All School Basic features
-- Full LMS access (courses, assignments, gradebook)
-- Messaging with teachers
-- Calendar and schedules
-- Certificate viewing
-
 #### Dashboard Features
 - **Learning Progress**: XP, level, streaks, badges
 - **Mastery Overview**: Strengths and weaknesses by concept
@@ -649,21 +461,6 @@ All Basic Admin features plus:
 7. View all quizzes within a course on the course detail page
 
 **Screenshot Placeholder**: [Student course organization page]
-
-**For School Advanced (LMS):**
-1. Go to **"LMS" > "My Courses"**
-2. View enrolled courses
-3. Click on a course to access:
-   - Course materials and resources
-   - Module structure and lessons
-   - Assignments and deadlines
-   - Gradebook and progress
-   - Course announcements
-4. Navigate through modules sequentially
-5. Complete lessons and mark as done
-6. Download course materials for offline study
-
-**Screenshot Placeholder**: [LMS student course view with modules]
 
 **Workflow 2: Taking Evaluations**
 
@@ -812,16 +609,10 @@ All Basic Admin features plus:
 #### For Teachers (School Plans)
 
 **Quick Course Setup:**
-1. Navigate to **"Quiz Studio"** or **"LMS" > "Courses"**
+1. Navigate to **"Quiz Studio"**
 2. Upload course materials in supported formats
 3. Organize files into logical groups
 4. Materials are ready for quiz generation
-
-**Advanced Course Management (LMS):**
-- Create structured course hierarchies
-- Add multimedia resources (videos, documents, links)
-- Set up prerequisite chains
-- Configure grading and policies
 
 **Screenshot Placeholder**: [Course material upload interface]
 
@@ -856,14 +647,13 @@ All Basic Admin features plus:
 - **Test yourself first**: Take the quiz to ensure it works as expected
 - **Gather feedback**: Ask students if questions were clear and fair
 
-#### Manual Quiz Creation (LMS)
+#### Manual Quiz Editing
 
-For more control, create quizzes manually:
-1. Add questions individually
-2. Set point values per question
-3. Create detailed rubrics
-4. Add hints and feedback
-5. Configure advanced settings (time limits, attempts, randomization)
+For more control, edit quizzes manually:
+1. Update question text and answer options
+2. Adjust point values and difficulty tags
+3. Add hints and feedback
+4. Configure time limits or attempts
 
 ### Managing Users and Classes
 
@@ -992,27 +782,6 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 3. Group students by performance level for differentiated instruction
 4. Leverage EFAIXBot to provide personalized support at scale
 
-#### Predictive Analytics (School Advanced)
-
-**Early Warning Systems:**
-- Monitor engagement metrics (login frequency, time spent)
-- Track completion rates and trends
-- Identify students at risk of falling behind
-- Intervene proactively with support
-
-**Indicators of At-Risk Students:**
-- Declining scores over time
-- Low or dropping engagement
-- Missed assignments or deadlines
-- Long gaps between practice sessions
-
-**Intervention Strategies:**
-1. Reach out directly via messaging or email
-2. Offer one-on-one tutoring or office hours
-3. Provide additional resources or accommodations
-4. Connect with academic support services
-5. Adjust learning plan or expectations
-
 ### Workflow Tips for Large Schools and Universities
 
 #### Scaling Best Practices
@@ -1045,49 +814,6 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 3. **Equity analysis**: Performance across demographic groups
 4. **ROI metrics**: Time saved, student outcomes improvement
 5. **Engagement reports**: Feature usage, content consumption
-
-**Creating Custom Dashboards:**
-1. Navigate to **"Analytics" > "Custom Reports"** (School Advanced)
-2. Select metrics to track
-3. Configure visualizations
-4. Set refresh frequency
-5. Share with stakeholders
-6. Schedule automated report delivery
-
-### Advanced LMS Features (School Advanced Only)
-
-#### Assignment Workflows
-
-**Creating Complex Assignments:**
-1. Combine multiple evaluation types (quiz + essay + project)
-2. Set up multi-stage submissions (draft → peer review → final)
-3. Configure group assignments
-4. Implement progressive unlocking based on prerequisites
-5. Use rubrics for consistent grading
-
-**Screenshot Placeholder**: [Complex assignment builder]
-
-#### Gradebook Management
-
-**Effective Grading Practices:**
-- Set up weighted grade categories (tests 40%, assignments 30%, participation 20%, final 10%)
-- Configure grade scales and letter grades
-- Use automatic calculations to save time
-- Provide detailed feedback on all graded items
-- Allow students to track their own progress
-
-#### Course Certificates
-
-**Setting Up Certificate Programs:**
-1. Design professional certificate templates
-2. Define completion criteria (course completion + minimum grade)
-3. Enable automatic certificate generation
-4. Provide digital download and verification
-5. Track certificate issuance for records
-
-**Screenshot Placeholder**: [Student viewing earned certificate]
-
----
 
 ## Troubleshooting & FAQs
 
@@ -1181,31 +907,6 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
   - Ensure quizzes have concept tags
   - Check that questions were answered incorrectly
 
-#### LMS-Specific Issues (School Advanced)
-
-**Issue: Course materials not accessible to students**
-- **Solutions**:
-  - Verify course is published (not in draft mode)
-  - Check student enrollment status
-  - Confirm file upload completed successfully
-  - Review file permissions and access settings
-  - Check if module prerequisites are met
-
-**Issue: Assignments not appearing for students**
-- **Solutions**:
-  - Verify assignment is published
-  - Check assignment date/time settings (may be scheduled for future)
-  - Ensure students are in the correct course section
-  - Review assignment visibility settings
-
-**Issue: Gradebook calculations incorrect**
-- **Solutions**:
-  - Review grade category weights (should sum to 100%)
-  - Check for ungraded assignments affecting calculations
-  - Verify grade scale settings
-  - Ensure all assignments are in correct categories
-  - Recalculate grades manually if needed
-
 ### Frequently Asked Questions
 
 #### General Questions
@@ -1248,7 +949,7 @@ A: The Memory Agent tracks your learning patterns, mastery levels, and preferenc
 A: No hard limit, but we recommend under 50 students per class for optimal management and support.
 
 **Q: Can I share quizzes with other teachers?**
-A: Yes, in School Advanced plans with question bank features. Otherwise, export as PDF/JSON and share externally.
+A: Export quizzes as PDF/JSON and share them with other teachers.
 
 **Q: Can students see correct answers immediately after submitting?**
 A: You control this setting per quiz. You can show answers immediately, after due date, or never.
@@ -1268,13 +969,13 @@ A: Contact EFAIX support for migration assistance. We provide CSV templates and 
 A: Currently, EFAIX operates as a standalone platform. Contact sales about custom integration options for enterprise clients.
 
 **Q: What reports are available for institutional oversight?**
-A: Basic plans include class and school-wide performance reports. Advanced plans add predictive analytics, custom dashboards, and exportable data.
+A: School Basic includes class and school-wide performance reports with exportable data.
 
 **Q: How do we handle data privacy and FERPA compliance?**
 A: EFAIX is FERPA-compliant. We provide data processing agreements and meet educational data privacy standards. See Privacy Policy.
 
 **Q: Can we white-label EFAIX for our institution?**
-A: Custom branding options are available for enterprise School Advanced plans. Contact sales for details.
+A: Custom branding options are available for enterprise agreements. Contact sales for details.
 
 ### Best Practices for Smooth Usage
 

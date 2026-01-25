@@ -52,7 +52,6 @@ interface OverviewData {
     free_users: number;
     pro_users: number;
     school_basic: number;
-    school_advanced: number;
   };
   system: {
     uptime?: string | null;
@@ -523,16 +522,6 @@ export function SuperadminDashboard() {
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-semibold">{plans.school_basic ?? 0}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-lg">
-                <div>
-                  <h3 className="font-medium">School Advanced Plan</h3>
-                  <p className="text-sm text-[#9CA3AF]">{plans.school_advanced ?? 0} active schools</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-semibold">{plans.school_advanced ?? 0}</p>
                 </div>
               </div>
 

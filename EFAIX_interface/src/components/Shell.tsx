@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, ChevronDown, CreditCard, Headphones, LogOut, Mail, Settings, User } from "lucide-react";
+import { ChevronDown, CreditCard, Headphones, LogOut, Settings, User } from "lucide-react";
 import { prefetchApi } from "../utils/api";
 import { PlanLevel } from "../auth/AuthContext";
 
@@ -16,14 +16,13 @@ interface ShellProps {
   onLogout: () => void;
 }
 
-const MENU_ONLY_IDS = new Set(["settings", "support", "lms-messages", "lms-notifications"]);
+const MENU_ONLY_IDS = new Set(["settings", "support"]);
 
 export function Shell({ children, role, userName, userPhotoUrl, planLevel = "free", activeNav, onNavClick, onLogout }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const isSchoolPlan = planLevel === "school" || planLevel === "school_advanced";
-  const lmsEnabled = planLevel === "school_advanced";
+  const isSchoolPlan = planLevel === "school";
   const location = useLocation();
 
   useEffect(() => {
@@ -58,10 +57,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       classes: ["/api/classes", "/api/classes/health"],
       tests: ["/api/tests", "/api/classes"],
       reports: ["/api/classes", "/api/assignments/results"],
-      "lms-courses": ["/api/lms/courses", "/api/lms/enrollments"],
-      "lms-calendar": ["/api/lms/calendar/events", "/api/lms/classes"],
-      "lms-messages": ["/api/lms/messages"],
-      "lms-notifications": ["/api/lms/notifications"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -78,12 +73,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       studio: ["/api/config", "/api/system/meta"],
       tests: ["/api/tests/my-tests"],
       reports: ["/api/classes", "/api/assignments/results"],
-      "lms-courses": ["/api/lms/courses"],
-      "lms-gradebook": ["/api/lms/gradebook"],
-      "lms-calendar": ["/api/lms/calendar/events"],
-      "lms-analytics": ["/api/lms/teacher/analytics"],
-      "lms-messages": ["/api/lms/messages"],
-      "lms-notifications": ["/api/lms/notifications"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -93,10 +82,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       tests: ["/api/assignments/my-assignments", "/api/tests/my-tests", "/api/student/practice/history", "/api/student/overview"],
       reports: ["/api/reports/insights"],
       progress: ["/api/reports/insights", "/api/student/overview"],
-      calendar: ["/api/lms/calendar/events"],
-      grades: ["/api/lms/grades"],
-      messages: ["/api/lms/messages"],
-      notifications: ["/api/lms/notifications"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -104,14 +89,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
 
   const planAwarePrefetchMap = useMemo(() => {
     if (role !== "student") return prefetchMap;
-    const lms = lmsEnabled
-      ? {
-          calendar: prefetchMap.student.calendar,
-          grades: prefetchMap.student.grades,
-          messages: prefetchMap.student.messages,
-          notifications: prefetchMap.student.notifications,
-        }
-      : {};
     const base = {
       dashboard: prefetchMap.student.dashboard,
       courses: prefetchMap.student.courses,
@@ -126,12 +103,11 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
           ...base,
           reports: prefetchMap.student.reports,
           progress: prefetchMap.student.progress,
-          ...lms,
         },
       };
     }
-    return { ...prefetchMap, student: { ...base, ...lms } };
-  }, [planLevel, role, isSchoolPlan, lmsEnabled]);
+    return { ...prefetchMap, student: { ...base } };
+  }, [planLevel, role, isSchoolPlan, prefetchMap]);
 
   const prefetchFor = (navId: string) => {
     const paths = planAwarePrefetchMap[role]?.[navId] || [];
@@ -173,10 +149,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     const sub = segs[2] || "";
 
     if (role === "student") {
-      if (segment === "lms-dashboard") return "dashboard";
-      if (segment === "lms-courses") return "courses";
-      if (segment === "lms-calendar") return "calendar";
-      if (segment === "lms-grades") return "grades";
       if (segment === "assigned-tests") return "tests";
       if (segment === "practice") return sub === "courses" ? "courses" : "tests";
       if (segment === "quiz") return "tests";
@@ -184,14 +156,10 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       if (segment === "weaknesses" || segment === "EFAIXbot") return "progress";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
-      if (segment === "lms-messages" || segment === "lms-notifications") return "";
       return "dashboard";
     }
 
     if (role === "teacher") {
-      if (segment === "lms-dashboard") return "dashboard";
-      if (segment === "lms-messages" || segment === "lms-notifications") return "";
-      if (segment.startsWith("lms-")) return segment;
       if (segment === "studio") return "studio";
       if (segment === "tests") return "tests";
       if (segment === "reports") return "reports";
@@ -201,9 +169,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     }
 
     if (role === "admin") {
-      if (segment === "lms-dashboard") return "dashboard";
-      if (segment === "lms-messages" || segment === "lms-notifications") return "";
-      if (segment.startsWith("lms-")) return segment;
       if (segment === "users") return "users";
       if (segment === "classes") return "classes";
       if (segment === "tests") return "tests";
@@ -282,10 +247,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "classes", label: "Classes" },
       { id: "tests", label: "Tests" },
       { id: "reports", label: "Reports" },
-      { id: "lms-courses", label: "LMS Courses" },
-      { id: "lms-calendar", label: "LMS Calendar" },
-      { id: "lms-messages", label: "LMS Messages" },
-      { id: "lms-notifications", label: "LMS Notifications" },
       { id: "support", label: "Support" },
     ],
     superadmin: [
@@ -301,19 +262,11 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "studio", label: "Quiz Studio" },
       { id: "tests", label: "My Tests" },
       { id: "reports", label: "Reports" },
-      { id: "lms-courses", label: "LMS Courses" },
-      { id: "lms-gradebook", label: "LMS Gradebook" },
-      { id: "lms-calendar", label: "LMS Calendar" },
-      { id: "lms-analytics", label: "LMS Analytics" },
-      { id: "lms-messages", label: "LMS Messages" },
-      { id: "lms-notifications", label: "LMS Notifications" },
       { id: "support", label: "Support" },
     ],
     student: [
       { id: "dashboard", label: "Dashboard" },
       { id: "courses", label: "Courses" },
-      { id: "calendar", label: "Calendar" },
-      { id: "grades", label: "Grades" },
       { id: "tests", label: "Tests" },
       { id: "reports", label: "Reports" },
       { id: "progress", label: "My progress" },
@@ -322,8 +275,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
 
   const items = useMemo(() => {
     if (role !== "student") {
-      const base = navItems[role].filter((item) => !MENU_ONLY_IDS.has(item.id));
-      return lmsEnabled ? base : base.filter((item) => !item.id.startsWith("lms-"));
+      return navItems[role].filter((item) => !MENU_ONLY_IDS.has(item.id));
     }
 
     const allowed = new Set<string>(["dashboard", "courses", "tests"]);
@@ -331,12 +283,8 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       allowed.add("reports");
       allowed.add("progress");
     }
-    if (lmsEnabled) {
-      allowed.add("calendar");
-      allowed.add("grades");
-    }
     return navItems.student.filter((item) => allowed.has(item.id));
-  }, [navItems, planLevel, role, isSchoolPlan, lmsEnabled]);
+  }, [navItems, planLevel, role, isSchoolPlan]);
 
   const menuItems = [
     { id: "profile", label: "Profile", icon: User },
@@ -344,14 +292,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     { id: "subscription", label: "Subscription", icon: CreditCard },
     { id: "support", label: "Support", icon: Headphones },
   ];
-
-  const showComms = lmsEnabled;
-  const badge = (value: number) =>
-    value > 0 ? (
-      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-[var(--efaix-badge)] text-[10px] leading-[18px] text-white text-center font-semibold px-1">
-        {value > 9 ? "9+" : value}
-      </span>
-    ) : null;
 
   const handleMenuAction = (action: string) => {
     if (action === "logout") {
@@ -404,29 +344,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
             </nav>
 
             <div className="ml-auto flex items-center gap-3">
-              {showComms && (
-                <button
-                  type="button"
-                  onClick={() => onNavClick("messages")}
-                  className="relative w-10 h-10 rounded-full bg-white border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
-                  aria-label="Messages"
-                >
-                  <Mail size={18} className="mx-auto text-[#111827]" />
-                  {badge(1)}
-                </button>
-              )}
-              {showComms && (
-                <button
-                  type="button"
-                  onClick={() => onNavClick("notifications")}
-                  className="relative w-10 h-10 rounded-full bg-white border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
-                  aria-label="Notifications"
-                >
-                  <Bell size={18} className="mx-auto text-[#111827]" />
-                  {badge(1)}
-                </button>
-              )}
-
               <div ref={menuRef} className="relative">
                 <button
                   type="button"

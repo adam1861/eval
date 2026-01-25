@@ -208,14 +208,6 @@ export function DocumentationPage() {
                       </p>
                       <p className="text-xs text-[#94A3B8]">Available across all subscription plans with varying features</p>
                     </Card>
-                    <Card>
-                      <h3 className="text-lg font-semibold text-[#0F172A] mb-2">LMS (Learning Management System)</h3>
-                      <p className="text-sm text-[#64748B] mb-3">
-                        A comprehensive learning platform available with School Advanced plans, offering course management, 
-                        assignments, gradebook, calendar, messaging, and more.
-                      </p>
-                      <p className="text-xs text-[#94A3B8]">Available with School Advanced plans only</p>
-                    </Card>
                   </div>
                 </section>
 
@@ -250,12 +242,6 @@ export function DocumentationPage() {
                             <td className="py-3 px-4 text-[#64748B]">Custom</td>
                             <td className="py-3 px-4 text-[#64748B]">Schools & universities</td>
                             <td className="py-3 px-4 text-[#64748B]">Assigned tests, class management, admin console</td>
-                          </tr>
-                          <tr>
-                            <td className="py-3 px-4 font-medium text-[#0F172A]">School Advanced</td>
-                            <td className="py-3 px-4 text-[#64748B]">Custom</td>
-                            <td className="py-3 px-4 text-[#64748B]">Enterprise institutions</td>
-                            <td className="py-3 px-4 text-[#64748B]">Full LMS, advanced analytics, messaging</td>
                           </tr>
                         </tbody>
                       </table>
@@ -431,7 +417,7 @@ export function DocumentationPage() {
                       <li>Assign tests to classes</li>
                       <li>Access student reports and analytics</li>
                       <li>Manage class rosters</li>
-                      <li>Full LMS features (School Advanced plans)</li>
+                      <li>Assigned tests and class-level reporting (School Basic)</li>
                     </ul>
                   </Card>
                   <Card>
@@ -464,8 +450,8 @@ export function DocumentationPage() {
                         <p className="text-[#64748B]">Unlimited practice, full reports, weakness analysis, complete EFAIXBot access</p>
                       </div>
                       <div>
-                        <p className="font-medium text-[#0F172A]">School Plans:</p>
-                        <p className="text-[#64748B]">Assigned tests, class enrollment, full LMS access (Advanced)</p>
+                        <p className="font-medium text-[#0F172A]">School Basic:</p>
+                        <p className="text-[#64748B]">Assigned tests, class enrollment, and school-wide reporting</p>
                       </div>
                     </div>
                   </Card>

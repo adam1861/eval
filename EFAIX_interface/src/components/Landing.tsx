@@ -851,11 +851,11 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 <span className="text-[#1865c1]">Pricing</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Four plans for learners and schools, from individual practice to full LMS + evaluation workflows.
+                Three plans for learners and schools, from individual practice to institution-wide evaluation.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 items-stretch">
               {[
                 {
                   name: "Free",
@@ -900,22 +900,6 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                   ],
                   cta: "Talk to sales",
                   variant: "secondary" as const,
-                  onClick: openSalesModal,
-                },
-                {
-                  name: "School Advanced",
-                  price: "Custom",
-                  description: "Evaluation + full LMS experience",
-                  features: [
-                    "Everything in School Basic",
-                    "Courses, assignments & gradebook",
-                    "Academic calendar for classes",
-                    "Messaging & notifications",
-                    "LMS analytics & reports",
-                  ],
-                  cta: "Book a demo",
-                  variant: "primary" as const,
-                  popular: true,
                   onClick: openSalesModal,
                 },
               ].map((plan, idx) => (
