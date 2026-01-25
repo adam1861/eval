@@ -3,16 +3,13 @@ from __future__ import annotations
 import base64
 import json
 import os
+import subprocess
+import sys
 import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
-
-from pipeline.errors import PipelineStepError
-from pipeline.graph import run_pipeline_graph, state_to_dict
-from pipeline.checkpoint import resume_from_checkpoint, clear_checkpoints
-from pipeline.state import create_pipeline_state
 
 try:
     from server.supabase_storage import SupabaseStorageClient, parse_sb_uri
@@ -389,6 +386,72 @@ def compute_quality(quiz: Any) -> Dict[str, Any]:
     }
 
 
+def _parse_cli_payload(stdout: str) -> Dict[str, Any]:
+    marker = "__EFAIX_JSON__"
+    lines = [line.strip() for line in stdout.splitlines() if line.strip()]
+    for line in lines:
+        if line.startswith(marker):
+            return json.loads(line[len(marker) :])
+    for line in reversed(lines):
+        try:
+            return json.loads(line)
+        except Exception:
+            continue
+    raise RuntimeError("CLI pipeline did not return JSON output.")
+
+
+def _run_cli_pipeline(
+    *,
+    job_dir: Path,
+    source: Path,
+    api_key: str,
+    model: str,
+    question_limit: int,
+    raw_bank: int,
+    include_difficulty: bool,
+    quiz_language: Optional[str],
+    topics: str,
+    question_type: str,
+    mcq_ratio: Optional[int],
+    env: Dict[str, str],
+) -> Dict[str, Any]:
+    cli_path = Path(__file__).resolve().parents[1] / "pipeline" / "cli.py"
+    cmd = [
+        sys.executable,
+        str(cli_path),
+        "--source",
+        str(source),
+        "--job-dir",
+        str(job_dir),
+        "--output-dir",
+        str(job_dir),
+        "--model",
+        model,
+        "--question-limit",
+        str(question_limit),
+        "--raw-bank-questions",
+        str(raw_bank),
+        "--quiet",
+    ]
+    if api_key:
+        cmd.extend(["--api-key", api_key])
+    if include_difficulty:
+        cmd.append("--include-difficulty")
+    if quiz_language:
+        cmd.extend(["--quiz-language", quiz_language])
+    if topics:
+        cmd.extend(["--topics", topics])
+    if question_type:
+        cmd.extend(["--question-type", question_type])
+    if mcq_ratio is not None:
+        cmd.extend(["--mcq-ratio", str(mcq_ratio)])
+
+    result = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "CLI pipeline failed.")
+    return _parse_cli_payload(result.stdout)
+
+
 def run_generation_job(
     *,
     job_id: str,
@@ -449,117 +512,58 @@ def run_generation_job(
             env["CEREBRAS_API_KEY"] = api_key
         goals = payload.get("goals") if isinstance(payload.get("goals"), dict) else {}
         topics = str(goals.get("topics") or "").strip()
+        # CLI pipeline uses EFAIX_* env vars internally.
         if topics:
-            env.setdefault("Eval_GOALS_TOPICS", topics)
-        # Enable and share pipeline caches across jobs on the same instance to speed up
-        # repeated generations from the same course materials (e.g. retries).
+            env.setdefault("EFAIX_GOALS_TOPICS", topics)
+
         cache_root = Path(job_dir).parent / ".pipeline_cache"
         cache_root.mkdir(parents=True, exist_ok=True)
-        env.setdefault("Eval_PIPELINE_CACHE", "1")
-        env.setdefault("Eval_PIPELINE_CACHE_DIR", str(cache_root))
-        env.setdefault("Eval_PIPELINE_REMOTE_CACHE", "1")
-        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
-        # Avoid slowing the user-facing generation down by uploading very large cached
-        # artifacts (e.g. full extracted text). Smaller LLM outputs are still uploaded.
-        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
-        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
-        env.setdefault("Eval_RENDER_PDF", "0")
-        # Enable early exit optimization to skip unnecessary review/regeneration steps
-        env.setdefault("Eval_ENABLE_EARLY_EXIT", "1")
-        # Default to a fast, deterministic rewrite (no extra LLM pass) unless explicitly overridden.
-        env.setdefault("Eval_REWRITE_MODE", "copy" if kind == "practice" else "auto")
-        # Optimized batch sizes for faster processing (larger batches = fewer API calls)
-        # Increased batch sizes to reduce total API calls and speed up generation
-        env.setdefault("Eval_QUESTIONS_BATCH_SIZE", "70")
-        env.setdefault("Eval_QUESTIONS_DELAY", "0.01")
-        env.setdefault("Eval_DIFFICULTY_BATCH_SIZE", "80")
-        env.setdefault("Eval_DIFFICULTY_DELAY", "0.01")
-        env.setdefault("Eval_TRANSLATE_BATCH_SIZE", "30")
-        env.setdefault("Eval_QUESTION_TYPE", question_type)
+        env.setdefault("EFAIX_PIPELINE_CACHE", "1")
+        env.setdefault("EFAIX_PIPELINE_CACHE_DIR", str(cache_root))
+        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE", "1")
+        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
+        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
+        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
+        env.setdefault("EFAIX_RENDER_PDF", "0")
+        env.setdefault("EFAIX_ENABLE_EARLY_EXIT", "1")
+        env.setdefault("EFAIX_REWRITE_MODE", "copy" if kind == "practice" else "auto")
+        env.setdefault("EFAIX_QUESTIONS_BATCH_SIZE", "70")
+        env.setdefault("EFAIX_QUESTIONS_DELAY", "0.01")
+        env.setdefault("EFAIX_DIFFICULTY_BATCH_SIZE", "80")
+        env.setdefault("EFAIX_DIFFICULTY_DELAY", "0.01")
+        env.setdefault("EFAIX_TRANSLATE_BATCH_SIZE", "30")
+        env.setdefault("EFAIX_QUESTION_TYPE", question_type)
         if mcq_ratio is not None:
-            env.setdefault("Eval_MCQ_RATIO", str(mcq_ratio))
-        # Limit structure input size (the structuring prompt can become extremely large for long PDFs).
-        if "Eval_STRUCTURE_MAX_INPUT_CHARS" not in env:
-            # Scale roughly with the requested output size.
+            env.setdefault("EFAIX_MCQ_RATIO", str(mcq_ratio))
+        if "EFAIX_STRUCTURE_MAX_INPUT_CHARS" not in env:
             scaled = max(30_000, min(160_000, int(raw_bank) * 1200))
-            env["Eval_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
+            env["EFAIX_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
 
+        result_state: Dict[str, Any] = {"metrics": {"status": "success"}, "language": None}
         if use_seed:
             seed = _load_seed_quiz_json(seed_obj=seed_obj, seed_path=seed_path)
-            Path(paths["structure"]).write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
-            seed_text = _collect_seed_text(seed)
-            Path(paths["raw_text"]).write_text(seed_text, encoding="utf-8")
-            Path(paths["cleaned_text"]).write_text(seed_text, encoding="utf-8")
-
-        state = create_pipeline_state(
-            job_id=job_id,
-            job_dir=str(job_dir),
-            source_files=basenames,
-            api_key=api_key,
-            model=model,
-            quiz_language=str(quiz_language).strip().lower() if quiz_language else None,
-            include_difficulty=include_difficulty,
-            question_limit=question_limit,
-            raw_bank_questions=raw_bank,
-            question_type=question_type,
-            mcq_ratio=mcq_ratio,
-            paths=paths,
-            env=env,
-            cwd=str(job_dir),
-            question_review_max=question_review_max,
-        )
-
-        def log_fn(message: str) -> None:
-            if not STORE_PIPELINE_LOGS:
-                return
-            # Throttle progress updates to avoid overwhelming the storage backend.
-            now = time.time()
-            if not hasattr(log_fn, "_last_log_at"):
-                setattr(log_fn, "_last_log_at", 0.0)
-            last_log_at = float(getattr(log_fn, "_last_log_at") or 0.0)
-            if now - last_log_at < 2.0:
-                return
-            setattr(log_fn, "_last_log_at", now)
-            on_update(test_id, {"last_log": str(message)[:1000]})
-
-        if use_seed:
-            mini_count = _count_mini_concepts(seed)
-            state.mini_concept_count = mini_count
-            desired = max(int(state.question_limit or 0), int(mini_count or 0))
-            if desired <= 0:
-                desired = int(mini_count or 0)
-            state.question_target = min(int(state.raw_bank_questions or 0) or desired, desired)
-            final_state = _run_seed_pipeline(state, log_fn=log_fn)
-            result_state = state_to_dict(final_state)
+            Path(paths["quiz_json"]).write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
         else:
-            # Try to resume from checkpoint if available
-            resumed_state = resume_from_checkpoint(state.job_dir)
-            if resumed_state is not None:
-                if log_fn:
-                    log_fn(f"Resuming from checkpoint (completed {len(resumed_state.metrics.steps)} steps)")
-                # Update with new configuration while preserving progress
-                resumed_state.api_key = state.api_key
-                resumed_state.model = state.model
-                resumed_state.env = state.env
-                resumed_state.paths = state.paths
-                resumed_state.cwd = state.cwd
-                resumed_state.source_files = state.source_files
-                resumed_state.quiz_language = state.quiz_language
-                resumed_state.include_difficulty = state.include_difficulty
-                resumed_state.question_limit = state.question_limit
-                resumed_state.raw_bank_questions = state.raw_bank_questions
-                resumed_state.display_limit = state.display_limit
-                resumed_state.question_type = state.question_type
-                resumed_state.mcq_ratio = state.mcq_ratio
-                resumed_state.metrics.checkpoint_resumed = True
-                state = resumed_state
-            
-            final_state = run_pipeline_graph(state, log_fn=log_fn)
-            result_state = state_to_dict(final_state)
-            
-            # Clear checkpoints after successful completion
-            if final_state.metrics.status == "success":
-                clear_checkpoints(state.job_dir)
+            source_dir = job_dir
+            cli_payload = _run_cli_pipeline(
+                job_dir=job_dir,
+                source=source_dir,
+                api_key=api_key,
+                model=model,
+                question_limit=question_limit,
+                raw_bank=raw_bank,
+                include_difficulty=include_difficulty,
+                quiz_language=str(quiz_language).strip().lower() if quiz_language else None,
+                topics=topics,
+                question_type=question_type,
+                mcq_ratio=mcq_ratio,
+                env=env,
+            )
+            result_state = {"metrics": {"status": cli_payload.get("status") or "success"}, "language": quiz_language}
+            if cli_payload.get("quiz_json"):
+                paths["quiz_json"] = str(cli_payload["quiz_json"])
+            if cli_payload.get("quiz_pdf"):
+                paths["quiz_pdf"] = str(cli_payload["quiz_pdf"])
 
         quiz_json_path = Path(paths["quiz_json"])
         quiz_obj = json.loads(quiz_json_path.read_text(encoding="utf-8")) if quiz_json_path.exists() else {}
@@ -623,24 +627,11 @@ def run_generation_job(
                 "sourceFiles": source_uris,
                 "sourceFileNames": basenames,
                 "quality": quality,
-                "review": {"notes": final_state.review_notes, "attempts": final_state.question_review_attempts},
+                "review": {"notes": None, "attempts": 0},
                 "pipeline": {"metrics": result_state.get("metrics"), "language": result_state.get("language")},
             },
         )
         final = {"status": status, "error": None}
-    except PipelineStepError as exc:
-        state = getattr(exc, "state", None)
-        metrics = None
-        last_error = str(exc)
-        if state is not None:
-            try:
-                state_dict = state_to_dict(state)
-                metrics = state_dict.get("metrics")
-                last_error = state_dict.get("last_error") or last_error
-            except Exception:
-                pass
-        on_update(test_id, {"status": "failed", "error": last_error, "pipeline": {"metrics": metrics}})
-        final = {"status": "failed", "error": last_error}
     except Exception as exc:  # noqa: BLE001
         on_update(
             test_id,
