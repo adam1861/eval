@@ -24,15 +24,15 @@ The Course Organization feature is **fully implemented** in the codebase. The on
 ### 2. Database Schema ✅
 - **Location**: `backend/supabase/schema.sql`
 - **Tables**:
-  - `EFAIX_courses`: id, name, user_id, created_at, updated_at
-  - `EFAIX_tests.course_id`: Added column (nullable, foreign key)
+  - `Eval_courses`: id, name, user_id, created_at, updated_at
+  - `Eval_tests.course_id`: Added column (nullable, foreign key)
 - **Constraints**:
   - Course name not empty, max 200 characters
   - Cascade delete when user deleted
   - Set null when course deleted
 - **Indexes**:
-  - `EFAIX_courses_user_idx`: Optimizes user course queries
-  - `EFAIX_tests_course_idx`: Optimizes course quiz queries
+  - `Eval_courses_user_idx`: Optimizes user course queries
+  - `Eval_tests_course_idx`: Optimizes course quiz queries
 - **Triggers**:
   - Auto-update `updated_at` timestamp on course changes
 
@@ -54,7 +54,7 @@ The Course Organization feature is **fully implemented** in the codebase. The on
   - Loading states and empty states
 
 ### 4. Routing ✅
-- **Location**: `EFAIX_interface/src/routes/AppRouter.tsx`
+- **Location**: `Eval_interface/src/routes/AppRouter.tsx`
 - **Routes**:
   - `/student/practice` - Main practice page (all quizzes)
   - `/student/practice/courses` - Courses list page (NEW)
@@ -76,7 +76,7 @@ The Course Organization feature is **fully implemented** in the codebase. The on
 
 ### ⚠️ ONE STEP REMAINING: Apply RLS Configuration
 
-**The Problem**: The `EFAIX_courses` table exists in production, but Row Level Security (RLS) is not enabled. This causes "Failed to fetch" errors.
+**The Problem**: The `Eval_courses` table exists in production, but Row Level Security (RLS) is not enabled. This causes "Failed to fetch" errors.
 
 **The Solution**: Run `backend/supabase/RLS.sql` on the production Supabase database.
 
@@ -127,15 +127,15 @@ The Course Organization feature is **fully implemented** in the codebase. The on
 │                    Supabase (PostgreSQL)                     │
 ├─────────────────────────────────────────────────────────────┤
 │                                                               │
-│  EFAIX_courses                                              │
+│  Eval_courses                                              │
 │  - id (uuid, pk)                                             │
 │  - name (text, 1-200 chars)                                  │
-│  - user_id (uuid, fk → EFAIX_users)                         │
+│  - user_id (uuid, fk → Eval_users)                         │
 │  - created_at, updated_at                                    │
 │                                                               │
-│  EFAIX_tests                                                │
+│  Eval_tests                                                │
 │  - ... existing columns ...                                  │
-│  - course_id (uuid, nullable, fk → EFAIX_courses)           │
+│  - course_id (uuid, nullable, fk → Eval_courses)           │
 │                                                               │
 │  Row Level Security (RLS) ← NEEDS TO BE ENABLED             │
 │  - Blocks anon/authenticated role access                     │
@@ -176,7 +176,7 @@ The Course Organization feature is **fully implemented** in the codebase. The on
 ```
 1. Student navigates to /student/practice/courses/:courseId
 2. Frontend calls GET /api/courses/:courseId/quizzes
-3. Backend queries EFAIX_tests WHERE course_id = :courseId
+3. Backend queries Eval_tests WHERE course_id = :courseId
 4. Backend returns filtered quiz list
 5. Frontend displays only quizzes in this course
 ```
@@ -185,14 +185,14 @@ The Course Organization feature is **fully implemented** in the codebase. The on
 
 ### Why RLS is Required
 
-EFAIX uses a **backend-enforced security model**:
+Eval uses a **backend-enforced security model**:
 
 1. **Direct Database Access Blocked**: The Supabase publishable key has no permissions
 2. **All Access Via Backend**: Frontend calls backend API, backend uses service_role key
 3. **RLS Enabled**: All tables have RLS enabled to enforce this model
 4. **Service Role Bypasses RLS**: Backend's service_role key bypasses RLS for full access
 
-Without RLS enabled on `EFAIX_courses`:
+Without RLS enabled on `Eval_courses`:
 - Supabase REST API rejects backend requests (403 Forbidden)
 - Frontend gets "Failed to fetch" error
 - No courses can be created or listed
@@ -244,9 +244,9 @@ The error message mentions CORS, but CORS is **properly configured**:
 defaults = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://EFAIX.academy",           # ✅ Production frontend
-    "https://www.EFAIX.academy",       # ✅ WWW variant
-    "https://EFAIX-frontend.onrender.com",  # ✅ Render frontend
+    "https://Eval.academy",           # ✅ Production frontend
+    "https://www.Eval.academy",       # ✅ WWW variant
+    "https://Eval-frontend.onrender.com",  # ✅ Render frontend
 ]
 ```
 
@@ -281,15 +281,15 @@ If issues arise, the feature can be safely disabled without data loss:
 Or fully remove:
 ```sql
 -- Remove course_id column (sets to null, doesn't delete quizzes)
-ALTER TABLE EFAIX_tests DROP COLUMN course_id;
+ALTER TABLE Eval_tests DROP COLUMN course_id;
 
 -- Remove courses table
-DROP TABLE EFAIX_courses CASCADE;
+DROP TABLE Eval_courses CASCADE;
 ```
 
 ## Performance Considerations
 
-- **Indexes Created**: `EFAIX_courses_user_idx`, `EFAIX_tests_course_idx`
+- **Indexes Created**: `Eval_courses_user_idx`, `Eval_tests_course_idx`
 - **Query Complexity**: Simple equality checks on indexed columns
 - **Expected Load**: Low (courses created infrequently)
 - **Caching**: Frontend uses existing API cache (2-minute TTL)

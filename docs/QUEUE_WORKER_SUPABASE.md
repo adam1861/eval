@@ -24,14 +24,14 @@ The goal is to make the system:
 
 Two backend processes:
 
-1. **API service** (`EFAIX-backend`): validates requests, writes minimal rows, and **enqueues** a generation job.
-2. **Worker service** (`EFAIX-worker`): continuously **claims** queued jobs from Supabase and runs the generation pipeline.
+1. **API service** (`Eval-backend`): validates requests, writes minimal rows, and **enqueues** a generation job.
+2. **Worker service** (`Eval-worker`): continuously **claims** queued jobs from Supabase and runs the generation pipeline.
 
 ### Render Free plan architecture (what we run)
 
 Render Free Blueprints do **not** allow `type: worker`, so we run an **embedded worker**:
 
-- The **API web service** starts background worker threads at startup when `EFAIX_EMBED_WORKER=1`.
+- The **API web service** starts background worker threads at startup when `Eval_EMBED_WORKER=1`.
 - The API still enqueues into Supabase, and the embedded worker consumes from the same queue.
 
 Important consequence on Free:
@@ -41,7 +41,7 @@ Important consequence on Free:
 **Supabase** is used for:
 
 - **Job queue tables** (so API and worker can communicate via the DB).
-- **Storage bucket** (`EFAIX-artifacts`) for course uploads + generated outputs (PDF/JSON), so worker/API don’t rely on local disk.
+- **Storage bucket** (`Eval-artifacts`) for course uploads + generated outputs (PDF/JSON), so worker/API don’t rely on local disk.
 
 ## Backend changes
 
@@ -51,24 +51,24 @@ File: `backend/supabase/schema.sql`
 
 Added:
 
-- `public.EFAIX_generation_jobs`
+- `public.Eval_generation_jobs`
   - One row per generation request.
   - Stores parameters as **real columns** (no JSON payload required): `kind`, `model`, `question_limit`, `raw_bank_questions`, `quiz_language`, etc.
   - Tracks status: `queued` → `running` → `done` / `failed`.
   - Tracks retries: `attempts`, `max_attempts`, `error`, `worker_id`.
 
-- `public.EFAIX_generation_job_files`
+- `public.Eval_generation_job_files`
   - Normalized list of course files to use for a job.
   - Each file row stores `{bucket, object_key, filename, content_type, size_bytes}`.
 
 Added an atomic “claim the next job” RPC:
 
-- `public.EFAIX_claim_generation_job(p_worker_id text)`
+- `public.Eval_claim_generation_job(p_worker_id text)`
   - Uses `FOR UPDATE SKIP LOCKED` so multiple worker instances can claim jobs safely.
 
 Added Supabase Storage policies to allow users (authenticated) to upload/select/delete objects under:
 
-- `bucket_id = 'EFAIX-artifacts'`
+- `bucket_id = 'Eval-artifacts'`
 - `name LIKE 'courses/<auth.uid()>/...'`
 
 This enables direct browser uploads while keeping the bucket private.
@@ -101,23 +101,23 @@ File: `backend/server/worker.py`
 Worker loop that:
 
 1. Claims a job from Supabase: `claim_generation_job(...)`
-2. Loads job files (`EFAIX_generation_job_files`)
+2. Loads job files (`Eval_generation_job_files`)
 3. Calls the pipeline (`run_generation_job(...)`)
 4. Updates job status to `done`/`failed`
 
 Concurrency:
 
-- `EFAIX_GENERATION_MAX_WORKERS` controls how many worker threads run in the worker process.
+- `Eval_GENERATION_MAX_WORKERS` controls how many worker threads run in the worker process.
 
 Retries for upstream 429 rate limits:
 
-- `EFAIX_PROVIDER_MAX_RETRIES` (default 2)
-- `EFAIX_PROVIDER_BACKOFF_SECONDS` (default 8)
+- `Eval_PROVIDER_MAX_RETRIES` (default 2)
+- `Eval_PROVIDER_BACKOFF_SECONDS` (default 8)
 
 Embedded worker (Render Free):
 
 - `backend/server/main.py` starts worker threads automatically at server startup when:
-  - `EFAIX_USE_WORKER=1` and `EFAIX_EMBED_WORKER=1`
+  - `Eval_USE_WORKER=1` and `Eval_EMBED_WORKER=1`
 
 ### 4) API endpoint now enqueues (instead of generating inline)
 
@@ -125,11 +125,11 @@ File: `backend/server/main.py`
 
 Endpoint: `POST /api/tests`
 
-In worker mode (`EFAIX_USE_WORKER=1` + Supabase configured):
+In worker mode (`Eval_USE_WORKER=1` + Supabase configured):
 
 - Create the test row quickly (`insert_test`)
-- Enqueue a job in `EFAIX_generation_jobs`
-- Store course file references in `EFAIX_generation_job_files`
+- Enqueue a job in `Eval_generation_jobs`
+- Store course file references in `Eval_generation_job_files`
 
 Backpressure:
 
@@ -168,7 +168,7 @@ The pipeline also uploads generated outputs (quiz JSON/PDF) to Supabase Storage 
 
 ### 1) Supabase client
 
-File: `EFAIX_interface/src/utils/supabaseClient.ts`
+File: `Eval_interface/src/utils/supabaseClient.ts`
 
 Adds:
 
@@ -181,8 +181,8 @@ Adds:
 
 Files:
 
-- `EFAIX_interface/src/components/student/Practice.tsx`
-- `EFAIX_interface/src/components/teacher/QuizStudio.tsx`
+- `Eval_interface/src/components/student/Practice.tsx`
+- `Eval_interface/src/components/teacher/QuizStudio.tsx`
 
 Now the course upload flow is:
 
@@ -197,9 +197,9 @@ Fallback:
 
 Files:
 
-- `EFAIX_interface/src/auth/AuthContext.tsx`
-- `EFAIX_interface/src/pages/LoginPage.tsx`
-- `EFAIX_interface/src/pages/SignupPage.tsx`
+- `Eval_interface/src/auth/AuthContext.tsx`
+- `Eval_interface/src/pages/LoginPage.tsx`
+- `Eval_interface/src/pages/SignupPage.tsx`
 
 Now auth uses **Supabase Auth** directly:
 
@@ -207,11 +207,11 @@ Now auth uses **Supabase Auth** directly:
 - Signup: `supabase.auth.signUp` + `user_metadata` (`role`, `full_name`, etc.)
 - Google login: `supabase.auth.signInWithOAuth({ provider: "google" })`
 
-AuthContext prefers Supabase `getSession()` and keeps `EFAIX.access_token` in sync for backend calls.
+AuthContext prefers Supabase `getSession()` and keeps `Eval.access_token` in sync for backend calls.
 
 ### 4) “Failed to fetch” improvements (client-side)
 
-File: `EFAIX_interface/src/utils/api.ts`
+File: `Eval_interface/src/utils/api.ts`
 
 Added:
 
@@ -228,8 +228,8 @@ File: `render.yaml`
 
 Defines 2 services:
 
-- `EFAIX-backend` (Python web)
-- `EFAIX-frontend` (static)
+- `Eval-backend` (Python web)
+- `Eval-frontend` (static)
 
 Key env vars:
 
@@ -239,26 +239,26 @@ Backend + Worker:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_PUBLISHABLE_KEY` (needed for token validation in backend auth)
 - `CEREBRAS_API_KEY` (required for worker mode)
-- `EFAIX_USE_WORKER=1`
-- `EFAIX_EMBED_WORKER=1` (required on Render Free)
-- `EFAIX_STORAGE_BUCKET=EFAIX-artifacts`
-- `EFAIX_PIPELINE_STORE_LOGS=0` (reduces write load)
+- `Eval_USE_WORKER=1`
+- `Eval_EMBED_WORKER=1` (required on Render Free)
+- `Eval_STORAGE_BUCKET=Eval-artifacts`
+- `Eval_PIPELINE_STORE_LOGS=0` (reduces write load)
 
 Frontend (build-time):
 
-- `VITE_API_BASE_URL=https://EFAIX-backend.onrender.com`
+- `VITE_API_BASE_URL=https://Eval-backend.onrender.com`
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY`
-- `VITE_STORAGE_BUCKET=EFAIX-artifacts`
+- `VITE_STORAGE_BUCKET=Eval-artifacts`
 
 ### Suggested Free-plan tuning
 
 Render Free has limited CPU/RAM and the instance sleeps when idle. Recommended conservative settings:
 
-- `EFAIX_GENERATION_MAX_WORKERS=1` (don’t overload the single instance)
-- `EFAIX_GENERATION_QUEUE_LIMIT=3` (fail fast instead of OOM/timeouts)
-- `EFAIX_PIPELINE_STORE_LOGS=0` (avoid frequent DB writes)
-- Optional: `EFAIX_MAX_UPLOAD_BYTES=20000000` (20MB) for base64 fallback safety
+- `Eval_GENERATION_MAX_WORKERS=1` (don’t overload the single instance)
+- `Eval_GENERATION_QUEUE_LIMIT=3` (fail fast instead of OOM/timeouts)
+- `Eval_PIPELINE_STORE_LOGS=0` (avoid frequent DB writes)
+- Optional: `Eval_MAX_UPLOAD_BYTES=20000000` (20MB) for base64 fallback safety
 
 If you need real parallelism and uninterrupted processing, you’ll need either:
 
@@ -292,8 +292,8 @@ Tradeoffs:
 
 2. Storage uploads:
    - Create a practice quiz and confirm course files appear in Supabase Storage under:
-     - `EFAIX-artifacts/courses/<uid>/...`
+     - `Eval-artifacts/courses/<uid>/...`
 
 3. Queue processing:
-   - Check `EFAIX_generation_jobs` in Supabase:
+   - Check `Eval_generation_jobs` in Supabase:
      - jobs move `queued` → `running` → `done/failed`

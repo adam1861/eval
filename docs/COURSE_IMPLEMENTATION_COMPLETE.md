@@ -141,11 +141,11 @@ git push origin copilot/add-course-name-in-teacher-profile
 ## Database Schema (Already Exists - No Changes Needed)
 
 ```sql
--- EFAIX_users table
-ALTER TABLE EFAIX_users ADD COLUMN IF NOT EXISTS course_name TEXT;
+-- Eval_users table
+ALTER TABLE Eval_users ADD COLUMN IF NOT EXISTS course_name TEXT;
 
--- EFAIX_assignments table  
-ALTER TABLE EFAIX_assignments ADD COLUMN IF NOT EXISTS course_name TEXT;
+-- Eval_assignments table  
+ALTER TABLE Eval_assignments ADD COLUMN IF NOT EXISTS course_name TEXT;
 ```
 
 ## Documentation Created

@@ -441,7 +441,7 @@ export function Reports() {
                     onClick={() => {
                       const baseTestId = String(studentOverview?.base_test_id || studentOverview?.baseTestId || "").trim();
                       localStorage.setItem(
-                        "EFAIX.practice.prefill",
+                        "Eval.practice.prefill",
                         JSON.stringify({
                           topic: c.concept,
                           topics: c.concept,
@@ -791,7 +791,7 @@ export function Reports() {
                               size="sm"
                               icon={MessageSquare}
                               onClick={() => {
-                                navigate("/student/EFAIXbot", {
+                                navigate("/student/Evalbot", {
                                   state: {
                                     mode: "report",
                                     context: {
@@ -1416,7 +1416,7 @@ export function Reports() {
                     variant="secondary"
                     size="sm"
                     onClick={() => {
-                      localStorage.setItem("EFAIX.practice.prefill", JSON.stringify({ topic: concept }));
+                      localStorage.setItem("Eval.practice.prefill", JSON.stringify({ topic: concept }));
                       showToast("Open Practice to focus on this concept.", "info");
                     }}
                   >

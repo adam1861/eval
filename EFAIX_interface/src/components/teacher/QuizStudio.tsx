@@ -14,7 +14,7 @@ import { uploadCourseFiles } from "../../utils/supabaseClient";
 import { MAX_UPLOAD_FILES, MAX_UPLOAD_FILE_SIZE } from "../../constants/upload";
 
 export function QuizStudio() {
-  const DRAFT_KEY = "EFAIX.quizStudioDraft.v1";
+  const DRAFT_KEY = "Eval.quizStudioDraft.v1";
   const [step, setStep] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -455,7 +455,7 @@ export function QuizStudio() {
                 ]}
                 value={formData.quizLanguage}
                 onChange={(e) => setFormData({ ...formData, quizLanguage: e.target.value })}
-                helperText="If different from the course language (English/French), EFAIX translates the generated quiz."
+                helperText="If different from the course language (English/French), Eval translates the generated quiz."
               />
 
               <Select

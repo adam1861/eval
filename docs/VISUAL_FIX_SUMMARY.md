@@ -3,8 +3,8 @@
 ## 🐛 The Error You Saw
 
 ```
-ERROR: 42P01: relation "public.EFAIX_courses" does not exist
-CONTEXT: SQL statement "alter table public.EFAIX_courses enable row level security;"
+ERROR: 42P01: relation "public.Eval_courses" does not exist
+CONTEXT: SQL statement "alter table public.Eval_courses enable row level security;"
 ```
 
 **Screenshot location:** The error appeared when running RLS.sql in Supabase SQL Editor
@@ -13,18 +13,18 @@ CONTEXT: SQL statement "alter table public.EFAIX_courses enable row level securi
 
 ### Before Fix
 ```
-schema.sql → Creates tables (but missing EFAIX_courses)
+schema.sql → Creates tables (but missing Eval_courses)
                 ↓
-RLS.sql     → Tries to enable RLS on EFAIX_courses
+RLS.sql     → Tries to enable RLS on Eval_courses
                 ↓
             ❌ ERROR: Table doesn't exist!
 ```
 
 ### After Fix
 ```
-schema.sql → Creates ALL tables (including EFAIX_courses)
+schema.sql → Creates ALL tables (including Eval_courses)
                 ↓
-RLS.sql     → Enables RLS on EFAIX_courses
+RLS.sql     → Enables RLS on Eval_courses
                 ↓
             ✅ SUCCESS!
 ```
@@ -37,10 +37,10 @@ Only **1 file** was modified:
 Added:
 ```sql
 -- Courses table
-create table if not exists public.EFAIX_courses (
+create table if not exists public.Eval_courses (
   id uuid primary key,
   name text not null,
-  user_id uuid not null references EFAIX_users(id),
+  user_id uuid not null references Eval_users(id),
   created_at timestamptz not null,
   updated_at timestamptz not null,
   constraint name_not_empty check (length(trim(name)) > 0),
@@ -48,16 +48,16 @@ create table if not exists public.EFAIX_courses (
 );
 
 -- Index
-create index EFAIX_courses_user_idx on EFAIX_courses(user_id, created_at desc);
+create index Eval_courses_user_idx on Eval_courses(user_id, created_at desc);
 
 -- Foreign key in tests table
-alter table EFAIX_tests add column course_id uuid references EFAIX_courses(id);
+alter table Eval_tests add column course_id uuid references Eval_courses(id);
 
 -- Index on tests
-create index EFAIX_tests_course_id_idx on EFAIX_tests(course_id);
+create index Eval_tests_course_id_idx on Eval_tests(course_id);
 
 -- Trigger for timestamp updates
-create trigger update_course_timestamp before update on EFAIX_courses;
+create trigger update_course_timestamp before update on Eval_courses;
 ```
 
 ## 🎯 How to Apply the Fix

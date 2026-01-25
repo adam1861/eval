@@ -24,7 +24,7 @@ export function getSupabase(): SupabaseClient {
 }
 
 export function storageBucket(): string {
-  return String(import.meta.env.VITE_STORAGE_BUCKET || "EFAIX-artifacts").trim() || "EFAIX-artifacts";
+  return String(import.meta.env.VITE_STORAGE_BUCKET || "Eval-artifacts").trim() || "Eval-artifacts";
 }
 
 export async function uploadCourseFiles(files: File[], userId: string): Promise<Array<{ bucket: string; key: string; name: string; size_bytes: number; content_type: string }>> {
@@ -45,7 +45,7 @@ export async function uploadCourseFiles(files: File[], userId: string): Promise<
 
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
-  const token = localStorage.getItem("EFAIX.access_token") || "";
+  const token = localStorage.getItem("Eval.access_token") || "";
   const response = await fetch(apiUrl("/api/uploads/course-files"), {
     method: "POST",
     credentials: "include",

@@ -26,8 +26,8 @@ Enable teachers to specify course names and allow students to view their assigne
 - ✅ `backend/supabase/schema.sql` - Database schema changes
 
 ### Frontend (TypeScript/React)
-- ✅ `EFAIX_interface/src/components/Settings.tsx` - Added course field for teachers
-- ✅ `EFAIX_interface/src/components/student/AssignedTests.tsx` - Course grouping and navigation
+- ✅ `Eval_interface/src/components/Settings.tsx` - Added course field for teachers
+- ✅ `Eval_interface/src/components/student/AssignedTests.tsx` - Course grouping and navigation
 
 ### Documentation
 - ✅ `COURSE_FEATURE_SUMMARY.md` - Feature overview and implementation details
@@ -38,13 +38,13 @@ Enable teachers to specify course names and allow students to view their assigne
 
 ### Database Schema
 ```sql
--- Added to EFAIX_users table
+-- Added to Eval_users table
 course_name TEXT
 
--- Added to EFAIX_class_teachers table
+-- Added to Eval_class_teachers table
 course_name TEXT
 
--- Added to EFAIX_tests table
+-- Added to Eval_tests table
 course_name TEXT
 ```
 
@@ -158,7 +158,7 @@ Deploy `backend/server/main.py` with the updated code.
 ### 3. Frontend Deployment
 Build and deploy the frontend:
 ```bash
-cd EFAIX_interface
+cd Eval_interface
 npm run build
 # Deploy build/ directory
 ```
@@ -292,7 +292,7 @@ If critical issues arise:
 
 ## 🎉 Conclusion
 
-This feature represents a significant UX improvement for the EFAIX platform. By organizing tests by course:
+This feature represents a significant UX improvement for the Eval platform. By organizing tests by course:
 
 1. **Students** get a clearer view of their academic responsibilities
 2. **Teachers** can better organize their teaching materials
@@ -316,13 +316,13 @@ The implementation follows best practices:
 # New Landing Page - Complete Implementation
 
 ## 🎯 Objective
-Design and build a completely new, modern, and professional landing page for EFAIX from scratch to better communicate the platform's value proposition and attract new users.
+Design and build a completely new, modern, and professional landing page for Eval from scratch to better communicate the platform's value proposition and attract new users.
 
 ## ✨ Key Features Implemented
 
 - **New Information Architecture**: A complete redesign of the page structure to better guide the user.
 - **Modern Visual Design**: A clean, professional design using the existing brand guidelines.
-- **Clear Value Proposition**: A hero section that immediately communicates what EFAIX is and who it's for.
+- **Clear Value Proposition**: A hero section that immediately communicates what Eval is and who it's for.
 - **User-Centric Sections**: Dedicated sections for teachers and students to highlight the benefits for each user group.
 - **"How It Works" Section**: A visual guide to explain the platform's workflow.
 - **Responsive Design**: A fully responsive design that works on all devices.
@@ -331,10 +331,10 @@ Design and build a completely new, modern, and professional landing page for EFA
 ## 📁 Files Changed
 
 ### Frontend (TypeScript/React)
-- ✅ `EFAIX_interface/src/components/Landing.tsx` - Complete rewrite of the landing page component.
-- ✅ `EFAIX_interface/src/components/Button.tsx` - Used the existing button component.
-- ✅ `EFAIX_interface/src/index.css` - Used for design system information.
-- ✅ `EFAIX_interface/src/custom.css` - Used for design system information.
+- ✅ `Eval_interface/src/components/Landing.tsx` - Complete rewrite of the landing page component.
+- ✅ `Eval_interface/src/components/Button.tsx` - Used the existing button component.
+- ✅ `Eval_interface/src/index.css` - Used for design system information.
+- ✅ `Eval_interface/src/custom.css` - Used for design system information.
 
 ## 🎨 UI/UX Highlights
 
@@ -353,7 +353,7 @@ Design and build a completely new, modern, and professional landing page for EFA
 ### 1. Frontend Deployment
 Build and deploy the frontend:
 ```bash
-cd EFAIX_interface
+cd Eval_interface
 npm run build
 # Deploy build/ directory
 ```
@@ -366,6 +366,6 @@ npm run build
 
 ## 🎉 Conclusion
 
-The new landing page is a significant improvement over the old one. It's more modern, professional, and user-friendly. It clearly communicates the value of EFAIX and encourages users to sign up.
+The new landing page is a significant improvement over the old one. It's more modern, professional, and user-friendly. It clearly communicates the value of Eval and encourages users to sign up.
 
 **Status**: Ready for production deployment 🚀

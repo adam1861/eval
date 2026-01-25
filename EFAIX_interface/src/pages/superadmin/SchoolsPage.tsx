@@ -272,7 +272,7 @@ export function SuperadminSchoolsPage() {
           label="School name"
           value={newSchoolName}
           onChange={(e) => setNewSchoolName(e.target.value)}
-          placeholder="EFAIX Academy"
+          placeholder="Eval Academy"
         />
         <Select
           label="Plan"

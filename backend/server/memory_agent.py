@@ -1,5 +1,5 @@
 """
-Memory Agent Service for EFAIX.
+Memory Agent Service for Eval.
 
 This module implements the Memory Agent that captures learning signals for each student
 and turns them into actionable, real-time tutoring guidance and better quiz generation.

@@ -31,7 +31,7 @@ import {
   deleteBotProjectFile,
 } from "../../utils/botProjectsApi";
 
-interface EFAIXBotWithProjectsProps {
+interface EvalBotWithProjectsProps {
   initialContext?: {
     type?: "report" | "weakness" | "course";
     reportData?: any;
@@ -189,13 +189,13 @@ const getGreeting = (name?: string) => {
   return `${greeting}, ${getFirstName(name)}.`;
 };
 
-export function EFAIXBotWithProjects({
+export function EvalBotWithProjects({
   initialContext,
   mode = "default",
   onClose,
   planLevel,
   userName,
-}: EFAIXBotWithProjectsProps) {
+}: EvalBotWithProjectsProps) {
   const { showToast } = useToast();
 
   // Project and conversation state
@@ -253,7 +253,7 @@ export function EFAIXBotWithProjects({
 
   const showWelcomeMessage = () => {
     let welcomeMessage =
-      "Hello! I'm EFAIXBot, your AI learning companion. I can help you understand course materials, explain concepts, and answer your questions.";
+      "Hello! I'm EvalBot, your AI learning companion. I can help you understand course materials, explain concepts, and answer your questions.";
 
     if (mode === "report" && initialContext?.reportData) {
       welcomeMessage = `I'm ready to help you understand your performance on "${

@@ -20,7 +20,7 @@ type CacheEntry = {
 
 const GET_CACHE = new Map<string, CacheEntry>();
 const INFLIGHT = new Map<string, Promise<any>>();
-const CACHE_STORAGE_KEY = "EFAIX.apiCache.v1";
+const CACHE_STORAGE_KEY = "Eval.apiCache.v1";
 let cachePersistTimer: number | null = null;
 
 function parseCacheKey(key: string): { method: string; url: string; token: string } | null {
@@ -110,13 +110,13 @@ function shouldBypassCache(url: string): boolean {
 }
 
 function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem("EFAIX.access_token") || "";
+  const token = localStorage.getItem("Eval.access_token") || "";
   if (!token) return {};
   return { Authorization: `Bearer ${token}` };
 }
 
 function authTokenForCacheKey(): string {
-  return localStorage.getItem("EFAIX.access_token") || "";
+  return localStorage.getItem("Eval.access_token") || "";
 }
 
 function apiCacheTtlMs(): number {
@@ -290,7 +290,7 @@ let LAST_PREFETCH_KEY = "";
  * reducing perceived loading time significantly.
  */
 export function prefetchCriticalDataForRole(role: "admin" | "teacher" | "student" | "superadmin", planLevel?: string): void {
-  const token = localStorage.getItem("EFAIX.access_token") || "";
+  const token = localStorage.getItem("Eval.access_token") || "";
   const key = `${token}::${role}::${planLevel || ""}`;
   if (key && key === LAST_PREFETCH_KEY) return;
   LAST_PREFETCH_KEY = key;
@@ -321,7 +321,7 @@ export function prefetchCriticalDataForRole(role: "admin" | "teacher" | "student
   // Create a copy of the endpoints array to avoid mutating the original
   const endpoints = [...(roleEndpoints[role] || [])];
   
-  // For school plan students, also prefetch assignments
+  // For School Basic plan students, also prefetch assignments
   if (role === "student" && planLevel === "school") {
     endpoints.push("/api/assignments/my-assignments");
   }

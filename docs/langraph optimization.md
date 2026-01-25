@@ -1,4 +1,4 @@
-# LangGraph Optimization Guide for EFAIX
+# LangGraph Optimization Guide for Eval
 
 ## Table of Contents
 1. [What is LangGraph?](#what-is-langgraph)
@@ -26,7 +26,7 @@ LangGraph is a library for building **stateful, multi-step applications** with c
 
 ### Architecture Overview
 
-The EFAIX pipeline uses LangGraph to orchestrate a **17-step document-to-quiz generation workflow**:
+The Eval pipeline uses LangGraph to orchestrate a **17-step document-to-quiz generation workflow**:
 
 ```
 extract_text → rewrite_text → detect_language → chunk_text → validate_chunks ⟷ repair_chunks
@@ -434,30 +434,30 @@ def _route_after_quiz(state: PipelineState) -> str:
 
 ### Current Settings (render.yaml)
 ```yaml
-EFAIX_GENERATION_MAX_WORKERS: "1"
-EFAIX_GENERATION_QUEUE_LIMIT: "3"
-EFAIX_PIPELINE_STORE_LOGS: "0"
+Eval_GENERATION_MAX_WORKERS: "1"
+Eval_GENERATION_QUEUE_LIMIT: "3"
+Eval_PIPELINE_STORE_LOGS: "0"
 ```
 
 ### Optimization Recommendations
 
 **For Render Free Tier:**
 ```yaml
-EFAIX_GENERATION_MAX_WORKERS: "2"  # Increase concurrency
-EFAIX_GENERATION_QUEUE_LIMIT: "5"  # Allow more queued jobs
-EFAIX_PIPELINE_STORE_LOGS: "1"     # Enable for debugging
-EFAIX_ENABLE_CHECKPOINTS: "1"      # New: Enable checkpointing
-EFAIX_ENABLE_CACHE: "1"            # New: Enable caching
+Eval_GENERATION_MAX_WORKERS: "2"  # Increase concurrency
+Eval_GENERATION_QUEUE_LIMIT: "5"  # Allow more queued jobs
+Eval_PIPELINE_STORE_LOGS: "1"     # Enable for debugging
+Eval_ENABLE_CHECKPOINTS: "1"      # New: Enable checkpointing
+Eval_ENABLE_CACHE: "1"            # New: Enable caching
 ```
 
 **For Production (Paid Tier):**
 ```yaml
-EFAIX_GENERATION_MAX_WORKERS: "4"  # Higher concurrency
-EFAIX_GENERATION_QUEUE_LIMIT: "10"
-EFAIX_PIPELINE_STORE_LOGS: "1"
-EFAIX_ENABLE_CHECKPOINTS: "1"
-EFAIX_ENABLE_CACHE: "1"
-EFAIX_CACHE_TTL_HOURS: "24"        # Cache expiration
+Eval_GENERATION_MAX_WORKERS: "4"  # Higher concurrency
+Eval_GENERATION_QUEUE_LIMIT: "10"
+Eval_PIPELINE_STORE_LOGS: "1"
+Eval_ENABLE_CHECKPOINTS: "1"
+Eval_ENABLE_CACHE: "1"
+Eval_CACHE_TTL_HOURS: "24"        # Cache expiration
 ```
 
 ### Validation Retry Limits
@@ -671,7 +671,7 @@ def incremental_pipeline(state: PipelineState):
 
 ## Conclusion
 
-LangGraph provides a **solid foundation** for the EFAIX pipeline, offering automatic state management, error recovery, and clear workflow visualization. The recommended optimizations focus on:
+LangGraph provides a **solid foundation** for the Eval pipeline, offering automatic state management, error recovery, and clear workflow visualization. The recommended optimizations focus on:
 
 1. **Reliability** (checkpointing)
 2. **Performance** (caching, early exits)

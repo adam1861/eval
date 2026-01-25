@@ -12,7 +12,7 @@
 -- In Supabase SQL Editor, run:
 SELECT column_name, data_type 
 FROM information_schema.columns 
-WHERE table_name = 'EFAIX_assignments' AND column_name = 'course_name';
+WHERE table_name = 'Eval_assignments' AND column_name = 'course_name';
 
 -- Expected result: One row showing course_name | text
 ```
@@ -27,7 +27,7 @@ WHERE table_name = 'EFAIX_assignments' AND column_name = 'course_name';
 
 **Expected Database State:**
 ```sql
-SELECT email, course_name FROM EFAIX_users WHERE email = 'teacher10@gmail.com';
+SELECT email, course_name FROM Eval_users WHERE email = 'teacher10@gmail.com';
 -- Should show: teacher10@gmail.com | math
 ```
 
@@ -61,9 +61,9 @@ SELECT
   a.course_name,
   u.full_name as student_name,
   t.title as test_title
-FROM EFAIX_assignments a
-JOIN EFAIX_users u ON a.student_id = u.id
-JOIN EFAIX_tests t ON a.test_id = t.id
+FROM Eval_assignments a
+JOIN Eval_users u ON a.student_id = u.id
+JOIN Eval_tests t ON a.test_id = t.id
 WHERE u.email LIKE '%ayoub%' OR u.full_name LIKE '%Ayoub%';
 
 -- Should show: assignment with course_name = 'math'
@@ -114,8 +114,8 @@ WHERE u.email LIKE '%ayoub%' OR u.full_name LIKE '%Ayoub%';
 
 ### ✅ Success Criteria
 1. Teacher can set course name in profile
-2. Course name is saved to database (EFAIX_users.course_name)
-3. When assigning test, course name is copied to assignment (EFAIX_assignments.course_name)
+2. Course name is saved to database (Eval_users.course_name)
+3. When assigning test, course name is copied to assignment (Eval_assignments.course_name)
 4. Student sees course name in "Assigned Tests" page
 5. Tests are grouped by course in "By Course" view
 6. Course name appears in test details in "List View"
@@ -135,12 +135,12 @@ WHERE u.email LIKE '%ayoub%' OR u.full_name LIKE '%Ayoub%';
 1. Check database:
    ```sql
    -- Verify teacher has course_name
-   SELECT email, course_name FROM EFAIX_users WHERE email = 'teacher10@gmail.com';
+   SELECT email, course_name FROM Eval_users WHERE email = 'teacher10@gmail.com';
    
    -- Verify assignment has course_name
    SELECT a.course_name, u.full_name 
-   FROM EFAIX_assignments a
-   JOIN EFAIX_users u ON a.student_id = u.id
+   FROM Eval_assignments a
+   JOIN Eval_users u ON a.student_id = u.id
    WHERE u.email LIKE '%ayoub%';
    ```
 
@@ -150,7 +150,7 @@ WHERE u.email LIKE '%ayoub%' OR u.full_name LIKE '%Ayoub%';
 
 4. Verify the schema update was applied correctly:
    ```sql
-   \d EFAIX_assignments
+   \d Eval_assignments
    -- Should show course_name column
    ```
 

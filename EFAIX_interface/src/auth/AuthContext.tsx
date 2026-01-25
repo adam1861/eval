@@ -23,7 +23,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-export const OAUTH_PLAN_STORAGE_KEY = "EFAIX.oauth_plan_level";
+export const OAUTH_PLAN_STORAGE_KEY = "Eval.oauth_plan_level";
 
 function toRole(value: any): Role {
   const role = String(value || "").toLowerCase();
@@ -39,7 +39,7 @@ function toPlanLevel(value: any): PlanLevel {
 
 function cachedRole(): Role | null {
   try {
-    const value = localStorage.getItem("EFAIX.user_role");
+    const value = localStorage.getItem("Eval.user_role");
     if (!value) return null;
     return toRole(value);
   } catch {
@@ -49,13 +49,13 @@ function cachedRole(): Role | null {
 
 function cacheRole(role: Role): void {
   try {
-    localStorage.setItem("EFAIX.user_role", role);
+    localStorage.setItem("Eval.user_role", role);
   } catch {}
 }
 
 function cachedPlanLevel(): PlanLevel | null {
   try {
-    const value = localStorage.getItem("EFAIX.user_plan_level");
+    const value = localStorage.getItem("Eval.user_plan_level");
     if (!value) return null;
     return toPlanLevel(value);
   } catch {
@@ -65,7 +65,7 @@ function cachedPlanLevel(): PlanLevel | null {
 
 function cachePlanLevel(plan: PlanLevel): void {
   try {
-    localStorage.setItem("EFAIX.user_plan_level", plan);
+    localStorage.setItem("Eval.user_plan_level", plan);
   } catch {}
 }
 
@@ -88,7 +88,7 @@ function clearPendingOAuthPlanLevel(): void {
 
 function cachedSchoolId(): string | null {
   try {
-    const value = localStorage.getItem("EFAIX.user_school_id");
+    const value = localStorage.getItem("Eval.user_school_id");
     return value ? String(value) : null;
   } catch {
     return null;
@@ -98,22 +98,22 @@ function cachedSchoolId(): string | null {
 function cacheSchoolId(value?: string | null): void {
   try {
     if (!value) {
-      localStorage.removeItem("EFAIX.user_school_id");
+      localStorage.removeItem("Eval.user_school_id");
       return;
     }
-    localStorage.setItem("EFAIX.user_school_id", value);
+    localStorage.setItem("Eval.user_school_id", value);
   } catch {}
 }
 
 function cacheFullName(name: string): void {
   try {
-    if (name) localStorage.setItem("EFAIX.user_full_name", name);
+    if (name) localStorage.setItem("Eval.user_full_name", name);
   } catch {}
 }
 
 function cachedFullName(): string | null {
   try {
-    const value = localStorage.getItem("EFAIX.user_full_name");
+    const value = localStorage.getItem("Eval.user_full_name");
     return value ? String(value) : null;
   } catch {
     return null;
@@ -122,13 +122,13 @@ function cachedFullName(): string | null {
 
 function cachePhotoUrl(url: string): void {
   try {
-    localStorage.setItem("EFAIX.user_photo_url", normalizeSupabaseSignedUrl(url || ""));
+    localStorage.setItem("Eval.user_photo_url", normalizeSupabaseSignedUrl(url || ""));
   } catch {}
 }
 
 function cachedPhotoUrl(): string | null {
   try {
-    const value = localStorage.getItem("EFAIX.user_photo_url");
+    const value = localStorage.getItem("Eval.user_photo_url");
     return value ? normalizeSupabaseSignedUrl(String(value)) : null;
   } catch {
     return null;
@@ -220,7 +220,7 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
         setUser(null);
         return null;
       }
-      localStorage.setItem("EFAIX.access_token", session.access_token);
+      localStorage.setItem("Eval.access_token", session.access_token);
       const meta: any = session.user.user_metadata || {};
       const pendingPlan = pendingOAuthPlanLevel();
       let forcedPlan: PlanLevel | null = null;
@@ -306,12 +306,12 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
   }, [applyBackendUser]);
 
   const logout = useCallback(async () => {
-    localStorage.removeItem("EFAIX.access_token");
-    localStorage.removeItem("EFAIX.user_role");
-    localStorage.removeItem("EFAIX.user_full_name");
-    localStorage.removeItem("EFAIX.user_photo_url");
-    localStorage.removeItem("EFAIX.user_plan_level");
-    localStorage.removeItem("EFAIX.user_school_id");
+    localStorage.removeItem("Eval.access_token");
+    localStorage.removeItem("Eval.user_role");
+    localStorage.removeItem("Eval.user_full_name");
+    localStorage.removeItem("Eval.user_photo_url");
+    localStorage.removeItem("Eval.user_plan_level");
+    localStorage.removeItem("Eval.user_school_id");
     setUser(null);
 
     // Fire-and-forget to keep UI snappy.
@@ -330,7 +330,7 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
       const supabase = getSupabase();
       const { data } = supabase.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_IN") onOAuthExchanged?.();
-        if (session?.access_token) localStorage.setItem("EFAIX.access_token", session.access_token);
+        if (session?.access_token) localStorage.setItem("Eval.access_token", session.access_token);
         if (!session?.user) {
           setUser(null);
           return;

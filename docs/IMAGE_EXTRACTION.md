@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the image extraction and OCR (Optical Character Recognition) feature added to EFAIX's text extraction pipeline. This feature enables the system to extract text content from images embedded in uploaded course materials (PDF, DOCX, and PPTX files).
+This document describes the image extraction and OCR (Optical Character Recognition) feature added to Eval's text extraction pipeline. This feature enables the system to extract text content from images embedded in uploaded course materials (PDF, DOCX, and PPTX files).
 
 ## Problem Statement
 
@@ -158,7 +158,7 @@ The following constants can be adjusted in `files_to_text.py`:
 To verify the feature works:
 
 1. Create a PDF/DOCX/PPTX with embedded screenshots containing text
-2. Upload the file to EFAIX
+2. Upload the file to Eval
 3. Verify the generated quiz includes questions from image content
 
 ## Troubleshooting

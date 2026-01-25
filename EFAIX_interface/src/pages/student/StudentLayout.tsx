@@ -11,7 +11,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "practice") return sub === "courses" ? "courses" : "tests";
   if (segment === "quiz") return "tests";
   if (segment === "reports") return "reports";
-  if (segment === "weaknesses" || segment === "EFAIXbot") return "progress";
+  if (segment === "weaknesses" || segment === "Evalbot") return "progress";
   if (segment === "profile" || segment === "subscription") return "";
   if (segment === "settings" || segment === "support") return "";
   return "dashboard";

@@ -212,7 +212,7 @@ export function Auth({ mode, onSubmit, onGoogle, onToggleMode, onBack, title, su
           >
             <img
               src="/logo.svg"
-              alt="EFAIX MODEL"
+              alt="Eval MODEL"
               className="max-w-full object-contain mix-blend-multiply"
               style={{
                 width: "auto",
@@ -229,7 +229,7 @@ export function Auth({ mode, onSubmit, onGoogle, onToggleMode, onBack, title, su
           <div className="mb-4 md:mb-6">
             <h2 className="text-2xl md:text-3xl mb-2">
               {title ||
-                (mode === "login" ? "Welcome back — continue where you left off" : "Create your EFAIX account")}
+                (mode === "login" ? "Welcome back — continue where you left off" : "Create your Eval account")}
             </h2>
             <p className="text-sm md:text-base text-[#9CA3AF]">
               {subtitle ||

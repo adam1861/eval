@@ -1,5 +1,5 @@
 """
-Support ticket management service for EFAIX.
+Support ticket management service for Eval.
 
 This module provides functionality for:
 - Creating and managing support tickets
@@ -23,7 +23,7 @@ from server.storage import iso_utc_now, new_id
 from server.supabase_store import SupabaseRest
 from server.supabase_storage import SupabaseStorageClient, parse_sb_uri
 
-logger = logging.getLogger("EFAIX.support")
+logger = logging.getLogger("Eval.support")
 
 
 class SupportTicketService:
@@ -103,7 +103,7 @@ class SupportTicketService:
         """Fetch config from database, returns None on error."""
         try:
             config = self.supabase.select_where(
-                "EFAIX_config",
+                "Eval_config",
                 filters={"id": "eq.1"},
                 limit=1
             )
@@ -196,7 +196,7 @@ class SupportTicketService:
             period_start_iso = datetime.fromtimestamp(period_start, tz=timezone.utc).isoformat()
             
             tickets = self.supabase.select_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 filters={
                     "user_id": f"eq.{user_id}",
                     "created_at": f"gte.{period_start_iso}"
@@ -263,11 +263,11 @@ class SupportTicketService:
                 sanitized[key] = diagnostics[key]
         
         # Hash the userId
-        salt = os.environ.get("EFAIX_SUPPORT_SALT")
+        salt = os.environ.get("Eval_SUPPORT_SALT")
         if not salt:
             # Don't hard-fail in production if this env var is missing; degrade gracefully.
             # This hash is only used for diagnostics correlation (not authorization).
-            logger.warning("EFAIX_SUPPORT_SALT is not set; falling back to an insecure hash")
+            logger.warning("Eval_SUPPORT_SALT is not set; falling back to an insecure hash")
             salt = "insecure-default"
         hashed = hashlib.sha256(f"{salt}:{user_id}".encode()).hexdigest()[:16]
         sanitized["userIdHash"] = hashed
@@ -408,7 +408,7 @@ class SupportTicketService:
         
         # Insert into database
         try:
-            result = self.supabase.insert("EFAIX_support_tickets", [ticket_data])
+            result = self.supabase.insert("Eval_support_tickets", [ticket_data])
             if not result:
                 raise HTTPException(status_code=500, detail="Failed to create ticket")
             
@@ -442,13 +442,13 @@ class SupportTicketService:
             # Superadmins can view all tickets, users can only view their own
             if user_role == "superadmin":
                 tickets = self.supabase.select_where(
-                    "EFAIX_support_tickets",
+                    "Eval_support_tickets",
                     filters={"id": f"eq.{ticket_id}"},
                     limit=1
                 )
             else:
                 tickets = self.supabase.select_where(
-                    "EFAIX_support_tickets",
+                    "Eval_support_tickets",
                     filters={"id": f"eq.{ticket_id}", "user_id": f"eq.{user_id}"},
                     limit=1
                 )
@@ -500,7 +500,7 @@ class SupportTicketService:
                 filters["status"] = f"eq.{status}"
             
             tickets = self.supabase.select_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 filters=filters,
                 order="created_at.desc",
                 limit=limit,
@@ -567,7 +567,7 @@ class SupportTicketService:
                 update_data["resolved_by"] = user_id
             
             self.supabase.patch_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 {"id": f"eq.{ticket_id}"},
                 update_data
             )
@@ -623,11 +623,11 @@ class SupportTicketService:
                 "created_at": iso_utc_now(),
             }
             
-            self.supabase.insert("EFAIX_support_responses", [response_data])
+            self.supabase.insert("Eval_support_responses", [response_data])
             
             # Update ticket to show activity
             self.supabase.patch_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 {"id": f"eq.{ticket_id}"},
                 {"updated_at": iso_utc_now()}
             )
@@ -673,7 +673,7 @@ class SupportTicketService:
                 filters["is_internal"] = "eq.false"
             
             responses = self.supabase.select_where(
-                "EFAIX_support_responses",
+                "Eval_support_responses",
                 filters=filters,
                 order="created_at.asc",
             )
@@ -699,7 +699,7 @@ class SupportTicketService:
         
         try:
             # Get counts by status
-            all_tickets = self.supabase.select_all("EFAIX_support_tickets")
+            all_tickets = self.supabase.select_all("Eval_support_tickets")
             tickets = all_tickets if isinstance(all_tickets, list) else []
             
             stats = {
@@ -810,7 +810,7 @@ class SupportTicketService:
             
             # Update config
             self.supabase.patch_where(
-                "EFAIX_config",
+                "Eval_config",
                 {"id": "eq.1"},
                 update_data
             )
@@ -878,13 +878,13 @@ class SupportTicketService:
             
             # Delete associated responses first
             self.supabase.delete_where(
-                "EFAIX_support_responses",
+                "Eval_support_responses",
                 {"ticket_id": f"eq.{ticket_id}"}
             )
             
             # Delete the ticket
             self.supabase.delete_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 {"id": f"eq.{ticket_id}"}
             )
             

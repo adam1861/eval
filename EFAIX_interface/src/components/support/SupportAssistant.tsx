@@ -30,7 +30,7 @@ export function SupportAssistant({ compact = false }: SupportAssistantProps) {
   const [messages, setMessages] = useState<Message[]>([
     {
       from: "assistant",
-      text: "Hi! I'm your AI Support Assistant. I can help you navigate EFAIX features, answer questions, and troubleshoot issues. What can I help you with?",
+      text: "Hi! I'm your AI Support Assistant. I can help you navigate Eval features, answer questions, and troubleshoot issues. What can I help you with?",
     },
   ]);
 
@@ -140,7 +140,7 @@ export function SupportAssistant({ compact = false }: SupportAssistantProps) {
           <div>
             <p className="font-semibold text-[#0F172A] leading-tight">AI Support Assistant</p>
             <p className="text-xs text-[#64748B]">
-              {currentError ? "Error detected — I can help" : "Ask me anything about EFAIX"}
+              {currentError ? "Error detected — I can help" : "Ask me anything about Eval"}
             </p>
           </div>
         </div>

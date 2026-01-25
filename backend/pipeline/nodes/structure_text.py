@@ -132,9 +132,9 @@ def _trim_chunks_file(
 
 def structure_text(state: PipelineState, log_fn: Optional[Callable[[str], None]] = None) -> dict:
     input_path = Path(state.paths["chunks"])
-    max_input_chars = _env_int(state.env, "EFAIX_STRUCTURE_MAX_INPUT_CHARS", 160_000, min_value=10_000, max_value=2_000_000)
-    max_chunks = _env_int(state.env, "EFAIX_STRUCTURE_MAX_CHUNKS", 80, min_value=5, max_value=500)
-    topics = _normalize_topic_terms(str((state.env or {}).get("EFAIX_GOALS_TOPICS") or ""))
+    max_input_chars = _env_int(state.env, "Eval_STRUCTURE_MAX_INPUT_CHARS", 160_000, min_value=10_000, max_value=2_000_000)
+    max_chunks = _env_int(state.env, "Eval_STRUCTURE_MAX_CHUNKS", 80, min_value=5, max_value=500)
+    topics = _normalize_topic_terms(str((state.env or {}).get("Eval_GOALS_TOPICS") or ""))
     trimmed_path = Path(state.job_dir) / "chunks.trimmed.json"
     effective_input, trim_log = _trim_chunks_file(
         input_path=input_path,

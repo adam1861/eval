@@ -35,7 +35,7 @@ export function SignupProPage() {
         },
       });
       if (error) throw new Error(error.message);
-      if (res?.session?.access_token) localStorage.setItem("EFAIX.access_token", res.session.access_token);
+      if (res?.session?.access_token) localStorage.setItem("Eval.access_token", res.session.access_token);
       if (!res?.session && res?.user) {
         showToast("Account created. Check your email to confirm, then sign in.", "info");
         navigate("/login", { replace: true });
@@ -68,7 +68,7 @@ export function SignupProPage() {
     <Auth
       mode="signup"
       title="Start Pro"
-      subtitle="Unlock advanced analytics, learning preferences, and full EFAIXBot access."
+      subtitle="Unlock advanced analytics, learning preferences, and full EvalBot access."
       submitLabel="Start Pro"
       onSubmit={handleAuth}
       onGoogle={handleGoogleAuth}

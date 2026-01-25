@@ -7,12 +7,12 @@ This feature adds course-based organization to the Practice Studio, allowing stu
 ## What Was Implemented
 
 ### Database Layer
-✅ **New Table: `EFAIX_courses`**
+✅ **New Table: `Eval_courses`**
 - Stores course metadata (id, name, user_id, timestamps)
 - Enforces name constraints (non-empty, max 200 chars)
 - Cascading delete on user removal
 
-✅ **Modified Table: `EFAIX_tests`**
+✅ **Modified Table: `Eval_tests`**
 - Added `course_id` column (optional foreign key)
 - ON DELETE SET NULL behavior preserves quizzes when course deleted
 
@@ -198,7 +198,7 @@ Deploy the updated backend with new API endpoints:
 #### 3. Frontend Deployment
 Build and deploy the updated frontend:
 ```bash
-cd EFAIX_interface
+cd Eval_interface
 npm install
 npm run build
 # Deploy build/ directory to hosting
@@ -231,7 +231,7 @@ npm run build
 
 #### Create a Course
 ```bash
-curl -X POST https://api.EFAIX.academy/api/courses \
+curl -X POST https://api.Eval.academy/api/courses \
   -H "Content-Type: application/json" \
   -H "Cookie: session=..." \
   -d '{"name": "Linear Algebra"}'
@@ -239,7 +239,7 @@ curl -X POST https://api.EFAIX.academy/api/courses \
 
 #### Create a Quiz in a Course
 ```bash
-curl -X POST https://api.EFAIX.academy/api/tests \
+curl -X POST https://api.Eval.academy/api/tests \
   -H "Content-Type: application/json" \
   -H "Cookie: session=..." \
   -d '{
@@ -305,7 +305,7 @@ curl -X POST https://api.EFAIX.academy/api/tests \
 **Issue**: Quiz not appearing in course
 **Solution**:
 1. Verify `course_id` was sent in POST /api/tests
-2. Check database `EFAIX_tests.course_id` column
+2. Check database `Eval_tests.course_id` column
 3. Refresh page
 
 ### Debug Checklist
@@ -319,7 +319,7 @@ curl -X POST https://api.EFAIX.academy/api/tests \
 
 **Implementation Date**: January 7, 2026
 **Developer**: GitHub Copilot (assisted by AI)
-**Repository**: EFAIXmodel/EFAIX_model
+**Repository**: Evalmodel/Eval_model
 **Branch**: copilot/create-course-and-quiz-organisation
 
 ## Related Documentation

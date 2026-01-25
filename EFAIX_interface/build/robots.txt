@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /superadmin/
+Disallow: /teacher/
+Disallow: /student/
+Disallow: /login
+Disallow: /signup
+Disallow: /signup-pro
+Sitemap: https://eval.com/sitemap.xml

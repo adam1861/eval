@@ -16,14 +16,14 @@ def _repo_root() -> Path:
 
 def _logo_svg_candidates() -> list[Path]:
     root = _repo_root()
-    env = str(os.environ.get("EFAIX_PDF_LOGO_SVG_PATH") or "").strip()
+    env = str(os.environ.get("Eval_PDF_LOGO_SVG_PATH") or "").strip()
     candidates: list[Path] = []
     if env:
         candidates.append(Path(env))
     candidates.extend(
         [
-            root / "EFAIX_interface" / "public" / "EFAIX_logo_full.svg",
-            root / "EFAIX_interface" / "public" / "EFAIX_logo.svg",
+            root / "Eval_interface" / "public" / "Eval_logo_full.svg",
+            root / "Eval_interface" / "public" / "Eval_logo.svg",
         ]
     )
     return candidates
@@ -32,9 +32,9 @@ def _logo_svg_candidates() -> list[Path]:
 @lru_cache(maxsize=1)
 def load_logo_png_bytes() -> Optional[bytes]:
     """
-    Returns PNG bytes for the EFAIX full logo.
+    Returns PNG bytes for the Eval full logo.
 
-    We extract a PNG embedded inside `EFAIX_logo_full.svg` (data:image/png;base64,...)
+    We extract a PNG embedded inside `Eval_logo_full.svg` (data:image/png;base64,...)
     so we don't need extra SVG rendering dependencies on the backend.
     """
     for svg_path in _logo_svg_candidates():
@@ -69,7 +69,7 @@ def _logo_reader():
         return None
 
 
-def draw_EFAIX_header(
+def draw_Eval_header(
     canv,
     doc,
     *,

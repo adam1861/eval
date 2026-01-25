@@ -1,7 +1,7 @@
 """
-EFAIX Support Chatbot Service
+Eval Support Chatbot Service
 
-Provides an LLM-powered chatbot that can help users navigate EFAIX features.
+Provides an LLM-powered chatbot that can help users navigate Eval features.
 Falls back to suggesting the support ticket form when it cannot answer confidently.
 """
 
@@ -13,20 +13,20 @@ import os
 import re
 from typing import Any, Dict, List, Optional
 
-logger = logging.getLogger("EFAIX.chatbot")
+logger = logging.getLogger("Eval.chatbot")
 
-# We reuse the same Cerebras client used elsewhere in the backend (EFAIXBot).
+# We reuse the same Cerebras client used elsewhere in the backend (EvalBot).
 try:
-    from server.EFAIX_bot import cerebras_chat  # type: ignore
+    from server.Eval_bot import cerebras_chat  # type: ignore
 except Exception:  # pragma: no cover
     cerebras_chat = None  # type: ignore
 
-# Knowledge base about EFAIX features organized by role
-EFAIX_KNOWLEDGE = {
+# Knowledge base about Eval features organized by role
+Eval_KNOWLEDGE = {
     "general": {
-        "about": "EFAIX is an AI-powered quiz generation and learning platform that helps teachers create personalized assessments and students practice effectively.",
+        "about": "Eval is an AI-powered quiz generation and learning platform that helps teachers create personalized assessments and students practice effectively.",
         "roles": {
-            "student": "Students can take assigned tests, practice quizzes, view their progress reports, and get help from EFAIXBot.",
+            "student": "Students can take assigned tests, practice quizzes, view their progress reports, and get help from EvalBot.",
             "teacher": "Teachers can create quizzes using the Quiz Studio, assign tests to classes, and view student performance reports.",
             "admin": "Admins can manage users, classes, tests, and view comprehensive reports across the platform.",
             "superadmin": "Superadmins have all admin privileges plus access to support ticket management and system-wide monitoring.",
@@ -39,7 +39,7 @@ EFAIX_KNOWLEDGE = {
             "navigation": "Go to the dashboard by clicking 'Dashboard' in the sidebar or navigating to /student/dashboard",
         },
         "practice": {
-            "description": "Practice mode allows you to generate quizzes on topics you want to improve. You can upload study materials (PDF, DOCX, PPTX) and EFAIX will generate practice questions.",
+            "description": "Practice mode allows you to generate quizzes on topics you want to improve. You can upload study materials (PDF, DOCX, PPTX) and Eval will generate practice questions.",
             "navigation": "Click 'Practice' in the sidebar or go to /student/practice",
             "steps": [
                 "1. Click on 'Practice' in the sidebar",
@@ -56,9 +56,9 @@ EFAIX_KNOWLEDGE = {
             "description": "View detailed analytics about your performance, strengths, and areas for improvement.",
             "navigation": "Click 'Reports' in the sidebar",
         },
-        "EFAIXbot": {
-            "description": "EFAIXBot is your AI learning assistant that can help answer questions about course material.",
-            "navigation": "Click 'EFAIXBot' in the sidebar",
+        "Evalbot": {
+            "description": "EvalBot is your AI learning assistant that can help answer questions about course material.",
+            "navigation": "Click 'EvalBot' in the sidebar",
         },
         "weaknesses": {
             "description": "See concepts where you need more practice based on your quiz performance.",
@@ -67,7 +67,7 @@ EFAIX_KNOWLEDGE = {
     },
     "teacher": {
         "studio": {
-            "description": "The Quiz Studio lets you create quizzes by uploading course materials. EFAIX uses AI to generate questions from your PDFs, DOCX, or PPTX files.",
+            "description": "The Quiz Studio lets you create quizzes by uploading course materials. Eval uses AI to generate questions from your PDFs, DOCX, or PPTX files.",
             "navigation": "Click 'Quiz Studio' in the sidebar or go to /teacher/studio",
             "steps": [
                 "1. Go to Quiz Studio",
@@ -159,7 +159,7 @@ EFAIX_KNOWLEDGE = {
 
 
 class SupportChatbot:
-    """LLM-powered support chatbot for EFAIX."""
+    """LLM-powered support chatbot for Eval."""
     
     def __init__(self):
         self.confidence_threshold = 0.7
@@ -173,9 +173,9 @@ class SupportChatbot:
     def get_knowledge_for_role(self, role: str) -> Dict[str, Any]:
         """Get relevant knowledge for a specific role."""
         knowledge = {
-            **EFAIX_KNOWLEDGE.get("general", {}),
-            **EFAIX_KNOWLEDGE.get(role, {}),
-            **EFAIX_KNOWLEDGE.get("troubleshooting", {}),
+            **Eval_KNOWLEDGE.get("general", {}),
+            **Eval_KNOWLEDGE.get(role, {}),
+            **Eval_KNOWLEDGE.get("troubleshooting", {}),
         }
         return knowledge
     
@@ -204,7 +204,7 @@ class SupportChatbot:
             "test": knowledge.get("tests") or knowledge.get("assigned_tests"),
             "report": knowledge.get("reports"),
             "dashboard": knowledge.get("dashboard"),
-            "EFAIXbot": knowledge.get("EFAIXbot"),
+            "Evalbot": knowledge.get("Evalbot"),
             "weakness": knowledge.get("weaknesses"),
             "user": knowledge.get("users"),
             "class": knowledge.get("classes"),
@@ -259,8 +259,8 @@ class SupportChatbot:
             return None
 
         model = (
-            str(os.environ.get("EFAIX_SUPPORT_CHAT_MODEL") or "").strip()
-            or str(os.environ.get("EFAIX_BOT_MODEL") or "").strip()
+            str(os.environ.get("Eval_SUPPORT_CHAT_MODEL") or "").strip()
+            or str(os.environ.get("Eval_BOT_MODEL") or "").strip()
             or str(os.environ.get("CEREBRAS_MODEL") or "").strip()
             or "qwen-3-32b"
         )
@@ -271,8 +271,8 @@ class SupportChatbot:
             knowledge_json = knowledge_json[:12_000] + "..."
 
         system = (
-            "You are EFAIX Support Assistant.\n"
-            "Your job is to help users navigate EFAIX features and workflows.\n"
+            "You are Eval Support Assistant.\n"
+            "Your job is to help users navigate Eval features and workflows.\n"
             "\n"
             "Grounding / safety rules:\n"
             "- You MUST ONLY use the provided KNOWLEDGE_BASE_JSON and the conversation context.\n"
@@ -404,7 +404,7 @@ class SupportChatbot:
         """
         if not query or not query.strip():
             return {
-                "response": "I'm here to help! Ask me about using EFAIX, navigating features, or troubleshooting issues.",
+                "response": "I'm here to help! Ask me about using Eval, navigating features, or troubleshooting issues.",
                 "suggest_ticket": False,
                 "confidence": 1.0,
             }
@@ -428,7 +428,7 @@ class SupportChatbot:
                 "How do I start a practice quiz?",
                 "Where can I see my assigned tests?",
                 "How do I view my performance reports?",
-                "What is EFAIXBot and how do I use it?",
+                "What is EvalBot and how do I use it?",
             ],
             "teacher": [
                 "How do I create a quiz?",
@@ -450,7 +450,7 @@ class SupportChatbot:
         }
         
         return suggestions.get(role, [
-            "How do I navigate EFAIX?",
+            "How do I navigate Eval?",
             "What can I do on the platform?",
             "How do I get help?",
         ])

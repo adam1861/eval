@@ -211,7 +211,7 @@ Keep feedback constructive and actionable.
 
 ---
 
-## 9) Integration into Existing EFAIX Flows (Incremental rollout)
+## 9) Integration into Existing Eval Flows (Incremental rollout)
 
 ### Phase 0: Instrumentation (no behavior change)
 - Emit standardized events for attempts/sessions.

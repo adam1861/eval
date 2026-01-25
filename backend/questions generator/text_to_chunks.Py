@@ -36,10 +36,10 @@ def read_text_file(file_path: str) -> str:
 
 def _choose_delimiter(text: str) -> str:
     for _ in range(10):
-        delim = f"<<<EFAIX_CHUNK_DELIMITER_{uuid.uuid4().hex}>>>"
+        delim = f"<<<Eval_CHUNK_DELIMITER_{uuid.uuid4().hex}>>>"
         if delim not in text:
             return delim
-    return "<<<EFAIX_CHUNK_DELIMITER_FALLBACK>>>"
+    return "<<<Eval_CHUNK_DELIMITER_FALLBACK>>>"
 
 
 def chunk_text_with_llm(

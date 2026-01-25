@@ -17,35 +17,35 @@ services:
         sync: false
       - key: CEREBRAS_API_KEY
         sync: false
-      - key: EFAIX_STORAGE_BUCKET
-        value: EFAIX-artifacts
-      - key: EFAIX_CORS_ORIGINS
-        value: https://EFAIX-frontend.onrender.com,https://EFAIX.academy,https://www.EFAIX.academy,https://efaix.com,https://www.efaix.com,http://localhost:3000,http://127.0.0.1:3000
-      - key: EFAIX_COOKIE_SECURE
+      - key: Eval_STORAGE_BUCKET
+        value: Eval-artifacts
+      - key: Eval_CORS_ORIGINS
+        value: https://Eval-frontend.onrender.com,https://Eval.academy,https://www.Eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
+      - key: Eval_COOKIE_SECURE
         value: "true"
-      - key: EFAIX_COOKIE_SAMESITE
+      - key: Eval_COOKIE_SAMESITE
         value: none
-      - key: EFAIX_GENERATION_MAX_WORKERS
+      - key: Eval_GENERATION_MAX_WORKERS
         value: "1"
-      - key: EFAIX_GENERATION_QUEUE_LIMIT
+      - key: Eval_GENERATION_QUEUE_LIMIT
         value: "3"
-      - key: EFAIX_PIPELINE_STORE_LOGS
+      - key: Eval_PIPELINE_STORE_LOGS
         value: "0"
-      - key: EFAIX_USE_WORKER
+      - key: Eval_USE_WORKER
         value: "1"
-      - key: EFAIX_EMBED_WORKER
+      - key: Eval_EMBED_WORKER
         value: "1"
-      - key: EFAIX_ENABLE_CHECKPOINTS
+      - key: Eval_ENABLE_CHECKPOINTS
         value: "1"
-      - key: EFAIX_PIPELINE_CACHE
+      - key: Eval_PIPELINE_CACHE
         value: "1"
-      - key: EFAIX_ENABLE_EARLY_EXIT
+      - key: Eval_ENABLE_EARLY_EXIT
         value: "1"
 
   - type: web
     name: EVAL-frontend
     runtime: static
-    rootDir: EFAIX_interface
+    rootDir: Eval_interface
     buildCommand: npm install --include=dev && npm run build
     staticPublishPath: build
     routes:
@@ -60,10 +60,10 @@ services:
       - key: NODE_OPTIONS
         value: --max-old-space-size=1024
       - key: VITE_API_BASE_URL
-        value: https://EFAIX-backend.onrender.com
+        value: https://Eval-backend.onrender.com
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY
         sync: false
       - key: VITE_STORAGE_BUCKET
-        value: EFAIX-artifacts
+        value: Eval-artifacts

@@ -483,4 +483,4 @@ See the comprehensive documentation:
 
 ---
 
-*This visual guide shows how the course organization feature transforms the EFAIX learning experience. 🎓✨*
+*This visual guide shows how the course organization feature transforms the Eval learning experience. 🎓✨*

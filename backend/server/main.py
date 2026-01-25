@@ -30,7 +30,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from server.pipeline_runner import submit_generation_job
 from server.recommender import LegacyEngines
-from server.EFAIX_bot import ExtractedDoc, extract_text_to_doc, generate_bot_response
+from server.Eval_bot import ExtractedDoc, extract_text_to_doc, generate_bot_response
 from server.supabase_storage import SupabaseStorageClient, SupabaseStorageError, parse_sb_uri
 from server.storage import default_paths, get_store, iso_utc_now, new_id
 from server.support_service import SupportTicketService
@@ -41,7 +41,7 @@ if load_dotenv is not None:
     repo_root = Path(__file__).resolve().parents[2]
     load_dotenv(repo_root / ".env", override=False)
 
-APP = FastAPI(title="EFAIX Backend", version="0.1.0")
+APP = FastAPI(title="Eval Backend", version="0.1.0")
 APP_STARTED_AT = datetime.now(timezone.utc)
 
 
@@ -78,15 +78,15 @@ def _format_uptime(seconds: float) -> str:
 def _cors_origins() -> List[str]:
     # Allow operators to extend origins via env var without accidentally
     # overriding the defaults needed for Render + custom domains.
-    raw = str(os.environ.get("EFAIX_CORS_ORIGINS") or "").strip()
+    raw = str(os.environ.get("Eval_CORS_ORIGINS") or "").strip()
     defaults = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
-        "https://efaix.com",
-        "https://www.efaix.com",
-        "https://EFAIX.academy",
-        "https://www.EFAIX.academy",
-        "https://EFAIX-frontend.onrender.com",
+        "https://eval.com",
+        "https://www.eval.com",
+        "https://Eval.academy",
+        "https://www.Eval.academy",
+        "https://Eval-frontend.onrender.com",
     ]
     if not raw:
         return defaults
@@ -125,7 +125,7 @@ def _sales_email_settings() -> Dict[str, Any]:
     raw_port = str(os.environ.get("SALES_SMTP_PORT") or "").strip()
     port = int(raw_port) if raw_port.isdigit() else 587
     from_email = str(os.environ.get("SALES_SMTP_FROM") or user).strip()
-    to_email = "EFAIX.model@gmail.com"
+    to_email = "efaix.eval@gmail.com"
     starttls = str(os.environ.get("SALES_SMTP_STARTTLS") or "true").strip().lower() in {"1", "true", "yes", "on"}
     return {
         "host": host,
@@ -146,10 +146,10 @@ def _send_sales_email(payload: Dict[str, Any]) -> None:
     settings = _sales_email_settings()
     company = _safe_header(payload.get("company") or "")
     name = _safe_header(payload.get("full_name") or "")
-    subject = _safe_header(f"EFAIX Enterprise Sales Request - {company or name or 'New Lead'}")
+    subject = _safe_header(f"Eval Enterprise Sales Request - {company or name or 'New Lead'}")
 
     lines = [
-        "New EFAIX enterprise sales request",
+        "New Eval enterprise sales request",
         "",
         f"Name: {payload.get('full_name') or ''}",
         f"Email: {payload.get('email') or ''}",
@@ -215,7 +215,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 async def unhandled_exception_handler(request: Request, exc: Exception):
     # Ensure we always return a response (so CORS middleware can attach headers),
     # and avoid leaking internal details to clients.
-    logging.getLogger("EFAIX").error("Unhandled server error on %s %s", request.method, request.url.path, exc_info=exc)
+    logging.getLogger("Eval").error("Unhandled server error on %s %s", request.method, request.url.path, exc_info=exc)
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error"},
@@ -239,12 +239,12 @@ if hasattr(STORE, "_rest"):
 # Initialize chatbot service
 CHATBOT = SupportChatbot()
 
-SESSION_COOKIE = "EFAIX_session"
+SESSION_COOKIE = "Eval_session"
 
 # Dashboard endpoints read recent responses for mastery/streak. Keep this bounded
 # to keep first-load latency low on Supabase.
 def _student_dashboard_response_limit() -> int:
-    raw = str(os.environ.get("EFAIX_STUDENT_DASHBOARD_RESPONSE_LIMIT") or "").strip()
+    raw = str(os.environ.get("Eval_STUDENT_DASHBOARD_RESPONSE_LIMIT") or "").strip()
     try:
         n = int(raw) if raw else 800
     except Exception:
@@ -293,10 +293,10 @@ def _auth_admin_lookup_user_by_email(email: str) -> Optional[Dict[str, Any]]:
 
 def _superadmin_email_allowlist() -> set[str]:
     values = []
-    raw = str(os.environ.get("EFAIX_SUPERADMIN_EMAILS") or "").strip()
+    raw = str(os.environ.get("Eval_SUPERADMIN_EMAILS") or "").strip()
     if raw:
         values.extend([v.strip().lower() for v in raw.split(",") if v.strip()])
-    single = str(os.environ.get("EFAIX_SUPERADMIN_EMAIL") or "").strip().lower()
+    single = str(os.environ.get("Eval_SUPERADMIN_EMAIL") or "").strip().lower()
     if single:
         values.append(single)
     return set(values)
@@ -308,7 +308,7 @@ def _safe_store_snapshot() -> Dict[str, Any]:
     except Exception as exc:
         msg = str(exc)
         if "Supabase table" in msg:
-            logging.getLogger("EFAIX").warning("STORE.load failed due to missing tables, using empty snapshot.", exc_info=exc)
+            logging.getLogger("Eval").warning("STORE.load failed due to missing tables, using empty snapshot.", exc_info=exc)
             return {"users": [], "sessions": []}
         raise
 
@@ -319,7 +319,7 @@ def _lookup_user_by_email(email: str) -> Optional[Dict[str, Any]]:
         return None
     if getattr(STORE, "backend_kind", "") == "supabase" and hasattr(STORE, "_rest"):
         try:
-            rows = STORE._rest.select_where("EFAIX_users", filters={"email": f"eq.{email_norm}"}, limit=1)  # type: ignore[attr-defined]
+            rows = STORE._rest.select_where("Eval_users", filters={"email": f"eq.{email_norm}"}, limit=1)  # type: ignore[attr-defined]
         except Exception as exc:
             msg = str(exc)
             if "Supabase table" in msg:
@@ -355,7 +355,7 @@ def _try_local_superadmin_login(email: str, password: str, response: Response) -
         try:
             getattr(STORE, "insert_session_token")(token=token, user_id=str(user.get("id") or ""), created_at=iso_utc_now())
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create session", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create session", exc_info=exc)
             raise HTTPException(status_code=503, detail="Login failed (storage temporarily unavailable)")
     else:
         def _apply(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -369,14 +369,14 @@ def _try_local_superadmin_login(email: str, password: str, response: Response) -
     return {"user": _public_user(user), "access_token": token}
 
 def _bootstrap_superadmin() -> None:
-    if _env_bool("EFAIX_SUPERADMIN_BOOTSTRAP", default=True) is False:
+    if _env_bool("Eval_SUPERADMIN_BOOTSTRAP", default=True) is False:
         return
-    email = str(os.environ.get("EFAIX_SUPERADMIN_EMAIL") or "").strip().lower()
-    password = str(os.environ.get("EFAIX_SUPERADMIN_PASSWORD") or "")
+    email = str(os.environ.get("Eval_SUPERADMIN_EMAIL") or "").strip().lower()
+    password = str(os.environ.get("Eval_SUPERADMIN_PASSWORD") or "")
     if not email or not password:
-        logging.getLogger("EFAIX.auth").warning("Superadmin bootstrap skipped (missing email/password)")
+        logging.getLogger("Eval.auth").warning("Superadmin bootstrap skipped (missing email/password)")
         return
-    full_name = str(os.environ.get("EFAIX_SUPERADMIN_NAME") or "EFAIX Superadmin").strip() or "EFAIX Superadmin"
+    full_name = str(os.environ.get("Eval_SUPERADMIN_NAME") or "Eval Superadmin").strip() or "Eval Superadmin"
     # Superadmin is plan-agnostic; keep a harmless default for storage.
     plan_level = "free"
 
@@ -396,7 +396,7 @@ def _bootstrap_superadmin() -> None:
             if isinstance(existing, dict):
                 user_id = str(existing.get("id") or "").strip()
             else:
-                logging.getLogger("EFAIX.auth").warning(
+                logging.getLogger("Eval.auth").warning(
                     "Superadmin auth bootstrap failed: %s", str(exc)
                 )
 
@@ -443,20 +443,20 @@ def _bootstrap_superadmin() -> None:
 
             STORE.update(_apply)
     except Exception as exc:
-        logging.getLogger("EFAIX.auth").warning("Superadmin bootstrap failed to persist profile", exc_info=exc)
+        logging.getLogger("Eval.auth").warning("Superadmin bootstrap failed to persist profile", exc_info=exc)
         return
-    logging.getLogger("EFAIX.auth").info("Superadmin bootstrap ensured for %s", email)
+    logging.getLogger("Eval.auth").info("Superadmin bootstrap ensured for %s", email)
 
 
 @APP.on_event("startup")
 def _maybe_start_embedded_worker() -> None:
     """
     Render free plan does not support `type: worker` services.
-    When EFAIX_EMBED_WORKER=1, start the job consumer in background threads inside this web process.
+    When Eval_EMBED_WORKER=1, start the job consumer in background threads inside this web process.
     """
-    if not _env_bool("EFAIX_EMBED_WORKER", default=False):
+    if not _env_bool("Eval_EMBED_WORKER", default=False):
         return
-    use_worker = _env_bool("EFAIX_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if not use_worker:
         return
     if not hasattr(STORE, "claim_generation_job"):
@@ -475,18 +475,18 @@ def _bootstrap_superadmin_on_startup() -> None:
     try:
         _bootstrap_superadmin()
     except Exception:
-        logging.getLogger("EFAIX.auth").warning("Superadmin bootstrap crashed", exc_info=True)
+        logging.getLogger("Eval.auth").warning("Superadmin bootstrap crashed", exc_info=True)
 
 
 def _cookie_samesite() -> str:
-    raw = str(os.environ.get("EFAIX_COOKIE_SAMESITE") or "lax").strip().lower()
+    raw = str(os.environ.get("Eval_COOKIE_SAMESITE") or "lax").strip().lower()
     if raw not in {"lax", "strict", "none"}:
         return "lax"
     return raw
 
 
 def _cookie_domain() -> Optional[str]:
-    value = str(os.environ.get("EFAIX_COOKIE_DOMAIN") or "").strip()
+    value = str(os.environ.get("Eval_COOKIE_DOMAIN") or "").strip()
     return value or None
 
 
@@ -496,7 +496,7 @@ def _set_session_cookie(response: Response, token: str) -> None:
         token,
         httponly=True,
         samesite=_cookie_samesite(),
-        secure=_env_bool("EFAIX_COOKIE_SECURE", default=False),
+        secure=_env_bool("Eval_COOKIE_SECURE", default=False),
         domain=_cookie_domain(),
         path="/",
     )
@@ -525,7 +525,7 @@ except Exception:  # pragma: no cover
 
 AUTH = SupabaseAuthClient.from_env() if SupabaseAuthClient is not None else None
 
-AUTH_LOG = logging.getLogger("EFAIX.auth")
+AUTH_LOG = logging.getLogger("Eval.auth")
 
 
 def _b64url(data: bytes) -> str:
@@ -750,7 +750,7 @@ def _ensure_profile(
         try:
             getattr(STORE, "upsert_user_profile")(profile)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to upsert user profile", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to upsert user profile", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to sync profile (storage temporarily unavailable)")
         if not any(str(u.get("id") or "") == profile["id"] for u in (store.get("users") or [])):
             store.setdefault("users", []).append(profile)
@@ -867,7 +867,7 @@ def _require_full_bot_access(user: Dict[str, Any]) -> None:
     if _is_superadmin(user):
         return
     if _user_plan_level(user) == "free":
-        raise HTTPException(status_code=403, detail="Upgrade to Pro to use EFAIXBot projects and saved conversations")
+        raise HTTPException(status_code=403, detail="Upgrade to Pro to use EvalBot projects and saved conversations")
 
 
 def _hash_password(password: str) -> str:
@@ -913,7 +913,7 @@ def system_meta():
         "environment": cfg.get("environment") or {"name": "local"},
         "model_meta": cfg.get("model_meta") or {"mode": "pipeline"},
         "cerebras_api_key_configured": bool(str(os.environ.get("CEREBRAS_API_KEY") or "").strip()),
-        "worker_mode": _env_bool("EFAIX_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
+        "worker_mode": _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
         "storage_backend": getattr(STORE, "backend_kind", "json"),
         "supabase_configured": bool(str(os.environ.get("SUPABASE_URL") or "").strip())
         and bool(str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
@@ -934,7 +934,7 @@ def api_health():
         "supabase_configured": bool(str(os.environ.get("SUPABASE_URL") or "").strip())
         and bool(str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
         "cerebras_api_key_configured": bool(str(os.environ.get("CEREBRAS_API_KEY") or "").strip()),
-        "worker_mode": _env_bool("EFAIX_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
+        "worker_mode": _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
     }
 
 
@@ -957,7 +957,7 @@ def put_config(body: Dict[str, Any], session: Optional[str] = Depends(_session_t
         try:
             getattr(STORE, "patch_config")(body or {})
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to patch config", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to patch config", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to update config (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="update_config", details={"keys": list((body or {}).keys())})
         return {"config": STORE.load().get("config") or {}}
@@ -1007,7 +1007,7 @@ def sales_contact(body: Dict[str, Any]):
     except HTTPException:
         raise
     except Exception as exc:
-        logging.getLogger("EFAIX").error("Failed to send sales email", exc_info=exc)
+        logging.getLogger("Eval").error("Failed to send sales email", exc_info=exc)
         raise HTTPException(status_code=503, detail="Failed to send sales email")
 
     return {"ok": True}
@@ -1107,7 +1107,7 @@ def signup(body: Dict[str, Any], response: Response):
             getattr(STORE, "upsert_user_profile")(user)
             getattr(STORE, "insert_session_token")(token=token, user_id=str(user.get("id") or ""), created_at=iso_utc_now())
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to signup (supabase store)", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to signup (supabase store)", exc_info=exc)
             raise HTTPException(status_code=503, detail="Signup failed (storage temporarily unavailable)")
         _set_session_cookie(response, token)
         STORE.audit(actor=user.get("id"), action="signup", details={"role": role, "plan_level": plan_level, "auth": "local"})
@@ -1182,7 +1182,7 @@ def login(body: Dict[str, Any], response: Response):
         try:
             getattr(STORE, "insert_session_token")(token=token, user_id=str(user.get("id") or ""), created_at=iso_utc_now())
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create session", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create session", exc_info=exc)
             raise HTTPException(status_code=503, detail="Login failed (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -1356,7 +1356,7 @@ def update_me(body: Dict[str, Any], session: Optional[str] = Depends(_session_to
             if patch:
                 getattr(STORE, "patch_user")(str(user_id or ""), patch)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to patch profile", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to patch profile", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to update profile (storage temporarily unavailable)")
 
         updated = None
@@ -1414,7 +1414,7 @@ ALLOWED_PHOTO_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 # Mapping of file extensions to MIME types for profile photos.
 EXT_TO_MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 # Signed URL TTL for profile photos (in seconds). Chosen to avoid frequent refreshes.
-PROFILE_PHOTO_SIGNED_URL_SECONDS = int(os.environ.get("EFAIX_PROFILE_PHOTO_SIGNED_URL_SECONDS") or "604800")  # 7 days
+PROFILE_PHOTO_SIGNED_URL_SECONDS = int(os.environ.get("Eval_PROFILE_PHOTO_SIGNED_URL_SECONDS") or "604800")  # 7 days
 
 
 @APP.post("/api/auth/me/photo")
@@ -1698,7 +1698,7 @@ def create_user(body: Dict[str, Any], session: Optional[str] = Depends(_session_
             if requested_plan in {"free", "pro"} and role != "student":
                 raise HTTPException(status_code=400, detail="Free/Pro plans are limited to student accounts")
             if _is_school_plan(requested_plan) and not school_id:
-                raise HTTPException(status_code=400, detail="school_id is required for school plan users")
+                raise HTTPException(status_code=400, detail="school_id is required for School Basic plan users")
             if school_id:
                 requested_plan = _school_plan_for_id(store, school_id)
 
@@ -1803,7 +1803,7 @@ def update_user(user_id: str, body: Dict[str, Any], session: Optional[str] = Dep
     if requested_plan in {"free", "pro"} and target_role and target_role not in {"student", "superadmin"}:
         raise HTTPException(status_code=400, detail="Free/Pro plans are limited to student accounts")
     if requested_plan and _is_school_plan(requested_plan) and not effective_school_id and target_role != "superadmin":
-        raise HTTPException(status_code=400, detail="school_id is required for school plan users")
+        raise HTTPException(status_code=400, detail="school_id is required for School Basic plan users")
     if school_id_provided and requested_school_id is None and requested_plan is None:
         existing_plan = _user_plan_level(target_user or {})
         if _is_school_plan(existing_plan):
@@ -1826,7 +1826,7 @@ def update_user(user_id: str, body: Dict[str, Any], session: Optional[str] = Dep
             if patch:
                 getattr(STORE, "patch_user")(user_id, patch)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to patch user", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to patch user", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to update user (storage temporarily unavailable)")
         updated = None
         if hasattr(STORE, "get_user_profile"):
@@ -1891,7 +1891,7 @@ def delete_user(user_id: str, session: Optional[str] = Depends(_session_token)):
         try:
             getattr(STORE, "delete_user_record")(user_id)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to delete user", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to delete user", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to delete user (storage temporarily unavailable)")
         STORE.audit(actor=actor.get("id"), action="user_deleted", details={"user_id": user_id})
         return {"ok": True}
@@ -2167,7 +2167,7 @@ def superadmin_overview(session: Optional[str] = Depends(_session_token)):
     rest = getattr(STORE, "_rest", None)
     if rest is not None and hasattr(rest, "select_all"):
         try:
-            eval_courses_count = len(rest.select_all("EFAIX_courses"))
+            eval_courses_count = len(rest.select_all("Eval_courses"))
         except Exception:
             eval_courses_count = 0
 
@@ -2295,7 +2295,7 @@ def create_school(body: Dict[str, Any], session: Optional[str] = Depends(_sessio
         try:
             getattr(STORE, "insert_school")(school)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create school", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create school", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to create school (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="school_created", details={"school_id": school.get("id")})
         return {"school": school}
@@ -2322,7 +2322,7 @@ def delete_school(school_id: str, session: Optional[str] = Depends(_session_toke
         try:
             getattr(STORE, "delete_school")(school_id)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to delete school", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to delete school", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to delete school (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="school_deleted", details={"school_id": school_id})
         return {"ok": True}
@@ -2399,7 +2399,7 @@ def update_school(school_id: str, body: Dict[str, Any], session: Optional[str] =
                         continue
                     getattr(STORE, "patch_user")(str(u.get("id") or ""), {"plan_level": plan_level})
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to update school", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to update school", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to update school (storage temporarily unavailable)")
         STORE.audit(
             actor=user.get("id"),
@@ -2542,7 +2542,7 @@ def create_class(body: Dict[str, Any], session: Optional[str] = Depends(_session
         try:
             getattr(STORE, "insert_class")(cls)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create class", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create class", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to create class (storage temporarily unavailable)")
         STORE.audit(actor=actor.get("id"), action="class_created", details={"class_id": cls.get("id")})
         return {"class": cls}
@@ -2582,7 +2582,7 @@ def delete_class(class_id: str, session: Optional[str] = Depends(_session_token)
         try:
             getattr(STORE, "delete_class")(class_id)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to delete class", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to delete class", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to delete class (storage temporarily unavailable)")
         STORE.audit(actor=actor.get("id"), action="class_deleted", details={"class_id": class_id})
         return {"ok": True}
@@ -2623,7 +2623,7 @@ def mutate_class(action: str, body: Dict[str, Any], session: Optional[str] = Dep
         if not teacher or str(teacher.get("role") or "") != "teacher":
             raise HTTPException(status_code=400, detail="Teacher not found")
         if not _has_school_access(teacher):
-            raise HTTPException(status_code=403, detail="Teacher must belong to a school plan")
+            raise HTTPException(status_code=403, detail="Teacher must belong to a School Basic plan")
         if class_school_id and _user_school_id(teacher) != class_school_id:
             raise HTTPException(status_code=403, detail="Teacher must belong to the same school as the class")
 
@@ -2632,7 +2632,7 @@ def mutate_class(action: str, body: Dict[str, Any], session: Optional[str] = Dep
         if not student or str(student.get("role") or "") != "student":
             raise HTTPException(status_code=400, detail="Student not found")
         if not _has_school_access(student):
-            raise HTTPException(status_code=403, detail="Student must belong to a school plan")
+            raise HTTPException(status_code=403, detail="Student must belong to a School Basic plan")
         if class_school_id and _user_school_id(student) != class_school_id:
             raise HTTPException(status_code=403, detail="Student must belong to the same school as the class")
 
@@ -2649,7 +2649,7 @@ def mutate_class(action: str, body: Dict[str, Any], session: Optional[str] = Dep
             else:
                 pass
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to mutate class", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to mutate class", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to update class (storage temporarily unavailable)")
         STORE.audit(actor=actor.get("id"), action=f"class_{action}", details={"class_id": class_id})
         return {"ok": True}
@@ -3014,7 +3014,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
     # because it would need to be stored/replayed across processes. Require server env key.
     api_key = str(body.get("apiKey") or body.get("api_key") or "").strip()
     server_api_key = str(os.environ.get("CEREBRAS_API_KEY") or "").strip()
-    use_worker = _env_bool("EFAIX_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if use_worker and not server_api_key:
         raise HTTPException(status_code=400, detail="Server is missing CEREBRAS_API_KEY (required for background worker mode)")
     if not use_worker and not api_key and not server_api_key:
@@ -3048,7 +3048,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
 
     plan_level = _user_plan_level(user)
     if kind != "practice" and not _is_school_plan(plan_level) and user.get("role") != "superadmin":
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     if kind == "practice" and plan_level == "free":
         _enforce_daily_limit(
             user=user,
@@ -3094,7 +3094,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
         except Exception as exc:
             # Supabase store should never fall back to legacy load()->save() rewrites; fail fast instead.
             if getattr(STORE, "backend_kind", "") == "supabase":
-                logging.getLogger("EFAIX").error("Failed to insert test into Supabase", exc_info=exc)
+                logging.getLogger("Eval").error("Failed to insert test into Supabase", exc_info=exc)
                 raise HTTPException(status_code=503, detail="Failed to create test (storage temporarily unavailable)")
 
             def _apply(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -3113,7 +3113,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
     # (For older flows, these refs may be the only durable link to the original course materials.)
     source_uris: List[str] = []
     source_names: List[str] = []
-    bucket_default = str(os.environ.get("EFAIX_STORAGE_BUCKET") or "EFAIX-artifacts").strip()
+    bucket_default = str(os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
     for item in files_list:
         if not isinstance(item, dict):
             continue
@@ -3173,7 +3173,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
                     return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 return "application/octet-stream"
 
-            max_bytes = int(float(os.environ.get("EFAIX_MAX_UPLOAD_BYTES") or 10_000_000))
+            max_bytes = int(float(os.environ.get("Eval_MAX_UPLOAD_BYTES") or 10_000_000))
             candidates: List[Dict[str, str]] = []
             for item in files_list:
                 if not isinstance(item, dict):
@@ -3251,8 +3251,8 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
                 files=job_files,
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to enqueue generation job", exc_info=exc)
-            if _env_bool("EFAIX_WORKER_FALLBACK", default=True):
+            logging.getLogger("Eval").error("Failed to enqueue generation job", exc_info=exc)
+            if _env_bool("Eval_WORKER_FALLBACK", default=True):
                 try:
                     submit_generation_job(
                         job_id=job_id,
@@ -3262,7 +3262,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
                         on_update=_test_update,
                     )
                 except Exception as fallback_exc:
-                    logging.getLogger("EFAIX").error("Fallback generation failed", exc_info=fallback_exc)
+                    logging.getLogger("Eval").error("Fallback generation failed", exc_info=fallback_exc)
                     _test_update(test_id, {"status": "failed", "error": "Failed to start quiz generation job"})
                     raise HTTPException(status_code=503, detail="Failed to start quiz generation (please retry)")
                 return {"test": test, "fallback": True}
@@ -3286,10 +3286,10 @@ async def upload_course_files(
     if STORAGE is None:
         raise HTTPException(status_code=500, detail="Storage not configured")
 
-    max_files = int(os.environ.get("EFAIX_MAX_UPLOAD_FILES") or 10)
+    max_files = int(os.environ.get("Eval_MAX_UPLOAD_FILES") or 10)
     if len(files) > max_files:
         raise HTTPException(status_code=400, detail=f"Maximum {max_files} files allowed")
-    max_bytes = int(float(os.environ.get("EFAIX_MAX_UPLOAD_BYTES") or 10_000_000))
+    max_bytes = int(float(os.environ.get("Eval_MAX_UPLOAD_BYTES") or 10_000_000))
 
     owner_id = str(user.get("id") or "").strip()
     if not owner_id:
@@ -3348,7 +3348,7 @@ def delete_test(test_id: str, session: Optional[str] = Depends(_session_token)):
         try:
             getattr(STORE, "delete_test")(test_id)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to delete test", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to delete test", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to delete test (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="test_deleted", details={"test_id": test_id})
         return {"ok": True}
@@ -3369,7 +3369,7 @@ def test_assigned_classes(test_id: str, session: Optional[str] = Depends(_sessio
     store = STORE.load()
     user = _require_user(store, session)
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     class_ids = sorted(set([a.get("class_id") for a in (store.get("assignments") or []) if a.get("test_id") == test_id]))
     classes_by_id = {c.get("id"): c for c in (store.get("classes") or [])}
     if user.get("role") == "admin" and not _is_superadmin(user):
@@ -3795,7 +3795,7 @@ def mastery_report(
         except Exception as exc:
             raise HTTPException(status_code=501, detail=f"PDF support unavailable: {exc}") from exc
 
-        from server.pdf_branding import draw_EFAIX_header, header_spacer_height
+        from server.pdf_branding import draw_Eval_header, header_spacer_height
 
         out_path = STORE.jobs_dir / (test.get("jobId") or "unknown") / f"mastery_{sid}.pdf"
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -3808,7 +3808,7 @@ def mastery_report(
             rightMargin=0.75 * inch,
             topMargin=top_margin,
             bottomMargin=0.75 * inch,
-            title=f"EFAIX Mastery Report - {report['test']['title']}",
+            title=f"Eval Mastery Report - {report['test']['title']}",
         )
 
         styles = getSampleStyleSheet()
@@ -3818,7 +3818,7 @@ def mastery_report(
         styles.add(ParagraphStyle(name="KPILabel", parent=styles["BodyText"], fontSize=9, leading=11, textColor=colors.HexColor("#64748B")))
 
         def _on_page(canv, d):
-            draw_EFAIX_header(
+            draw_Eval_header(
                 canv,
                 d,
                 title="Mastery Report",
@@ -4089,7 +4089,7 @@ def rerun_test(
 
     api_key = str(body.get("apiKey") or body.get("api_key") or "").strip()
     server_api_key = str(os.environ.get("CEREBRAS_API_KEY") or "").strip()
-    use_worker = _env_bool("EFAIX_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if use_worker and not server_api_key:
         raise HTTPException(status_code=400, detail="Server is missing CEREBRAS_API_KEY (required for background worker mode)")
     if not use_worker and not api_key and not server_api_key:
@@ -4277,7 +4277,7 @@ def assign_test(body: Dict[str, Any], session: Optional[str] = Depends(_session_
     if user.get("role") != "teacher":
         raise HTTPException(status_code=403, detail="Teacher only")
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     cfg = store.get("config") or {}
     if not bool(cfg.get("teacher_can_assign", True)):
         raise HTTPException(status_code=403, detail="Teacher assignments require admin approval")
@@ -4328,7 +4328,7 @@ def assign_test(body: Dict[str, Any], session: Optional[str] = Depends(_session_
                 course_name=course_name,
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to assign test", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to assign test", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to assign test (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="test_assigned", details={"test_id": test_id, "class_id": class_id})
         return {"assignments": created}
@@ -4372,7 +4372,7 @@ def approve_test(body: Dict[str, Any], session: Optional[str] = Depends(_session
     if not _is_admin_or_superadmin(user):
         raise HTTPException(status_code=403, detail="Admin only")
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     test_id = str(body.get("test_id") or "")
     class_id = str(body.get("class_id") or "")
     if not test_id or not class_id:
@@ -4404,7 +4404,7 @@ def approve_test(body: Dict[str, Any], session: Optional[str] = Depends(_session
                 course_name=course_name,
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to approve test", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to approve test", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to approve test (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="test_approved", details={"test_id": test_id, "class_id": class_id})
         return {"ok": True}
@@ -4506,7 +4506,7 @@ def delete_assignment(assignment_id: str, session: Optional[str] = Depends(_sess
         try:
             getattr(STORE, "delete_assignment_and_sessions")(assignment_id=assignment_id)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to delete assignment", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to delete assignment", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to delete assignment (storage temporarily unavailable)")
         STORE.audit(
             actor=user.get("id"),
@@ -4537,7 +4537,7 @@ def assignment_results(class_id: Optional[str] = Query(default=None), session: O
     if user.get("role") not in {"teacher", "admin", "superadmin"}:
         return {"assignments": []}
     if not _has_school_access(user):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     teacher_id = str(user.get("id") or "")
     allowed_class_ids: Optional[set[str]] = None
     if user.get("role") == "teacher":
@@ -4664,7 +4664,7 @@ def request_test(body: Dict[str, Any], session: Optional[str] = Depends(_session
                 student_name=user.get("fullName") or user.get("email") or "Student",
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create test request", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create test request", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to create request (storage temporarily unavailable)")
         STORE.audit(actor=user.get("id"), action="test_request_created", details={"message": message})
         return {"ok": True}
@@ -5401,7 +5401,7 @@ def practice_retry(
         try:
             getattr(STORE, "insert_test")(test)
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to create retry test", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to create retry test", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to create retry test (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -5553,7 +5553,7 @@ def practice_start(body: Dict[str, Any], session: Optional[str] = Depends(_sessi
                 expires_at=sess.get("expiresAt"),
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to start practice session", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to start practice session", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to start session (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -5685,7 +5685,7 @@ def practice_answer(body: Dict[str, Any], session: Optional[str] = Depends(_sess
                 done=done,
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to record practice answer", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to record practice answer", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to submit answer (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -5744,7 +5744,7 @@ def assigned_start(body: Dict[str, Any], session: Optional[str] = Depends(_sessi
     if user.get("role") != "student" or assignment.get("student_id") != user.get("id"):
         raise HTTPException(status_code=403, detail="Forbidden")
     if not _is_school_plan(_user_plan_level(user)):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     test_id = str(assignment.get("test_id") or "")
     test = next((t for t in (store.get("tests") or []) if t.get("id") == test_id), None)
     if not test:
@@ -5877,7 +5877,7 @@ def assigned_start(body: Dict[str, Any], session: Optional[str] = Depends(_sessi
                 expires_at=sess.get("expiresAt"),
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to start assigned session", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to start assigned session", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to start quiz session (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -6040,7 +6040,7 @@ def assigned_answer(body: Dict[str, Any], session: Optional[str] = Depends(_sess
                 done=done,
             )
         except Exception as exc:
-            logging.getLogger("EFAIX").error("Failed to record assigned answer", exc_info=exc)
+            logging.getLogger("Eval").error("Failed to record assigned answer", exc_info=exc)
             raise HTTPException(status_code=503, detail="Failed to submit answer (storage temporarily unavailable)")
     else:
         STORE.update(_apply)
@@ -6139,7 +6139,7 @@ def assigned_submit(body: Dict[str, Any], session: Optional[str] = Depends(_sess
     if user.get("role") != "student" or assignment.get("student_id") != user.get("id"):
         raise HTTPException(status_code=403, detail="Forbidden")
     if not _is_school_plan(_user_plan_level(user)):
-        raise HTTPException(status_code=403, detail="Assigned tests are only available for school plans")
+        raise HTTPException(status_code=403, detail="Assigned tests are only available for School Basic plan")
     test_id = str(assignment.get("test_id") or "")
     test = next((t for t in (store.get("tests") or []) if t.get("id") == test_id), None)
     if not test:
@@ -6751,16 +6751,16 @@ def admin_overview(session: Optional[str] = Depends(_session_token)):
 
 
 # ---------------------------------------------------------------------------
-# EFAIXBot Chatbot Endpoints
+# EvalBot Chatbot Endpoints
 # ---------------------------------------------------------------------------
 
 CHATBOT_SESSIONS: Dict[str, Dict[str, Any]] = {}
-_CHATBOT_TTL_SECONDS = int(os.environ.get("EFAIX_CHATBOT_TTL_SECONDS") or 6 * 60 * 60)  # 6 hours
-_CHATBOT_BASE_DIR = Path(str(os.environ.get("EFAIX_CHATBOT_DIR") or "/tmp/EFAIX_chatbot")).resolve()
+_CHATBOT_TTL_SECONDS = int(os.environ.get("Eval_CHATBOT_TTL_SECONDS") or 6 * 60 * 60)  # 6 hours
+_CHATBOT_BASE_DIR = Path(str(os.environ.get("Eval_CHATBOT_DIR") or "/tmp/Eval_chatbot")).resolve()
 try:
     _CHATBOT_BASE_DIR.mkdir(parents=True, exist_ok=True)
 except Exception:
-    _CHATBOT_BASE_DIR = (Path(__file__).resolve().parents[2] / ".tmp" / "EFAIX_chatbot").resolve()
+    _CHATBOT_BASE_DIR = (Path(__file__).resolve().parents[2] / ".tmp" / "Eval_chatbot").resolve()
     _CHATBOT_BASE_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -6816,7 +6816,7 @@ def _chatbot_require_session(*, session_id: str, user_id: str) -> Dict[str, Any]
     _chatbot_cleanup()
     sess = CHATBOT_SESSIONS.get(session_id)
     if not sess:
-        raise HTTPException(status_code=404, detail="Chat session not found (please reopen EFAIXBot)")
+        raise HTTPException(status_code=404, detail="Chat session not found (please reopen EvalBot)")
     if str(sess.get("user_id") or "") != str(user_id or ""):
         raise HTTPException(status_code=403, detail="Forbidden")
     return sess
@@ -6948,7 +6948,7 @@ async def chatbot_message(body: Dict[str, Any], session: Optional[str] = Depends
             count_field="bot_daily_count",
             reset_field="bot_daily_reset",
             limit=5,
-            error_message="Free plan is limited to 5 EFAIXBot messages per day",
+            error_message="Free plan is limited to 5 EvalBot messages per day",
         )
 
     message = str(body.get("message") or "").strip()
@@ -7009,7 +7009,7 @@ async def chatbot_message(body: Dict[str, Any], session: Optional[str] = Depends
             course_docs=course_docs or None,
         )
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"EFAIXBot failed: {exc}") from exc
+        raise HTTPException(status_code=502, detail=f"EvalBot failed: {exc}") from exc
 
     # Extract thinking and answer from response
     thinking = response_data.get("thinking", "") if isinstance(response_data, dict) else ""
@@ -7263,7 +7263,7 @@ def _handle_general_question(message: str) -> str:
 
     if any(word in message_lower for word in ["hello", "hi", "hey", "greetings"]):
         return (
-            "Hello! I'm EFAIXBot, your AI learning companion. 👋\n\n"
+            "Hello! I'm EvalBot, your AI learning companion. 👋\n\n"
             "I can help you:\n"
             "• Understand course materials (upload PDFs, PPTX, or DOCX files)\n"
             "• Analyze your test performance\n"
@@ -7278,7 +7278,7 @@ def _handle_general_question(message: str) -> str:
             "**1. Course Materials**\n"
             "Upload your course files (PDF, PPTX, DOCX) and I'll answer questions based on them.\n\n"
             "**2. Report Analysis**\n"
-            "From the Reports page, click 'Ask EFAIXBot' to get help understanding your test results.\n\n"
+            "From the Reports page, click 'Ask EvalBot' to get help understanding your test results.\n\n"
             "**3. Weakness Focus**\n"
             "Visit 'Your Weaknesses' to identify areas needing improvement and get targeted help.\n\n"
             "What would you like to start with?"
@@ -7887,7 +7887,7 @@ def _emit_memory_event_for_answer(
 # Support Service Endpoints
 # ---------------------------------------------------------------------------
 
-SUPPORT_LOG = logging.getLogger("EFAIX.support")
+SUPPORT_LOG = logging.getLogger("Eval.support")
 
 
 @APP.post("/api/support/ticket")
@@ -8335,7 +8335,7 @@ def update_support_config(
 # Bot Projects and Conversations Endpoints
 # ---------------------------------------------------------------------------
 
-BOT_LOG = logging.getLogger("EFAIX.bot")
+BOT_LOG = logging.getLogger("Eval.bot")
 
 # Constants for bot projects
 BOT_PROJECT_MAX_TAGS = 10
@@ -8363,7 +8363,7 @@ def list_bot_projects(
     
     try:
         rows = STORE._rest.select_where(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             filters={"user_id": f"eq.{user_id}"},
             columns="*",
             limit=limit,
@@ -8421,7 +8421,7 @@ def create_bot_project(body: Dict[str, Any], session: Optional[str] = Depends(_s
     
     try:
         STORE._rest.insert(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             [{
                 "id": project_id,
                 "user_id": user_id,
@@ -8467,7 +8467,7 @@ def get_bot_project(project_id: str, session: Optional[str] = Depends(_session_t
     try:
         # Get project
         rows = STORE._rest.select_where(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
             columns="*",
             limit=1,
@@ -8490,7 +8490,7 @@ def get_bot_project(project_id: str, session: Optional[str] = Depends(_session_t
         # Update last accessed time
         try:
             STORE._rest.patch_where(
-                "EFAIX_bot_projects",
+                "Eval_bot_projects",
                 {"id": f"eq.{project_id}"},
                 {"last_accessed_at": iso_utc_now()},
             )
@@ -8499,7 +8499,7 @@ def get_bot_project(project_id: str, session: Optional[str] = Depends(_session_t
         
         # Get project files
         file_rows = STORE._rest.select_where(
-            "EFAIX_bot_project_files",
+            "Eval_bot_project_files",
             filters={"project_id": f"eq.{project_id}"},
             columns="id,filename,file_type,file_size,created_at",
             limit=100,
@@ -8518,7 +8518,7 @@ def get_bot_project(project_id: str, session: Optional[str] = Depends(_session_t
         
         # Get recent conversations
         conv_rows = STORE._rest.select_where(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             filters={"project_id": f"eq.{project_id}"},
             columns="id,title,context_type,last_message_at,message_count,summary,created_at",
             limit=20,
@@ -8568,7 +8568,7 @@ def update_bot_project(project_id: str, body: Dict[str, Any], session: Optional[
     
     # Verify ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_projects",
+        "Eval_bot_projects",
         filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -8600,7 +8600,7 @@ def update_bot_project(project_id: str, body: Dict[str, Any], session: Optional[
     
     try:
         STORE._rest.patch_where(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             {"id": f"eq.{project_id}"},
             patch,
         )
@@ -8627,7 +8627,7 @@ def delete_bot_project(project_id: str, session: Optional[str] = Depends(_sessio
     
     # Verify ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_projects",
+        "Eval_bot_projects",
         filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -8639,7 +8639,7 @@ def delete_bot_project(project_id: str, session: Optional[str] = Depends(_sessio
     try:
         # Delete project (cascades to files and conversations)
         STORE._rest.delete_where(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             {"id": f"eq.{project_id}"},
         )
         
@@ -8687,7 +8687,7 @@ def list_bot_conversations(
         # Note: Full-text search would require a different approach
         # For now, we'll use simple ILIKE if search is provided
         rows = STORE._rest.select_where(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             filters=filters,
             columns="id,title,context_type,project_id,last_message_at,message_count,summary,created_at",
             limit=limit,
@@ -8747,7 +8747,7 @@ def create_bot_conversation(body: Dict[str, Any], session: Optional[str] = Depen
     if project_id:
         # Verify project ownership
         rows = STORE._rest.select_where(
-            "EFAIX_bot_projects",
+            "Eval_bot_projects",
             filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
             columns="id",
             limit=1,
@@ -8769,7 +8769,7 @@ def create_bot_conversation(body: Dict[str, Any], session: Optional[str] = Depen
     
     try:
         STORE._rest.insert(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             [{
                 "id": conv_id,
                 "user_id": user_id,
@@ -8820,7 +8820,7 @@ def get_bot_conversation(
     try:
         # Get conversation
         rows = STORE._rest.select_where(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             filters={"id": f"eq.{conversation_id}", "user_id": f"eq.{user_id}"},
             columns="*",
             limit=1,
@@ -8847,7 +8847,7 @@ def get_bot_conversation(
         messages = []
         if include_messages:
             msg_rows = STORE._rest.select_where(
-                "EFAIX_bot_messages",
+                "Eval_bot_messages",
                 filters={"conversation_id": f"eq.{conversation_id}"},
                 columns="id,role,content,thinking,created_at",
                 limit=1000,
@@ -8893,7 +8893,7 @@ def update_bot_conversation(conversation_id: str, body: Dict[str, Any], session:
     
     # Verify ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_conversations",
+        "Eval_bot_conversations",
         filters={"id": f"eq.{conversation_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -8917,7 +8917,7 @@ def update_bot_conversation(conversation_id: str, body: Dict[str, Any], session:
         if project_id:
             # Verify project ownership
             proj_rows = STORE._rest.select_where(
-                "EFAIX_bot_projects",
+                "Eval_bot_projects",
                 filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
                 columns="id",
                 limit=1,
@@ -8936,7 +8936,7 @@ def update_bot_conversation(conversation_id: str, body: Dict[str, Any], session:
     
     try:
         STORE._rest.patch_where(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             {"id": f"eq.{conversation_id}"},
             patch,
         )
@@ -8961,7 +8961,7 @@ def delete_bot_conversation(conversation_id: str, session: Optional[str] = Depen
     
     # Verify ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_conversations",
+        "Eval_bot_conversations",
         filters={"id": f"eq.{conversation_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -8972,7 +8972,7 @@ def delete_bot_conversation(conversation_id: str, session: Optional[str] = Depen
     
     try:
         STORE._rest.delete_where(
-            "EFAIX_bot_conversations",
+            "Eval_bot_conversations",
             {"id": f"eq.{conversation_id}"},
         )
         
@@ -9012,7 +9012,7 @@ async def add_bot_message(
     
     # Get conversation with context
     rows = STORE._rest.select_where(
-        "EFAIX_bot_conversations",
+        "Eval_bot_conversations",
         filters={"id": f"eq.{conversation_id}", "user_id": f"eq.{user_id}"},
         columns="*",
         limit=1,
@@ -9029,7 +9029,7 @@ async def add_bot_message(
     
     # Get conversation history
     history_rows = STORE._rest.select_where(
-        "EFAIX_bot_messages",
+        "Eval_bot_messages",
         filters={"conversation_id": f"eq.{conversation_id}"},
         columns="role,content",
         limit=20,
@@ -9043,7 +9043,7 @@ async def add_bot_message(
     course_docs = []
     if project_id:
         file_rows = STORE._rest.select_where(
-            "EFAIX_bot_project_files",
+            "Eval_bot_project_files",
             filters={"project_id": f"eq.{project_id}"},
             columns="filename,extracted_text",
             limit=8,
@@ -9059,7 +9059,7 @@ async def add_bot_message(
     user_msg_id = new_id("msg")
     try:
         STORE._rest.insert(
-            "EFAIX_bot_messages",
+            "Eval_bot_messages",
             [{
                 "id": user_msg_id,
                 "conversation_id": conversation_id,
@@ -9084,8 +9084,8 @@ async def add_bot_message(
             course_docs=course_docs or None,
         )
     except Exception as exc:
-        BOT_LOG.error(f"EFAIXBot response failed: {exc}", exc_info=True)
-        raise HTTPException(status_code=502, detail=f"EFAIXBot failed: {exc}") from exc
+        BOT_LOG.error(f"EvalBot response failed: {exc}", exc_info=True)
+        raise HTTPException(status_code=502, detail=f"EvalBot failed: {exc}") from exc
     
     thinking = response_data.get("thinking", "") if isinstance(response_data, dict) else ""
     answer = response_data.get("answer", "") if isinstance(response_data, dict) else str(response_data)
@@ -9095,7 +9095,7 @@ async def add_bot_message(
     asst_msg_id = new_id("msg")
     try:
         STORE._rest.insert(
-            "EFAIX_bot_messages",
+            "Eval_bot_messages",
             [{
                 "id": asst_msg_id,
                 "conversation_id": conversation_id,
@@ -9117,7 +9117,7 @@ async def add_bot_message(
             title = title.rsplit(" ", 1)[0] + "..."
         try:
             STORE._rest.patch_where(
-                "EFAIX_bot_conversations",
+                "Eval_bot_conversations",
                 {"id": f"eq.{conversation_id}"},
                 {"title": title},
             )
@@ -9155,7 +9155,7 @@ async def upload_bot_project_file(
     
     # Verify project ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_projects",
+        "Eval_bot_projects",
         filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -9218,7 +9218,7 @@ async def upload_bot_project_file(
     
     try:
         STORE._rest.insert(
-            "EFAIX_bot_project_files",
+            "Eval_bot_project_files",
             [{
                 "id": file_id,
                 "project_id": project_id,
@@ -9266,7 +9266,7 @@ def delete_bot_project_file(
     
     # Verify ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_project_files",
+        "Eval_bot_project_files",
         filters={"id": f"eq.{file_id}", "project_id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
         columns="id,storage_path",
         limit=1,
@@ -9288,7 +9288,7 @@ def delete_bot_project_file(
         
         # Delete record
         STORE._rest.delete_where(
-            "EFAIX_bot_project_files",
+            "Eval_bot_project_files",
             {"id": f"eq.{file_id}"},
         )
         
@@ -9319,7 +9319,7 @@ def list_bot_project_files(
     
     # Verify project ownership
     rows = STORE._rest.select_where(
-        "EFAIX_bot_projects",
+        "Eval_bot_projects",
         filters={"id": f"eq.{project_id}", "user_id": f"eq.{user_id}"},
         columns="id",
         limit=1,
@@ -9330,7 +9330,7 @@ def list_bot_project_files(
     
     try:
         file_rows = STORE._rest.select_where(
-            "EFAIX_bot_project_files",
+            "Eval_bot_project_files",
             filters={"project_id": f"eq.{project_id}"},
             columns="id,filename,file_type,file_size,created_at",
             limit=100,

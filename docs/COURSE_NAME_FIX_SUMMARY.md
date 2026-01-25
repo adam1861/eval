@@ -21,14 +21,14 @@ The `patch_user` method in `backend/server/supabase_store.py` (lines 1484-1555) 
 But it was **missing** the `course_name` field, even though:
 - It was listed in `UPDATABLE_PROFILE_FIELDS` constant in `main.py`
 - The frontend was sending it in the PUT request
-- The database column existed in `EFAIX_users` table
+- The database column existed in `Eval_users` table
 
 ### 2. Assignment Schema Issue
-The `EFAIX_assignments` table was missing a `course_name` column. The original migration (`schema.sql`) added `course_name` to:
-- ✅ `EFAIX_users` table (for teachers)
-- ✅ `EFAIX_class_teachers` table
-- ✅ `EFAIX_tests` table
-- ❌ `EFAIX_assignments` table (MISSING)
+The `Eval_assignments` table was missing a `course_name` column. The original migration (`schema.sql`) added `course_name` to:
+- ✅ `Eval_users` table (for teachers)
+- ✅ `Eval_class_teachers` table
+- ✅ `Eval_tests` table
+- ❌ `Eval_assignments` table (MISSING)
 
 ### 3. Assignment Creation Issue
 The `create_assignments_for_class` method in `supabase_store.py` wasn't:
@@ -121,15 +121,15 @@ getattr(STORE, "create_assignments_for_class")(
 -- Add course_name to assignments table
 -- This allows students to see which course each assignment is for
 do $$ begin
-  alter table public.EFAIX_assignments add column if not exists course_name text;
+  alter table public.Eval_assignments add column if not exists course_name text;
 exception when others then null; end $$;
 
-create index if not exists EFAIX_assignments_course_idx on public.EFAIX_assignments(course_name) where course_name is not null;
+create index if not exists Eval_assignments_course_idx on public.Eval_assignments(course_name) where course_name is not null;
 ```
 
 ### 4. Frontend: No Changes Required
 
-The frontend (`EFAIX_interface/src/components/student/AssignedTests.tsx`) was already correctly configured:
+The frontend (`Eval_interface/src/components/student/AssignedTests.tsx`) was already correctly configured:
 
 ```typescript
 // Line 56 - Already handling course_name
@@ -144,10 +144,10 @@ The component displays courses in a grouped view and handles fallback to "Genera
 ```
 1. Teacher enters "maths" in profile → PUT /api/auth/me
 2. Backend receives course_name but patch_user ignores it ❌
-3. Database: EFAIX_users.course_name remains NULL ❌
+3. Database: Eval_users.course_name remains NULL ❌
 4. Teacher assigns test → POST /api/tests/assign
 5. create_assignments_for_class doesn't retrieve or store course_name ❌
-6. Database: EFAIX_assignments has no course_name column ❌
+6. Database: Eval_assignments has no course_name column ❌
 7. Student views assignments → course_name is missing
 8. Frontend shows "General" as fallback
 ```
@@ -156,11 +156,11 @@ The component displays courses in a grouped view and handles fallback to "Genera
 ```
 1. Teacher enters "maths" in profile → PUT /api/auth/me
 2. Backend receives course_name and patch_user saves it ✅
-3. Database: EFAIX_users.course_name = "maths" ✅
+3. Database: Eval_users.course_name = "maths" ✅
 4. Teacher assigns test → POST /api/tests/assign
 5. Backend retrieves teacher's course_name ✅
 6. create_assignments_for_class stores course_name in assignment ✅
-7. Database: EFAIX_assignments.course_name = "maths" ✅
+7. Database: Eval_assignments.course_name = "maths" ✅
 8. Student views assignments → GET /api/assignments/my-assignments
 9. Frontend displays "maths" in course field ✅
 ```
@@ -175,7 +175,7 @@ Run the updated migration script:
 ```
 
 This will:
-- Add `course_name` column to `EFAIX_assignments` table if it doesn't exist
+- Add `course_name` column to `Eval_assignments` table if it doesn't exist
 - Create an index for efficient course lookups
 - Safe to run multiple times (uses `IF NOT EXISTS`)
 
@@ -186,13 +186,13 @@ This will:
 2. Navigate to Settings/Profile page
 3. Enter a course name (e.g., "Mathematics")
 4. Click "Save Changes"
-5. **Verify**: Check Supabase `EFAIX_users` table → `course_name` should be "Mathematics"
+5. **Verify**: Check Supabase `Eval_users` table → `course_name` should be "Mathematics"
 
 #### Test 2: Assignment Creation
 1. Still logged in as teacher
 2. Create or select a test
 3. Assign the test to a class with students
-4. **Verify**: Check Supabase `EFAIX_assignments` table → all new assignments should have `course_name = "Mathematics"`
+4. **Verify**: Check Supabase `Eval_assignments` table → all new assignments should have `course_name = "Mathematics"`
 
 #### Test 3: Student View
 1. Log in as a student in that class
@@ -261,7 +261,7 @@ If issues arise, rollback is straightforward:
 1. **Code Rollback**: Revert commits (git revert)
 2. **Database**: Column can remain (no harm), or drop with:
    ```sql
-   ALTER TABLE public.EFAIX_assignments DROP COLUMN IF EXISTS course_name;
+   ALTER TABLE public.Eval_assignments DROP COLUMN IF EXISTS course_name;
    ```
 3. **Frontend**: No changes required
 
@@ -270,16 +270,16 @@ If issues arise, rollback is straightforward:
 - The `course_name` field is optional (can be empty)
 - Frontend displays "General" when course_name is empty/null
 - The same course_name field is used in:
-  - `EFAIX_users` (teacher's default course)
-  - `EFAIX_tests` (test-specific course)
-  - `EFAIX_class_teachers` (course for specific class-teacher relationship)
-  - `EFAIX_assignments` (course for specific assignment) - NEWLY ADDED
+  - `Eval_users` (teacher's default course)
+  - `Eval_tests` (test-specific course)
+  - `Eval_class_teachers` (course for specific class-teacher relationship)
+  - `Eval_assignments` (course for specific assignment) - NEWLY ADDED
 
 ## Files Changed
 
 1. `backend/server/supabase_store.py` - Add course_name handling in patch_user and create_assignments_for_class
 2. `backend/server/main.py` - Pass course_name in assign_test and approve_test endpoints, fix regex
-3. `backend/supabase/schema.sql` - Add course_name column to EFAIX_assignments table
+3. `backend/supabase/schema.sql` - Add course_name column to Eval_assignments table
 
 ## Commits
 

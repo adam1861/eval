@@ -23,7 +23,7 @@ This frontend expects the Python backend in `../backend` to be running and proxi
 - `python -m uvicorn server.main:APP --host 0.0.0.0 --port 8001 --reload --env-file .env`
 
 ### 2) Start frontend
-From `EFAIX_interface`:
+From `Eval_interface`:
 - `npm install`
 - `npm run dev -- --host 0.0.0.0 --port 3000`
 
@@ -31,5 +31,5 @@ Vite runs on `http://localhost:3000` and proxies `/api` to `http://localhost:800
 
 ## Production / Static hosting
 When deploying the frontend as a static site (no Vite dev proxy), set:
-- `VITE_API_BASE_URL=https://EFAIX-backend.onrender.com`
+- `VITE_API_BASE_URL=https://Eval-backend.onrender.com`
   

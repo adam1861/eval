@@ -8,7 +8,7 @@ Students were not able to see courses in their "Assigned Tests" page, even when:
 
 ## Root Cause
 The issue was in the backend data loading layer. While:
-1. ✅ The database schema had `course_name` fields in both `EFAIX_users` and `EFAIX_assignments` tables
+1. ✅ The database schema had `course_name` fields in both `Eval_users` and `Eval_assignments` tables
 2. ✅ The UI components were already designed to display and use course names
 3. ✅ The backend was correctly saving course names when creating assignments
 
@@ -61,9 +61,9 @@ def _public_user(user: Dict[str, Any]) -> Dict[str, Any]:
 ### Teacher Workflow
 1. Teacher logs in and goes to Settings
 2. Teacher enters course name (e.g., "Math") in the "Course Name" field
-3. Course name is saved to `EFAIX_users.course_name` column
+3. Course name is saved to `Eval_users.course_name` column
 4. Teacher creates a quiz and assigns it to a class
-5. When creating assignments, the teacher's `course_name` is copied to each assignment record in `EFAIX_assignments.course_name`
+5. When creating assignments, the teacher's `course_name` is copied to each assignment record in `Eval_assignments.course_name`
 
 ### Student Workflow
 1. Student logs in and goes to "Assigned Tests" page
@@ -75,12 +75,12 @@ def _public_user(user: Dict[str, Any]) -> Dict[str, Any]:
 
 ## Frontend Components Already Implemented
 
-### Settings Component (`EFAIX_interface/src/components/Settings.tsx`)
+### Settings Component (`Eval_interface/src/components/Settings.tsx`)
 - Lines 285-293: Course name input field (only visible to teachers)
 - Line 90: Loads `course_name` from API
 - Lines 159-161: Saves `course_name` when teacher updates settings
 
-### AssignedTests Component (`EFAIX_interface/src/components/student/AssignedTests.tsx`)
+### AssignedTests Component (`Eval_interface/src/components/student/AssignedTests.tsx`)
 - Line 56: Extracts course name from assignment: `course: a.course_name || a.courseName || DEFAULT_COURSE_NAME`
 - Lines 123-133: Groups tests by course name
 - Lines 262-318: Displays course cards in "By Course" view
@@ -132,15 +132,15 @@ def _public_user(user: Dict[str, Any]) -> Dict[str, Any]:
 
 ## Database Schema (Already Exists)
 
-### `EFAIX_users` table
+### `Eval_users` table
 ```sql
-ALTER TABLE public.EFAIX_users 
+ALTER TABLE public.Eval_users 
 ADD COLUMN IF NOT EXISTS course_name text;
 ```
 
-### `EFAIX_assignments` table
+### `Eval_assignments` table
 ```sql
-ALTER TABLE public.EFAIX_assignments 
+ALTER TABLE public.Eval_assignments 
 ADD COLUMN IF NOT EXISTS course_name text;
 ```
 

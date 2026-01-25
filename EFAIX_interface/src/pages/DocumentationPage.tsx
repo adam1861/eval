@@ -23,7 +23,7 @@ export function DocumentationPage() {
         <div className="text-center mb-10">
           <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] mb-4">Documentation</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-[#0F172A] mb-4">
-            EFAIX <span className="text-[#1865c1]">User Guide</span>
+            Eval <span className="text-[#1865c1]">User Guide</span>
           </h1>
           <p className="text-[#475569] leading-relaxed max-w-3xl mx-auto">
             Complete documentation for educators, administrators, and students
@@ -60,11 +60,11 @@ export function DocumentationPage() {
               <nav className="space-y-2">
                 {activeSection === "intro" && (
                   <>
-                    <a href="#what-is-efaix" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
-                      What is EFAIX?
+                    <a href="#what-is-eval" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
+                      What is Eval?
                     </a>
                     <a href="#who-for" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
-                      Who is EFAIX For?
+                      Who is Eval For?
                     </a>
                     <a href="#products" className="block text-sm text-[#64748B] hover:text-[#1865c1] transition-colors">
                       Products Overview
@@ -146,10 +146,10 @@ export function DocumentationPage() {
               <div className="mt-6 pt-6 border-t border-[#E2E8F0]">
                 <p className="text-xs text-[#94A3B8] mb-2">Need help?</p>
                 <a
-                  href="mailto:EFAIX.model@gmail.com"
+                  href="mailto:efaix.eval@gmail.com"
                   className="text-sm text-[#1865c1] hover:underline"
                 >
-                  EFAIX.model@gmail.com
+                  efaix.eval@gmail.com
                 </a>
               </div>
             </Card>
@@ -159,19 +159,19 @@ export function DocumentationPage() {
           <div className="lg:col-span-2">
             {activeSection === "intro" && (
               <div className="space-y-8">
-                <section id="what-is-efaix">
-                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">What is EFAIX?</h2>
+                <section id="what-is-eval">
+                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">What is Eval?</h2>
                   <Card>
                     <p className="text-[#475569] leading-relaxed mb-4">
-                      EFAIX is an AI-powered educational platform that transforms course materials into high-quality 
+                      Eval is an AI-powered educational platform that transforms course materials into high-quality 
                       assessments and provides actionable learning insights. Designed for educators, school administrators, 
-                      and students, EFAIX streamlines the assessment process while delivering personalized learning support.
+                      and students, Eval streamlines the assessment process while delivering personalized learning support.
                     </p>
                   </Card>
                 </section>
 
                 <section id="who-for">
-                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">Who is EFAIX For?</h2>
+                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">Who is Eval For?</h2>
                   <div className="grid gap-4 md:grid-cols-3">
                     <Card>
                       <h3 className="text-lg font-semibold text-[#0F172A] mb-2">Educators & Teachers</h3>
@@ -195,7 +195,7 @@ export function DocumentationPage() {
                 </section>
 
                 <section id="products">
-                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">EFAIX Products Overview</h2>
+                  <h2 className="text-2xl font-bold text-[#0F172A] mb-4">Eval Products Overview</h2>
                   <div className="space-y-4">
                     <Card>
                       <h3 className="text-lg font-semibold text-[#0F172A] mb-2">EVAL (Evaluation System)</h3>
@@ -232,7 +232,7 @@ export function DocumentationPage() {
                             <td className="py-3 px-4 font-medium text-[#0F172A]">Pro</td>
                             <td className="py-3 px-4 text-[#64748B]">$5/month</td>
                             <td className="py-3 px-4 text-[#64748B]">Advanced learners</td>
-                            <td className="py-3 px-4 text-[#64748B]">Unlimited practice, full reports, EFAIXBot</td>
+                            <td className="py-3 px-4 text-[#64748B]">Unlimited practice, full reports, EvalBot</td>
                           </tr>
                           <tr className="border-b border-[#E2E8F0]">
                             <td className="py-3 px-4 font-medium text-[#0F172A]">School Basic</td>
@@ -255,7 +255,7 @@ export function DocumentationPage() {
                   <Card>
                     <h3 className="text-lg font-semibold text-[#0F172A] mb-3">Creating Your Account</h3>
                     <ol className="space-y-3 list-decimal list-inside text-[#475569]">
-                      <li>Visit the EFAIX website and click "Sign Up"</li>
+                      <li>Visit the Eval website and click "Sign Up"</li>
                       <li>Choose your account type (Student, Teacher, or Admin)</li>
                       <li>Enter your email address and create a strong password</li>
                       <li>Provide your name and basic profile information</li>
@@ -278,7 +278,7 @@ export function DocumentationPage() {
                       <div>
                         <p className="font-medium text-[#0F172A] mb-2">Standard Login:</p>
                         <ol className="space-y-2 list-decimal list-inside text-[#475569] text-sm ml-4">
-                          <li>Navigate to the EFAIX login page</li>
+                          <li>Navigate to the Eval login page</li>
                           <li>Enter your email and password</li>
                           <li>Click "Sign In"</li>
                           <li>You'll be redirected to your role-specific dashboard</li>
@@ -425,7 +425,7 @@ export function DocumentationPage() {
                       </div>
                       <div>
                         <p className="font-medium text-[#0F172A]">Pro Plan:</p>
-                        <p className="text-[#64748B]">Unlimited practice, full reports, weakness analysis, complete EFAIXBot access</p>
+                        <p className="text-[#64748B]">Unlimited practice, full reports, weakness analysis, complete EvalBot access</p>
                       </div>
                       <div>
                         <p className="font-medium text-[#0F172A]">School Basic:</p>
@@ -439,7 +439,7 @@ export function DocumentationPage() {
                       <li>Join a class (School Basic) or go to Practice</li>
                       <li>Complete assigned quizzes or generate practice sessions</li>
                       <li>Review results and mastery insights</li>
-                      <li>Ask EFAIXBot for help on difficult concepts</li>
+                      <li>Ask EvalBot for help on difficult concepts</li>
                       <li>Track your progress in Reports and Weaknesses pages</li>
                     </ol>
                   </Card>
@@ -695,7 +695,7 @@ export function DocumentationPage() {
               <p className="text-sm text-[#64748B] mb-2">
                 For complete documentation, see{" "}
                 <a
-                  href="https://github.com/Efaix/EFAIX/blob/main/USER_GUIDE.md"
+                  href="https://github.com/Eval/Eval/blob/main/USER_GUIDE.md"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#1865c1] hover:underline"
@@ -705,8 +705,8 @@ export function DocumentationPage() {
               </p>
               <p className="text-sm text-[#64748B] mb-2">
                 Need help? Email{" "}
-                <a href="mailto:EFAIX.model@gmail.com" className="text-[#1865c1] hover:underline">
-                  EFAIX.model@gmail.com
+                <a href="mailto:efaix.eval@gmail.com" className="text-[#1865c1] hover:underline">
+                  efaix.eval@gmail.com
                 </a>
               </p>
               <p className="text-xs text-[#94A3B8] mt-4">Last updated: January 2026</p>

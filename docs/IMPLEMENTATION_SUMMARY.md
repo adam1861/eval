@@ -10,7 +10,7 @@
 
 ### 1. Database Schema Changes
 
-Added two new fields to the `EFAIX_config` table:
+Added two new fields to the `Eval_config` table:
 
 - **`support_ticket_period`** (enum): Controls renewal frequency
   - Values: `'daily'`, `'weekly'`, `'monthly'`
@@ -98,7 +98,7 @@ Request (after):
 
 ### 4. Frontend Changes (TypeScript/React)
 
-**File**: `EFAIX_interface/src/pages/superadmin/SupportTicketsPage.tsx`
+**File**: `Eval_interface/src/pages/superadmin/SupportTicketsPage.tsx`
 
 **New UI Elements**:
 
@@ -303,7 +303,7 @@ How often the ticket limit resets (does not accumulate)
 4. **Deploy Frontend**:
    ```bash
    # Deploy updated React frontend
-   cd EFAIX_interface
+   cd Eval_interface
    npm run build
    # Deploy build folder
    ```
@@ -324,7 +324,7 @@ How often the ticket limit resets (does not accumulate)
 - `backend/supabase/migrations/README.md` (updated)
 
 ### Frontend
-- `EFAIX_interface/src/pages/superadmin/SupportTicketsPage.tsx` (moderate changes)
+- `Eval_interface/src/pages/superadmin/SupportTicketsPage.tsx` (moderate changes)
 
 ### Documentation
 - `docs/TICKET_LIMIT_FEATURE.md` (major update)
@@ -348,7 +348,7 @@ Both migration scripts are safe to run multiple times:
 **Recommended Index**:
 ```sql
 CREATE INDEX IF NOT EXISTS idx_support_tickets_user_created 
-ON EFAIX_support_tickets(user_id, created_at DESC);
+ON Eval_support_tickets(user_id, created_at DESC);
 ```
 
 ## Future Enhancements

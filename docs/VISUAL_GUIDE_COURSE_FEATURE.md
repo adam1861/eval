@@ -111,7 +111,7 @@
 ### BEFORE FIX (What Was Happening)
 
 ```
-Database (EFAIX_assignments table)
+Database (Eval_assignments table)
 ┌──────────────────────────────────────────┐
 │ id: asg123                               │
 │ test_id: test456                         │
@@ -150,7 +150,7 @@ Database (EFAIX_assignments table)
 ### AFTER FIX (What Should Happen)
 
 ```
-Database (EFAIX_assignments table)
+Database (Eval_assignments table)
 ┌──────────────────────────────────────────┐
 │ id: asg123                               │
 │ test_id: test456                         │

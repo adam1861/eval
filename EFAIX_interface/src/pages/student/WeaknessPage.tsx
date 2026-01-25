@@ -18,8 +18,8 @@ export function WeaknessPage() {
   const planLevel = user?.planLevel || "free";
 
   const handleAskBot = (weakness: Weakness) => {
-    // Navigate to EFAIXBot with weakness context
-    navigate("/student/EFAIXbot", {
+    // Navigate to EvalBot with weakness context
+    navigate("/student/Evalbot", {
       state: {
         mode: "weakness",
         context: {
@@ -49,7 +49,7 @@ export function WeaknessPage() {
         />
         <Card>
           <p className="text-sm text-[#475569]">
-            Weakness insights are available for Pro and School plans. Keep practicing to improve, or upgrade to unlock
+            Weakness insights are available for Pro or School Basic plan. Keep practicing to improve, or upgrade to unlock
             deeper analytics.
           </p>
         </Card>

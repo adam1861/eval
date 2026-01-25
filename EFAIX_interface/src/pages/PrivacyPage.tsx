@@ -10,10 +10,10 @@ export function PrivacyPage() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-[#94A3B8] mb-4">Privacy</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-[#0F172A] mb-6">
-            EFAIX <span className="text-[#1865c1]">Privacy Policy</span>
+            Eval <span className="text-[#1865c1]">Privacy Policy</span>
           </h1>
           <p className="text-[#475569] leading-relaxed mb-6">
-            EFAIX is an AI-powered assessment platform designed for universities
+            Eval is an AI-powered assessment platform designed for universities
             and learning organizations. This policy explains what data we collect,
             why we collect it, and how we keep it secure.
           </p>
@@ -24,7 +24,7 @@ export function PrivacyPage() {
             to monitor performance, prevent abuse, and improve the product.
           </p>
           <p className="text-[#475569] leading-relaxed mb-6">
-            We use this information to run EFAIX, generate assessments, provide
+            We use this information to run Eval, generate assessments, provide
             analytics, and support educators and learners. We may share data with
             trusted service providers that host or operate parts of the platform
             (such as authentication or storage), but we do not sell personal data.
@@ -37,7 +37,7 @@ export function PrivacyPage() {
           <p className="text-[#475569] leading-relaxed">
             You can request access, correction, or deletion of your data at any
             time. Contact us at{" "}
-            <span className="text-[#1865c1] font-medium">EFAIX.model@gmail.com</span>.
+            <span className="text-[#1865c1] font-medium">efaix.eval@gmail.com</span>.
           </p>
           <p className="text-sm text-[#64748B] mt-8">Last updated: 2026-01-01</p>
           <div className="mt-10 flex justify-center">

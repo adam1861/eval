@@ -70,11 +70,11 @@ Caching existed but was effectively **per job folder** (e.g., `job_dir/.cache`),
 ### What we changed
 We enabled a **shared cache directory across jobs** on the same server instance:
 - Cache helper extended:
-  - `backend/pipeline/cache.py` now supports `EFAIX_PIPELINE_CACHE_DIR`
+  - `backend/pipeline/cache.py` now supports `Eval_PIPELINE_CACHE_DIR`
 - Pipeline sets:
   - `backend/server/pipeline_runner.py` sets:
-    - `EFAIX_PIPELINE_CACHE=1`
-    - `EFAIX_PIPELINE_CACHE_DIR=<jobs_parent>/.pipeline_cache`
+    - `Eval_PIPELINE_CACHE=1`
+    - `Eval_PIPELINE_CACHE_DIR=<jobs_parent>/.pipeline_cache`
 
 ### Why this preserves quality
 Cache keys are derived from **inputs + prompt versions + model**, so reuse happens only when the same course content and generation settings apply.
@@ -105,9 +105,9 @@ Remote cache objects are stored under:
 
 The pipeline enables this by default:
 - `backend/server/pipeline_runner.py` sets:
-  - `EFAIX_PIPELINE_REMOTE_CACHE=1`
-  - `EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD=1`
-  - `EFAIX_PIPELINE_REMOTE_CACHE_PREFIX=pipeline_cache`
+  - `Eval_PIPELINE_REMOTE_CACHE=1`
+  - `Eval_PIPELINE_REMOTE_CACHE_UPLOAD=1`
+  - `Eval_PIPELINE_REMOTE_CACHE_PREFIX=pipeline_cache`
 
 ### Why this preserves quality
 This is still the same caching logic—only the storage location changed:
@@ -161,11 +161,11 @@ We tuned these parameters via pipeline env defaults (can be overridden):
 
 Defaults are set in:
 - `backend/server/pipeline_runner.py` via:
-  - `EFAIX_QUESTIONS_BATCH_SIZE=30`
-  - `EFAIX_QUESTIONS_DELAY=0.05`
-  - `EFAIX_DIFFICULTY_BATCH_SIZE=40`
-  - `EFAIX_DIFFICULTY_DELAY=0.05`
-  - `EFAIX_TRANSLATE_BATCH_SIZE=10`
+  - `Eval_QUESTIONS_BATCH_SIZE=30`
+  - `Eval_QUESTIONS_DELAY=0.05`
+  - `Eval_DIFFICULTY_BATCH_SIZE=40`
+  - `Eval_DIFFICULTY_DELAY=0.05`
+  - `Eval_TRANSLATE_BATCH_SIZE=10`
 
 ### Why this preserves quality
 Batching/delay affect **transport and scheduling**, not the prompt content or the rules the model follows.
@@ -188,7 +188,7 @@ So the same quality constraints remain; we simply do fewer requests and avoid un
 ### What we changed
 We made PDF generation **lazy/on-demand**:
 - Pipeline default now skips PDF:
-  - `backend/server/pipeline_runner.py` sets `EFAIX_RENDER_PDF=0`
+  - `backend/server/pipeline_runner.py` sets `Eval_RENDER_PDF=0`
   - `backend/pipeline/nodes/render_pdf.py` skips when disabled
 
 When the UI requests the PDF:
@@ -247,15 +247,15 @@ It can remove a full LLM round trip during retries/regeneration when the quiz co
 
 These defaults are set by the server for performance, but can be overridden via environment variables:
 
-- `EFAIX_PIPELINE_CACHE` (`1`/`0`): enable/disable caching
-- `EFAIX_PIPELINE_CACHE_DIR`: shared cache folder
-- `EFAIX_QUESTIONS_BATCH_SIZE`, `EFAIX_QUESTIONS_DELAY`
-- `EFAIX_DIFFICULTY_BATCH_SIZE`, `EFAIX_DIFFICULTY_DELAY`
-- `EFAIX_TRANSLATE_BATCH_SIZE`
-- `EFAIX_RENDER_PDF` (`0` skips PDF in pipeline; PDF generated on download)
-- `EFAIX_PIPELINE_REMOTE_CACHE` (`1` enables remote cache in Supabase Storage)
-- `EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD` (`1` uploads to remote cache; best-effort)
-- `EFAIX_PIPELINE_REMOTE_CACHE_PREFIX` (storage prefix, default `pipeline_cache`)
+- `Eval_PIPELINE_CACHE` (`1`/`0`): enable/disable caching
+- `Eval_PIPELINE_CACHE_DIR`: shared cache folder
+- `Eval_QUESTIONS_BATCH_SIZE`, `Eval_QUESTIONS_DELAY`
+- `Eval_DIFFICULTY_BATCH_SIZE`, `Eval_DIFFICULTY_DELAY`
+- `Eval_TRANSLATE_BATCH_SIZE`
+- `Eval_RENDER_PDF` (`0` skips PDF in pipeline; PDF generated on download)
+- `Eval_PIPELINE_REMOTE_CACHE` (`1` enables remote cache in Supabase Storage)
+- `Eval_PIPELINE_REMOTE_CACHE_UPLOAD` (`1` uploads to remote cache; best-effort)
+- `Eval_PIPELINE_REMOTE_CACHE_PREFIX` (storage prefix, default `pipeline_cache`)
 
 ## 9) Summary: Why This Is Better
 

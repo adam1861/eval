@@ -58,7 +58,7 @@ const StudentQuizAssignedPage = lazy(() =>
 const StudentQuizPracticePage = lazy(() =>
   import("../pages/student/QuizPracticePage").then((m) => ({ default: m.StudentQuizPracticePage })),
 );
-const EFAIXBotPage = lazy(() => import("../pages/student/EFAIXBotPage").then((m) => ({ default: m.EFAIXBotPage })));
+const EvalBotPage = lazy(() => import("../pages/student/EvalBotPage").then((m) => ({ default: m.EvalBotPage })));
 const WeaknessPage = lazy(() => import("../pages/student/WeaknessPage").then((m) => ({ default: m.WeaknessPage })));
 
 const ReportsPage = lazy(() => import("../pages/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
@@ -148,7 +148,7 @@ export function AppRouter() {
               <Route path="practice/courses" element={<StudentCoursesPage />} />
               <Route path="practice/courses/:courseId" element={<StudentCourseDetailPage />} />
               <Route path="reports" element={<ReportsPage />} />
-              <Route path="EFAIXbot" element={<EFAIXBotPage />} />
+              <Route path="Evalbot" element={<EvalBotPage />} />
               <Route path="weaknesses" element={<WeaknessPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />

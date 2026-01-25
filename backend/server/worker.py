@@ -39,7 +39,7 @@ def _should_retry(error: str) -> bool:
 
 
 def _worker_id() -> str:
-    wid = str(os.environ.get("EFAIX_WORKER_ID") or "").strip()
+    wid = str(os.environ.get("Eval_WORKER_ID") or "").strip()
     if wid:
         return wid
     host = socket.gethostname()
@@ -164,9 +164,9 @@ def _work_loop(*, store: Any, worker_id: str, poll_seconds: int, backoff_base: i
         while True:
             attempt += 1
             store.update_generation_job(queue_id, {"status": "running", "error": None, "worker_id": worker_id})
-            isolate = _env_bool("EFAIX_WORKER_ISOLATE_JOBS", default=_env_bool("EFAIX_EMBED_WORKER", default=False))
+            isolate = _env_bool("Eval_WORKER_ISOLATE_JOBS", default=_env_bool("Eval_EMBED_WORKER", default=False))
             if isolate:
-                timeout_seconds = _env_int("EFAIX_WORKER_JOB_TIMEOUT_SECONDS", 60 * 60, min_value=30, max_value=12 * 60 * 60)
+                timeout_seconds = _env_int("Eval_WORKER_JOB_TIMEOUT_SECONDS", 60 * 60, min_value=30, max_value=12 * 60 * 60)
                 result = _run_generation_job_in_subprocess(
                     job_id=job_id,
                     job_dir=store.jobs_dir / job_id,
@@ -225,10 +225,10 @@ def start_embedded_worker(store: Any, *, worker_id_prefix: Optional[str] = None)
         return
     _EMBEDDED_STARTED = True
 
-    poll_seconds = _env_int("EFAIX_WORKER_POLL_SECONDS", 2, min_value=1, max_value=30)
-    backoff_base = _env_int("EFAIX_PROVIDER_BACKOFF_SECONDS", 8, min_value=1, max_value=300)
-    max_retries = _env_int("EFAIX_PROVIDER_MAX_RETRIES", 2, min_value=0, max_value=10)
-    concurrency = _env_int("EFAIX_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=8)
+    poll_seconds = _env_int("Eval_WORKER_POLL_SECONDS", 2, min_value=1, max_value=30)
+    backoff_base = _env_int("Eval_PROVIDER_BACKOFF_SECONDS", 8, min_value=1, max_value=300)
+    max_retries = _env_int("Eval_PROVIDER_MAX_RETRIES", 2, min_value=0, max_value=10)
+    concurrency = _env_int("Eval_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=8)
 
     base = str(worker_id_prefix or _worker_id()).strip() or "worker"
     for i in range(concurrency):
@@ -242,7 +242,7 @@ def start_embedded_worker(store: Any, *, worker_id_prefix: Optional[str] = None)
                 "max_retries": max_retries,
             },
             daemon=True,
-            name=f"EFAIX-worker-{i + 1}",
+            name=f"Eval-worker-{i + 1}",
         )
         t.start()
 

@@ -10,10 +10,10 @@ Students were not seeing course names (e.g., "math") in the "Assigned Tests" pag
 ## Root Cause
 
 The database schema (`backend/supabase/schema.sql`) was missing the `course_name` column in several tables:
-- `EFAIX_users` - stores teacher's course name
-- `EFAIX_assignments` - stores the course for each assignment
-- `EFAIX_tests` - stores the course for each test
-- `EFAIX_class_teachers` - stores course per teacher-class relationship
+- `Eval_users` - stores teacher's course name
+- `Eval_assignments` - stores the course for each assignment
+- `Eval_tests` - stores the course for each test
+- `Eval_class_teachers` - stores course per teacher-class relationship
 
 Even though the backend code (in `backend/server/main.py` and `backend/server/supabase_store.py`) was attempting to read and write the `course_name` field, the database schema didn't include these columns.
 
@@ -21,22 +21,22 @@ Even though the backend code (in `backend/server/main.py` and `backend/server/su
 
 Updated the `backend/supabase/schema.sql` file to include:
 
-1. **`course_name` column in `EFAIX_users` table** (line 149):
+1. **`course_name` column in `Eval_users` table** (line 149):
    ```sql
    course_name text
    ```
 
-2. **`course_name` column in `EFAIX_class_teachers` table** (line 189):
+2. **`course_name` column in `Eval_class_teachers` table** (line 189):
    ```sql
    course_name text
    ```
 
-3. **`course_name` column in `EFAIX_tests` table** (line 234):
+3. **`course_name` column in `Eval_tests` table** (line 234):
    ```sql
    course_name text
    ```
 
-4. **`course_name` column in `EFAIX_assignments` table** (line 259):
+4. **`course_name` column in `Eval_assignments` table** (line 259):
    ```sql
    course_name text
    ```
@@ -46,7 +46,7 @@ Updated the `backend/supabase/schema.sql` file to include:
 6. **Backward-compatible ALTER TABLE statements** to add columns to existing databases:
    ```sql
    do $$ begin
-     alter table public.EFAIX_assignments add column if not exists course_name text;
+     alter table public.Eval_assignments add column if not exists course_name text;
    exception when others then null; end $$;
    ```
 
@@ -81,7 +81,7 @@ Alternatively, you can run just the migration file:
 
 ### Backend Flow
 
-1. **Teacher sets course name** in their profile (`course_name` field in `EFAIX_users`)
+1. **Teacher sets course name** in their profile (`course_name` field in `Eval_users`)
 2. **Teacher assigns test** to a class via `/api/tests/assign`
 3. **Backend retrieves course name** from the teacher's profile:
    ```python
@@ -110,7 +110,7 @@ Alternatively, you can run just the migration file:
 
 ### Frontend Code Reference
 
-From `EFAIX_interface/src/components/student/AssignedTests.tsx` (line 56):
+From `Eval_interface/src/components/student/AssignedTests.tsx` (line 56):
 ```typescript
 course: a.course_name || a.courseName || DEFAULT_COURSE_NAME,
 ```
@@ -133,7 +133,7 @@ After applying this fix, verify:
 - `backend/supabase/schema.sql` - Migration file for course support
 - `backend/server/main.py` - Backend API endpoints
 - `backend/server/supabase_store.py` - Database operations
-- `EFAIX_interface/src/components/student/AssignedTests.tsx` - Frontend component
+- `Eval_interface/src/components/student/AssignedTests.tsx` - Frontend component
 
 ## Additional Notes
 

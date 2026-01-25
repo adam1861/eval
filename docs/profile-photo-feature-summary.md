@@ -30,11 +30,11 @@ This document summarizes the implementation of the profile photo management feat
 
 ### Database Changes
 **File: `backend/supabase/schema.sql`**
-- Added `photo_url` column to `EFAIX_users` table
+- Added `photo_url` column to `Eval_users` table
 - Added Supabase Storage policies for profile photo uploads under `profiles/{user_id}/` path:
-  - `EFAIX_profile_photo_insert` - Allow users to upload photos to their own profile folder
-  - `EFAIX_profile_photo_select` - Allow authenticated users to view all profile photos
-  - `EFAIX_profile_photo_delete` - Allow users to delete their own photos
+  - `Eval_profile_photo_insert` - Allow users to upload photos to their own profile folder
+  - `Eval_profile_photo_select` - Allow authenticated users to view all profile photos
+  - `Eval_profile_photo_delete` - Allow users to delete their own photos
 
 ### Backend API Endpoints
 **File: `backend/server/main.py`**
@@ -59,7 +59,7 @@ This document summarizes the implementation of the profile photo management feat
 ### Frontend Components
 
 #### New Component: `ProfilePhotoManager`
-**File: `EFAIX_interface/src/components/ProfilePhotoManager.tsx`**
+**File: `Eval_interface/src/components/ProfilePhotoManager.tsx`**
 - Self-contained component for photo management
 - Features:
   - File input with drag-and-drop styling
@@ -70,27 +70,27 @@ This document summarizes the implementation of the profile photo management feat
   - Toast notifications for success/error feedback
 
 #### Updated Component: `Settings`
-**File: `EFAIX_interface/src/components/Settings.tsx`**
+**File: `Eval_interface/src/components/Settings.tsx`**
 - Integrated `ProfilePhotoManager` component at the top of settings page
 - Displays user's current photo with management controls
 
 #### Updated Component: `Shell`
-**File: `EFAIX_interface/src/components/Shell.tsx`**
+**File: `Eval_interface/src/components/Shell.tsx`**
 - Added `userPhotoUrl` prop to display profile photo in header
 - Falls back to initials-based avatar when no photo is set
 - Maintains role-based color scheme for default avatar
 
 #### Updated Context: `AuthContext`
-**File: `EFAIX_interface/src/auth/AuthContext.tsx`**
+**File: `Eval_interface/src/auth/AuthContext.tsx`**
 - Added `photoUrl` to `AuthUser` interface
 - Added caching for photo URL in localStorage
 - Updated all places where `AuthUser` objects are created
 
 #### Updated Layouts
 **Files:**
-- `EFAIX_interface/src/pages/admin/AdminLayout.tsx`
-- `EFAIX_interface/src/pages/teacher/TeacherLayout.tsx`
-- `EFAIX_interface/src/pages/student/StudentLayout.tsx`
+- `Eval_interface/src/pages/admin/AdminLayout.tsx`
+- `Eval_interface/src/pages/teacher/TeacherLayout.tsx`
+- `Eval_interface/src/pages/student/StudentLayout.tsx`
 
 All layouts now pass `userPhotoUrl` to the Shell component.
 
@@ -107,7 +107,7 @@ All layouts now pass `userPhotoUrl` to the Shell component.
 1. **Intuitive Design**: Clear visual indication of current photo with hover overlay for changes
 2. **Accessible**: Proper ARIA labels and keyboard navigation support
 3. **Responsive**: Works on both desktop and mobile viewports
-4. **Consistent**: Matches the existing EFAIX design language with cards, buttons, and toast notifications
+4. **Consistent**: Matches the existing Eval design language with cards, buttons, and toast notifications
 5. **Real-time Updates**: Photo changes are immediately reflected in the header after successful upload
 
 ## Testing Recommendations
@@ -127,6 +127,6 @@ All layouts now pass `userPhotoUrl` to the Shell component.
 For existing deployments:
 
 1. Run the updated `schema.sql` in Supabase SQL editor to add the `photo_url` column
-2. Create or verify the `EFAIX-artifacts` storage bucket exists
+2. Create or verify the `Eval-artifacts` storage bucket exists
 3. The storage policies will be created automatically if they don't exist
 4. Existing users will have `photo_url` as NULL/empty and will show default avatars

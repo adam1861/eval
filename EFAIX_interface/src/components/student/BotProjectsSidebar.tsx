@@ -150,7 +150,7 @@ export function BotProjectsSidebar({
   return (
     <div className="h-full flex flex-col bg-[#E6F1FF] border-r border-[#D7E4FF]">
       <div className="px-6 pt-6 pb-4 flex items-center justify-between">
-        <img src="/efaixbot.svg" alt="EFAIXBot" className="w-auto" style={{ height: "75px" }} />
+        <img src="/evalbot.svg" alt="EvalBot" className="w-auto" style={{ height: "75px" }} />
         {onCollapse ? (
           <button
             type="button"

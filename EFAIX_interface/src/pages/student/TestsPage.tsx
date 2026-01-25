@@ -33,7 +33,7 @@ export function StudentTestsPage() {
             <h2 className="text-2xl font-semibold">Assigned Tests</h2>
             <Card>
               <p className="text-sm text-[#475569]">
-                Assigned tests are available only on School plans. Ask your administrator to add you to a school plan if
+                Assigned tests are available only on School Basic plan. Ask your administrator to add you to a School Basic plan if
                 you need class assignments.
               </p>
             </Card>

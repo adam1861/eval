@@ -1,6 +1,6 @@
 # Evaluation Metrics Documentation
 
-This document provides a comprehensive overview of the evaluation metrics used in EFAIX for assessing student performance on quiz questions. It covers how each metric is calculated, the rationale behind the formulas, fairness considerations, and the optimizations implemented to improve fairness and accuracy.
+This document provides a comprehensive overview of the evaluation metrics used in Eval for assessing student performance on quiz questions. It covers how each metric is calculated, the rationale behind the formulas, fairness considerations, and the optimizations implemented to improve fairness and accuracy.
 
 ---
 
@@ -22,7 +22,7 @@ This document provides a comprehensive overview of the evaluation metrics used i
 
 ## Overview
 
-The EFAIX evaluation system measures student performance through three interconnected components:
+The Eval evaluation system measures student performance through three interconnected components:
 
 1. **Answer Evaluator** (`backend/answers evaluation/answer_evaluator.py`)
    - Evaluates individual answer submissions
@@ -458,4 +458,4 @@ These changes align the evaluation metrics with educational best practices while
 
 **Document Version**: 1.0  
 **Last Updated**: January 4, 2026  
-**Author**: EFAIX Development Team
+**Author**: Eval Development Team

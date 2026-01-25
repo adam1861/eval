@@ -39,7 +39,7 @@
 │                  Supabase Database                       │
 │                                                          │
 │  ┌───────────────────────────────────────────────────┐  │
-│  │ Table: EFAIX_courses                             │  │
+│  │ Table: Eval_courses                             │  │
 │  │ ┌───────────────────────────────────────────────┐ │  │
 │  │ │ ❌ Row Level Security: DISABLED               │ │  │
 │  │ └───────────────────────────────────────────────┘ │  │
@@ -102,14 +102,14 @@
 │                  Supabase Database                       │
 │                                                          │
 │  ┌───────────────────────────────────────────────────┐  │
-│  │ Table: EFAIX_courses                             │  │
+│  │ Table: Eval_courses                             │  │
 │  │ ┌───────────────────────────────────────────────┐ │  │
 │  │ │ ✅ Row Level Security: ENABLED                │ │  │
 │  │ │ - Direct client access: BLOCKED               │ │  │
 │  │ │ - Service role access: ALLOWED                │ │  │
 │  │ └───────────────────────────────────────────────┘ │  │
 │  │                                                   │  │
-│  │ INSERT INTO EFAIX_courses                        │  │
+│  │ INSERT INTO Eval_courses                        │  │
 │  │   (id, name, user_id, created_at, updated_at)     │  │
 │  │ VALUES                                            │  │
 │  │   (uuid, 'math', 'user-123', now(), now())        │  │
@@ -153,22 +153,22 @@
 ### What Changed in `backend/supabase/RLS.sql`
 
 ```sql
--- Added 'EFAIX_courses' to the protected tables list
+-- Added 'Eval_courses' to the protected tables list
 do $$
 declare
   t text;
 begin
   foreach t in array array[
-    'EFAIX_config',
-    'EFAIX_users',
-    'EFAIX_user_focus_topics',
-    'EFAIX_sessions',
-    'EFAIX_classes',
-    'EFAIX_class_teachers',
-    'EFAIX_class_students',
-    'EFAIX_tests',
-    'EFAIX_courses',  ← NEW! This enables RLS on the courses table
-    'EFAIX_assignments',
+    'Eval_config',
+    'Eval_users',
+    'Eval_user_focus_topics',
+    'Eval_sessions',
+    'Eval_classes',
+    'Eval_class_teachers',
+    'Eval_class_students',
+    'Eval_tests',
+    'Eval_courses',  ← NEW! This enables RLS on the courses table
+    'Eval_assignments',
     -- ... more tables ...
   ]
   loop
@@ -181,7 +181,7 @@ end $$;
 
 ### What This Does
 
-1. **Enables Row Level Security** on `EFAIX_courses` table
+1. **Enables Row Level Security** on `Eval_courses` table
 2. **Revokes direct access** from anonymous and authenticated users
 3. **Allows backend service** to access via service_role key (bypasses RLS)
 4. **Ensures security** by forcing all operations through the backend API
@@ -211,10 +211,10 @@ end $$;
 │         │ Service Role Access: ✅ ALLOWED                     │
 │         │                                                     │
 │         ↓                                                     │
-│  EFAIX_courses table                                         │
+│  Eval_courses table                                         │
 │  - id (UUID, primary key)                                     │
 │  - name (TEXT, not null, max 200 chars)                      │
-│  - user_id (UUID, foreign key to EFAIX_users)               │
+│  - user_id (UUID, foreign key to Eval_users)               │
 │  - created_at (TIMESTAMPTZ)                                   │
 │  - updated_at (TIMESTAMPTZ)                                   │
 │                                                               │
@@ -225,7 +225,7 @@ end $$;
 
 ### Row Level Security (RLS)
 - PostgreSQL feature that restricts table access based on policies
-- EFAIX uses RLS to block direct client access to sensitive tables
+- Eval uses RLS to block direct client access to sensitive tables
 - Backend service uses service_role key to bypass RLS for validated operations
 
 ### Why This Fix Works
@@ -244,7 +244,7 @@ end $$;
 The fix is simple: **Add one line to the RLS configuration**
 
 ```sql
-'EFAIX_courses',  ← This line enables proper security for the courses table
+'Eval_courses',  ← This line enables proper security for the courses table
 ```
 
 This ensures:

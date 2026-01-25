@@ -23,7 +23,7 @@ export function LoginPage() {
           password: String(data.password || ""),
         }),
       });
-      if (authData?.access_token) localStorage.setItem("EFAIX.access_token", authData.access_token);
+      if (authData?.access_token) localStorage.setItem("Eval.access_token", authData.access_token);
 
       const nextUser = await refresh();
       showToast("Welcome back!", "success");

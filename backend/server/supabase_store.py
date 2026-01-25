@@ -72,13 +72,13 @@ class SupabaseRestError(RuntimeError):
     pass
 
 
-_EFAIX_IDENTIFIER_RE = re.compile(r"\bEFAIX_[A-Za-z0-9_]+\b")
+_Eval_IDENTIFIER_RE = re.compile(r"\bEval_[A-Za-z0-9_]+\b")
 
 
-def _normalize_efaix_identifiers(text: str) -> str:
+def _normalize_eval_identifiers(text: str) -> str:
     if not text:
         return text
-    return _EFAIX_IDENTIFIER_RE.sub(lambda m: m.group(0).lower(), text)
+    return _Eval_IDENTIFIER_RE.sub(lambda m: m.group(0).lower(), text)
 
 
 class SupabaseRest:
@@ -104,13 +104,13 @@ class SupabaseRest:
         prefer: Optional[str] = None,
         head: bool = False,
     ) -> requests.Response:
-        normalized_path = _normalize_efaix_identifiers(path.lstrip("/"))
+        normalized_path = _normalize_eval_identifiers(path.lstrip("/"))
         normalized_params: Optional[Dict[str, str]] = None
         if params:
             normalized_params = {}
             for key, value in params.items():
-                normalized_key = _normalize_efaix_identifiers(str(key))
-                normalized_value = _normalize_efaix_identifiers(str(value))
+                normalized_key = _normalize_eval_identifiers(str(key))
+                normalized_value = _normalize_eval_identifiers(str(value))
                 normalized_params[normalized_key] = normalized_value
 
         url = f"{self._base}/{normalized_path}"
@@ -301,9 +301,9 @@ class SupabaseStore:
         return self._paths.jobs_dir
 
     def _seed_if_empty(self) -> None:
-        if str(os.environ.get("EFAIX_SEED_DATA") or "").strip().lower() not in {"1", "true", "yes"}:
+        if str(os.environ.get("Eval_SEED_DATA") or "").strip().lower() not in {"1", "true", "yes"}:
             return
-        users = self._rest.select_all("EFAIX_users", columns="id")
+        users = self._rest.select_all("Eval_users", columns="id")
         if users:
             return
 
@@ -315,7 +315,7 @@ class SupabaseStore:
         now = iso_utc_now()
 
         self._rest.upsert(
-            "EFAIX_schools",
+            "Eval_schools",
             [
                 {
                     "id": school_id,
@@ -329,12 +329,12 @@ class SupabaseStore:
             conflict="id",
         )
         self._rest.upsert(
-            "EFAIX_users",
+            "Eval_users",
             [
                 {
                     "id": admin_id,
                     "full_name": "Admin User",
-                    "email": "admin@EFAIX.local",
+                    "email": "admin@Eval.local",
                     "password_hash": "",
                     "role": "admin",
                     "plan_level": "school",
@@ -346,7 +346,7 @@ class SupabaseStore:
                 {
                     "id": teacher_id,
                     "full_name": "Teacher User",
-                    "email": "teacher@EFAIX.local",
+                    "email": "teacher@Eval.local",
                     "password_hash": "",
                     "role": "teacher",
                     "plan_level": "school",
@@ -358,7 +358,7 @@ class SupabaseStore:
                 {
                     "id": student_id,
                     "full_name": "Student User",
-                    "email": "student@EFAIX.local",
+                    "email": "student@Eval.local",
                     "password_hash": "",
                     "role": "student",
                     "plan_level": "school",
@@ -373,29 +373,29 @@ class SupabaseStore:
             conflict="id",
         )
         self._rest.upsert(
-            "EFAIX_user_focus_topics",
+            "Eval_user_focus_topics",
             [{"user_id": student_id, "topic": "Algebra"}],
             conflict="user_id,topic",
         )
         self._rest.upsert(
-            "EFAIX_classes",
+            "Eval_classes",
             [{"id": class_id, "name": "Class A", "school_id": school_id, "created_at": now}],
             conflict="id",
         )
         self._rest.upsert(
-            "EFAIX_class_teachers",
+            "Eval_class_teachers",
             [{"class_id": class_id, "user_id": teacher_id, "created_at": now}],
             conflict="class_id,user_id",
         )
         self._rest.upsert(
-            "EFAIX_class_students",
+            "Eval_class_students",
             [{"class_id": class_id, "user_id": student_id, "created_at": now}],
             conflict="class_id,user_id",
         )
         # Config singleton should already exist via schema.sql, but ensure it.
-        self._rest.upsert("EFAIX_config", [{"id": 1}], conflict="id")
+        self._rest.upsert("Eval_config", [{"id": 1}], conflict="id")
         self._rest.upsert(
-            "EFAIX_audit",
+            "Eval_audit",
             [{"id": new_id("aud"), "ts": now, "actor_id": None, "action": "seed_store", "details_text": ""}],
             conflict="id",
         )
@@ -408,29 +408,29 @@ class SupabaseStore:
             self._seed_if_empty()
 
             try:
-                cfg_rows = self._rest.select_all("EFAIX_config")
+                cfg_rows = self._rest.select_all("Eval_config")
             except SupabaseRestError as exc:
-                if "EFAIX_config" not in str(exc):
+                if "Eval_config" not in str(exc):
                     raise
-                logging.getLogger("EFAIX").warning(
-                    "EFAIX_config table missing; using defaults until schema.sql is applied.",
+                logging.getLogger("Eval").warning(
+                    "Eval_config table missing; using defaults until schema.sql is applied.",
                     exc_info=exc,
                 )
                 cfg_rows = []
             cfg = cfg_rows[0] if cfg_rows else {"id": 1}
-            users = self._rest.select_all("EFAIX_users")
-            schools = self._rest.select_all("EFAIX_schools")
-            focus = self._rest.select_all("EFAIX_user_focus_topics")
-            sessions = self._rest.select_all("EFAIX_sessions")
-            classes = self._rest.select_all("EFAIX_classes")
-            class_teachers = self._rest.select_all("EFAIX_class_teachers")
-            class_students = self._rest.select_all("EFAIX_class_students")
-            tests = self._rest.select_all("EFAIX_tests")
-            assignments = self._rest.select_all("EFAIX_assignments")
-            quiz_sessions = self._rest.select_all("EFAIX_quiz_sessions")
-            quiz_responses = self._rest.select_all("EFAIX_quiz_responses")
-            audit = self._rest.select_all("EFAIX_audit")
-            test_requests = self._rest.select_all("EFAIX_test_requests")
+            users = self._rest.select_all("Eval_users")
+            schools = self._rest.select_all("Eval_schools")
+            focus = self._rest.select_all("Eval_user_focus_topics")
+            sessions = self._rest.select_all("Eval_sessions")
+            classes = self._rest.select_all("Eval_classes")
+            class_teachers = self._rest.select_all("Eval_class_teachers")
+            class_students = self._rest.select_all("Eval_class_students")
+            tests = self._rest.select_all("Eval_tests")
+            assignments = self._rest.select_all("Eval_assignments")
+            quiz_sessions = self._rest.select_all("Eval_quiz_sessions")
+            quiz_responses = self._rest.select_all("Eval_quiz_responses")
+            audit = self._rest.select_all("Eval_audit")
+            test_requests = self._rest.select_all("Eval_test_requests")
 
             topics_by_user: Dict[str, List[str]] = {}
             for row in focus:
@@ -737,13 +737,13 @@ class SupabaseStore:
         if not uid:
             return None
 
-        rows = self._rest.select_where("EFAIX_users", filters={"id": f"eq.{uid}"}, limit=1)
+        rows = self._rest.select_where("Eval_users", filters={"id": f"eq.{uid}"}, limit=1)
         if not rows:
             return None
         row = rows[0] if isinstance(rows[0], dict) else {}
 
         focus_rows = self._rest.select_where(
-            "EFAIX_user_focus_topics",
+            "Eval_user_focus_topics",
             filters={"user_id": f"eq.{uid}"},
             columns="topic",
             limit=1000,
@@ -800,7 +800,7 @@ class SupabaseStore:
         if not token:
             return None
         rows = self._rest.select_where(
-            "EFAIX_sessions",
+            "Eval_sessions",
             filters={"token": f"eq.{token}"},
             columns="user_id",
             limit=1,
@@ -813,7 +813,7 @@ class SupabaseStore:
         return self.get_user_profile(uid)
 
     def read_config(self) -> Dict[str, Any]:
-        rows = self._rest.select_where("EFAIX_config", filters={"id": "eq.1"}, limit=1)
+        rows = self._rest.select_where("Eval_config", filters={"id": "eq.1"}, limit=1)
         cfg = rows[0] if rows and isinstance(rows[0], dict) else {"id": 1}
         return {
             "teacher_can_assign": bool(cfg.get("teacher_can_assign", True)),
@@ -867,7 +867,7 @@ class SupabaseStore:
         try:
             # Assignments for this student (small, indexed).
             a_rows = self._rest.select_where(
-                "EFAIX_assignments",
+                "Eval_assignments",
                 filters={"student_id": f"eq.{uid}"},
                 columns="id,test_id,student_id,status,created_at,progress,final_score",
                 limit=1000,
@@ -891,7 +891,7 @@ class SupabaseStore:
 
             # Sessions for this user (for practice completion counts).
             s_rows = self._rest.select_where(
-                "EFAIX_quiz_sessions",
+                "Eval_quiz_sessions",
                 filters={"user_id": f"eq.{uid}"},
                 columns="id,user_id,test_id,kind,status,question_limit,answered_count,score,started_at,completed_at",
                 limit=1000,
@@ -922,9 +922,9 @@ class SupabaseStore:
 
             # Recent response items for mastery/streak/progress. Join to sessions for user scoping.
             r_rows = self._rest.select_where(
-                "EFAIX_quiz_responses",
-                filters={"EFAIX_quiz_sessions.user_id": f"eq.{uid}"},
-                columns="ts,position,is_correct,mastery,evaluation_text,EFAIX_quiz_sessions!inner(user_id)",
+                "Eval_quiz_responses",
+                filters={"Eval_quiz_sessions.user_id": f"eq.{uid}"},
+                columns="ts,position,is_correct,mastery,evaluation_text,Eval_quiz_sessions!inner(user_id)",
                 limit=limit_int,
                 order="ts.desc",
             )
@@ -955,7 +955,7 @@ class SupabaseStore:
 
             tests: List[Dict[str, Any]] = []
             practice_rows = self._rest.select_where(
-                "EFAIX_tests",
+                "Eval_tests",
                 filters={"owner_id": f"eq.{uid}", "kind": "eq.practice", "quiz_json_path": "not.is.null"},
                 columns="id,kind,created_at,owner_id,quiz_json_path,quiz_pdf_path",
                 limit=25,
@@ -966,7 +966,7 @@ class SupabaseStore:
                 # PostgREST in() syntax: in.(a,b,c)
                 in_list = ",".join(test_ids)
                 assigned_rows = self._rest.select_where(
-                    "EFAIX_tests",
+                    "Eval_tests",
                     filters={"id": f"in.({in_list})", "quiz_json_path": "not.is.null"},
                     columns="id,kind,created_at,owner_id,quiz_json_path,quiz_pdf_path",
                     limit=min(200, len(test_ids)),
@@ -1031,7 +1031,7 @@ class SupabaseStore:
 
         limit_int = max(1, int(limit))
         sessions_rows = self._rest.select_where(
-            "EFAIX_quiz_sessions",
+            "Eval_quiz_sessions",
             filters={"user_id": f"eq.{uid}", "kind": "eq.practice", "status": "in.(completed,expired)"},
             columns="id,test_id,status,question_limit,answered_count,score,started_at,completed_at",
             limit=limit_int,
@@ -1066,7 +1066,7 @@ class SupabaseStore:
         if test_ids:
             in_list = ",".join(test_ids)
             test_rows = self._rest.select_where(
-                "EFAIX_tests",
+                "Eval_tests",
                 filters={"id": f"in.({in_list})"},
                 columns="id,title",
                 limit=min(200, len(test_ids)),
@@ -1083,7 +1083,7 @@ class SupabaseStore:
         if session_ids:
             in_list = ",".join(session_ids)
             r_rows = self._rest.select_where(
-                "EFAIX_quiz_responses",
+                "Eval_quiz_responses",
                 filters={"session_id": f"in.({in_list})"},
                 columns="session_id,ts,position,is_correct,mastery,evaluation_text",
                 limit=max(500, limit_int * 60),
@@ -1163,7 +1163,7 @@ class SupabaseStore:
             "diff_mult_medium": float(dm.get("medium") or 1),
             "diff_mult_hard": float(dm.get("hard") or 1.3),
         }
-        self._rest.upsert("EFAIX_config", [cfg_row], conflict="id")
+        self._rest.upsert("Eval_config", [cfg_row], conflict="id")
 
         # Schools
         school_rows: List[Dict[str, Any]] = []
@@ -1188,7 +1188,7 @@ class SupabaseStore:
                 }
             )
         if school_rows:
-            self._rest.upsert("EFAIX_schools", school_rows, conflict="id")
+            self._rest.upsert("Eval_schools", school_rows, conflict="id")
 
         # Users + focus topics
         user_rows: List[Dict[str, Any]] = []
@@ -1230,9 +1230,9 @@ class SupabaseStore:
                 # id is generated by DB; de-dupe by unique (user_id, topic).
                 focus_rows.append({"user_id": uid, "topic": t})
 
-        self._rest.upsert("EFAIX_users", user_rows, conflict="id")
-        self._rest.delete_all("EFAIX_user_focus_topics")
-        self._rest.upsert("EFAIX_user_focus_topics", focus_rows, conflict="user_id,topic")
+        self._rest.upsert("Eval_users", user_rows, conflict="id")
+        self._rest.delete_all("Eval_user_focus_topics")
+        self._rest.upsert("Eval_user_focus_topics", focus_rows, conflict="user_id,topic")
 
         # Sessions
         sess_rows: List[Dict[str, Any]] = []
@@ -1244,10 +1244,10 @@ class SupabaseStore:
             if not token or not uid:
                 continue
             sess_rows.append({"token": token, "user_id": uid, "created_at": str(s.get("created_at") or iso_utc_now())})
-        self._rest.delete_where("EFAIX_sessions", {"token": "not.is.null"})
+        self._rest.delete_where("Eval_sessions", {"token": "not.is.null"})
         if sess_rows:
             # sessions table uses token PK
-            self._rest.upsert("EFAIX_sessions", sess_rows, conflict="token")
+            self._rest.upsert("Eval_sessions", sess_rows, conflict="token")
 
         # Classes + membership
         class_rows: List[Dict[str, Any]] = []
@@ -1276,11 +1276,11 @@ class SupabaseStore:
                 if uid_s:
                     student_rows.append({"class_id": cid, "user_id": uid_s, "created_at": iso_utc_now()})
 
-        self._rest.upsert("EFAIX_classes", class_rows, conflict="id")
-        self._rest.delete_all("EFAIX_class_teachers")
-        self._rest.delete_all("EFAIX_class_students")
-        self._rest.upsert("EFAIX_class_teachers", teacher_rows, conflict="class_id,user_id")
-        self._rest.upsert("EFAIX_class_students", student_rows, conflict="class_id,user_id")
+        self._rest.upsert("Eval_classes", class_rows, conflict="id")
+        self._rest.delete_all("Eval_class_teachers")
+        self._rest.delete_all("Eval_class_students")
+        self._rest.upsert("Eval_class_teachers", teacher_rows, conflict="class_id,user_id")
+        self._rest.upsert("Eval_class_students", student_rows, conflict="class_id,user_id")
 
         # Tests
         test_rows: List[Dict[str, Any]] = []
@@ -1329,7 +1329,7 @@ class SupabaseStore:
                     "pipeline_language": (pipeline.get("language") if isinstance(pipeline, dict) else None),
                 }
             )
-        self._rest.upsert("EFAIX_tests", test_rows, conflict="id")
+        self._rest.upsert("Eval_tests", test_rows, conflict="id")
 
         # Assignments
         assignment_rows: List[Dict[str, Any]] = []
@@ -1352,7 +1352,7 @@ class SupabaseStore:
                     "final_score": a.get("finalScore"),
                 }
             )
-        self._rest.upsert("EFAIX_assignments", assignment_rows, conflict="id")
+        self._rest.upsert("Eval_assignments", assignment_rows, conflict="id")
 
         # Quiz sessions + responses (replace-all for simplicity)
         session_rows: List[Dict[str, Any]] = []
@@ -1422,9 +1422,9 @@ class SupabaseStore:
                         "evaluation_text": str(ev.get("text") or "") if isinstance(ev, dict) else "",
                     }
                 )
-        self._rest.upsert("EFAIX_quiz_sessions", session_rows, conflict="id")
-        self._rest.delete_all("EFAIX_quiz_responses")
-        self._rest.upsert("EFAIX_quiz_responses", response_rows, conflict="id")
+        self._rest.upsert("Eval_quiz_sessions", session_rows, conflict="id")
+        self._rest.delete_all("Eval_quiz_responses")
+        self._rest.upsert("Eval_quiz_responses", response_rows, conflict="id")
 
         # Audit (replace-all)
         audit_rows: List[Dict[str, Any]] = []
@@ -1445,9 +1445,9 @@ class SupabaseStore:
                     "details_text": details_text,
                 }
             )
-        self._rest.delete_all("EFAIX_audit")
+        self._rest.delete_all("Eval_audit")
         if audit_rows:
-            self._rest.insert("EFAIX_audit", audit_rows)
+            self._rest.insert("Eval_audit", audit_rows)
 
         # Test requests (replace-all)
         req_rows: List[Dict[str, Any]] = []
@@ -1466,8 +1466,8 @@ class SupabaseStore:
                     "created_at": str(r.get("createdAt") or r.get("created_at") or iso_utc_now()),
                 }
             )
-        self._rest.delete_all("EFAIX_test_requests")
-        self._rest.upsert("EFAIX_test_requests", req_rows, conflict="id")
+        self._rest.delete_all("Eval_test_requests")
+        self._rest.upsert("Eval_test_requests", req_rows, conflict="id")
 
         with self._lock:
             self._cache = data
@@ -1537,7 +1537,7 @@ class SupabaseStore:
         if not row:
             return
 
-        self._rest.patch_where("EFAIX_tests", {"id": f"eq.{tid}"}, row)
+        self._rest.patch_where("Eval_tests", {"id": f"eq.{tid}"}, row)
 
         with self._lock:
             if self._cache is not None:
@@ -1568,7 +1568,7 @@ class SupabaseStore:
         patch: Dict[str, Any] = {"time_limit_seconds": tls}
         if expires_at:
             patch["expires_at"] = expires_at
-        self._rest.patch_where("EFAIX_quiz_sessions", {"id": f"eq.{sid}"}, patch)
+        self._rest.patch_where("Eval_quiz_sessions", {"id": f"eq.{sid}"}, patch)
         with self._lock:
             if self._cache is not None:
                 sessions = self._cache.get("quiz_sessions") or []
@@ -1608,7 +1608,7 @@ class SupabaseStore:
         tls = _parse_optional_positive_int(time_limit_seconds, max_value=24 * 60 * 60)
 
         self._rest.insert(
-            "EFAIX_quiz_sessions",
+            "Eval_quiz_sessions",
             [
                 {
                     "id": sid,
@@ -1633,7 +1633,7 @@ class SupabaseStore:
         )
 
         # Mark assignment started.
-        self._rest.patch_where("EFAIX_assignments", {"id": f"eq.{aid}"}, {"status": "in_progress", "progress": 0})
+        self._rest.patch_where("Eval_assignments", {"id": f"eq.{aid}"}, {"status": "in_progress", "progress": 0})
 
         public_session: Dict[str, Any] = {
             "id": sid,
@@ -1713,7 +1713,7 @@ class SupabaseStore:
             patch["time_limit_seconds"] = tls
         if expires_at:
             patch["expires_at"] = expires_at
-        self._rest.patch_where("EFAIX_quiz_sessions", {"id": f"eq.{sid}"}, patch)
+        self._rest.patch_where("Eval_quiz_sessions", {"id": f"eq.{sid}"}, patch)
 
         ts = str(response_item.get("ts") or _now_ts())
         evaluation = response_item.get("evaluation") or {}
@@ -1721,7 +1721,7 @@ class SupabaseStore:
         mastery = response_item.get("mastery") or {}
         try:
             self._rest.upsert(
-                "EFAIX_quiz_responses",
+                "Eval_quiz_responses",
                 [
                     {
                         "id": new_id("rsp"),
@@ -1736,7 +1736,7 @@ class SupabaseStore:
                 conflict="id",
             )
         except Exception:
-            logging.getLogger("EFAIX").warning("Best-effort quiz response insert failed", exc_info=True)
+            logging.getLogger("Eval").warning("Best-effort quiz response insert failed", exc_info=True)
 
         progress = int(round((answered_count / max(1, question_limit)) * 100))
         assignment_patch: Dict[str, Any] = {"progress": progress}
@@ -1744,9 +1744,9 @@ class SupabaseStore:
             assignment_patch["status"] = "completed"
             assignment_patch["final_score"] = int(round((score_count / max(1, question_limit)) * 100))
         try:
-            self._rest.patch_where("EFAIX_assignments", {"id": f"eq.{aid}"}, assignment_patch)
+            self._rest.patch_where("Eval_assignments", {"id": f"eq.{aid}"}, assignment_patch)
         except Exception:
-            logging.getLogger("EFAIX").warning("Best-effort assignment patch failed", exc_info=True)
+            logging.getLogger("Eval").warning("Best-effort assignment patch failed", exc_info=True)
 
         with self._lock:
             if self._cache is None:
@@ -1819,7 +1819,7 @@ class SupabaseStore:
             "question_limit": max(1, int(limit or 10)),
             "score": max(0, int(score or 0)),
         }
-        self._rest.patch_where("EFAIX_quiz_sessions", {"id": f"eq.{sid}"}, patch)
+        self._rest.patch_where("Eval_quiz_sessions", {"id": f"eq.{sid}"}, patch)
 
         aid = str(assignment_id or "").strip()
         if aid:
@@ -1827,7 +1827,7 @@ class SupabaseStore:
             question_limit = max(1, int(limit or 10))
             score_count = max(0, int(score or 0))
             self._rest.patch_where(
-                "EFAIX_assignments",
+                "Eval_assignments",
                 {"id": f"eq.{aid}"},
                 {
                     "progress": int(round((answered_count / max(1, question_limit)) * 100)),
@@ -1901,7 +1901,7 @@ class SupabaseStore:
             "review_attempts": (review.get("attempts") if isinstance(review, dict) else None),
             "pipeline_language": (pipeline.get("language") if isinstance(pipeline, dict) else None),
         }
-        self._rest.upsert("EFAIX_tests", [row], conflict="id")
+        self._rest.upsert("Eval_tests", [row], conflict="id")
         with self._lock:
             if self._cache is not None:
                 tests = self._cache.get("tests") or []
@@ -1948,15 +1948,15 @@ class SupabaseStore:
             "bot_daily_count": int(profile.get("bot_daily_count") or profile.get("botDailyCount") or 0),
             "bot_daily_reset": profile.get("bot_daily_reset") or profile.get("botDailyReset"),
         }
-        self._rest.upsert("EFAIX_users", [row], conflict="id")
+        self._rest.upsert("Eval_users", [row], conflict="id")
 
         # Replace focus topics if present.
         focus_topics = prefs.get("focus_topics") if isinstance(prefs, dict) else None
         if isinstance(focus_topics, list):
             topics = sorted({str(t).strip() for t in focus_topics if str(t).strip()})
-            self._rest.delete_where("EFAIX_user_focus_topics", {"user_id": f"eq.{uid}"})
+            self._rest.delete_where("Eval_user_focus_topics", {"user_id": f"eq.{uid}"})
             if topics:
-                self._rest.insert("EFAIX_user_focus_topics", [{"user_id": uid, "topic": t} for t in topics])
+                self._rest.insert("Eval_user_focus_topics", [{"user_id": uid, "topic": t} for t in topics])
 
         with self._lock:
             if self._cache is None:
@@ -1978,7 +1978,7 @@ class SupabaseStore:
         if not tok or not uid:
             raise ValueError("insert_session_token requires token and user_id")
         row = {"token": tok, "user_id": uid, "created_at": str(created_at or _now_ts())}
-        self._rest.upsert("EFAIX_sessions", [row], conflict="token")
+        self._rest.upsert("Eval_sessions", [row], conflict="token")
         with self._lock:
             if self._cache is None:
                 return
@@ -1991,7 +1991,7 @@ class SupabaseStore:
         tok = str(token or "").strip()
         if not tok:
             return
-        self._rest.delete_where("EFAIX_sessions", {"token": f"eq.{tok}"})
+        self._rest.delete_where("Eval_sessions", {"token": f"eq.{tok}"})
         with self._lock:
             if self._cache is None:
                 return
@@ -2062,12 +2062,12 @@ class SupabaseStore:
                         topics = [str(t).strip() for t in raw_topics if str(t).strip()]
                     topics = sorted(set(topics))
                     try:
-                        self._rest.delete_where("EFAIX_user_focus_topics", {"user_id": f"eq.{uid}"})
+                        self._rest.delete_where("Eval_user_focus_topics", {"user_id": f"eq.{uid}"})
                     except Exception:
                         pass
                     if topics:
                         try:
-                            self._rest.insert("EFAIX_user_focus_topics", [{"user_id": uid, "topic": t} for t in topics])
+                            self._rest.insert("Eval_user_focus_topics", [{"user_id": uid, "topic": t} for t in topics])
                         except Exception:
                             pass
 
@@ -2075,7 +2075,7 @@ class SupabaseStore:
             # focus_topics might still have been updated above.
             return
 
-        self._rest.patch_where("EFAIX_users", {"id": f"eq.{uid}"}, row)
+        self._rest.patch_where("Eval_users", {"id": f"eq.{uid}"}, row)
 
         with self._lock:
             if self._cache is not None:
@@ -2150,7 +2150,7 @@ class SupabaseStore:
         if not row:
             return
 
-        self._rest.patch_where("EFAIX_config", {"id": "eq.1"}, row)
+        self._rest.patch_where("Eval_config", {"id": "eq.1"}, row)
 
         with self._lock:
             if self._cache is None:
@@ -2165,7 +2165,7 @@ class SupabaseStore:
         if not tid:
             raise ValueError("delete_test requires test_id")
 
-        self._rest.delete_where("EFAIX_tests", {"id": f"eq.{tid}"})
+        self._rest.delete_where("Eval_tests", {"id": f"eq.{tid}"})
 
         with self._lock:
             if self._cache is None:
@@ -2229,12 +2229,12 @@ class SupabaseStore:
                     offset += page_size
                 return out
 
-            user_rows = self._rest.select_where("EFAIX_users", filters={"id": f"eq.{uid}"}, columns="photo_url", limit=1)
+            user_rows = self._rest.select_where("Eval_users", filters={"id": f"eq.{uid}"}, columns="photo_url", limit=1)
             if user_rows:
                 _add_storage_value(user_rows[0].get("photo_url"))
 
             test_rows = _select_all_where(
-                "EFAIX_tests",
+                "Eval_tests",
                 filters={"owner_id": f"eq.{uid}"},
                 columns="quiz_json_path,quiz_pdf_path",
             )
@@ -2243,7 +2243,7 @@ class SupabaseStore:
                 _add_storage_value(row.get("quiz_pdf_path"))
 
             job_rows = _select_all_where(
-                "EFAIX_generation_jobs",
+                "Eval_generation_jobs",
                 filters={"owner_id": f"eq.{uid}"},
                 columns="id",
             )
@@ -2252,7 +2252,7 @@ class SupabaseStore:
                 chunk = job_ids[i : i + 50]
                 in_list = ",".join(chunk)
                 file_rows = _select_all_where(
-                    "EFAIX_generation_job_files",
+                    "Eval_generation_job_files",
                     filters={"job_queue_id": f"in.({in_list})"},
                     columns="bucket,object_key",
                 )
@@ -2263,7 +2263,7 @@ class SupabaseStore:
                         storage_targets.add((bucket, key))
 
             bot_rows = _select_all_where(
-                "EFAIX_bot_project_files",
+                "Eval_bot_project_files",
                 filters={"user_id": f"eq.{uid}"},
                 columns="storage_path",
             )
@@ -2271,7 +2271,7 @@ class SupabaseStore:
                 _add_storage_value(row.get("storage_path"))
 
             support_rows = _select_all_where(
-                "EFAIX_support_tickets",
+                "Eval_support_tickets",
                 filters={"user_id": f"eq.{uid}"},
                 columns="screenshot_url",
             )
@@ -2282,14 +2282,14 @@ class SupabaseStore:
                 try:
                     storage.delete(bucket=bucket, key=key)
                 except SupabaseStorageError as exc:
-                    logging.getLogger("EFAIX").warning(
+                    logging.getLogger("Eval").warning(
                         "Failed to delete storage object for user %s (%s/%s): %s",
                         uid,
                         bucket,
                         key,
                         exc,
                     )
-        self._rest.delete_where("EFAIX_users", {"id": f"eq.{uid}"})
+        self._rest.delete_where("Eval_users", {"id": f"eq.{uid}"})
         with self._lock:
             if self._cache is None:
                 return
@@ -2312,7 +2312,7 @@ class SupabaseStore:
         now = _now_ts()
         rid = new_id("req")
         row = {"id": rid, "student_id": sid, "message": str(message or ""), "status": "open", "created_at": now}
-        self._rest.insert("EFAIX_test_requests", [row])
+        self._rest.insert("Eval_test_requests", [row])
         public = {
             "id": rid,
             "student_id": sid,
@@ -2332,10 +2332,10 @@ class SupabaseStore:
         if not aid:
             raise ValueError("delete_assignment_and_sessions requires assignment_id")
         try:
-            self._rest.delete_where("EFAIX_quiz_sessions", {"assignment_id": f"eq.{aid}"})
+            self._rest.delete_where("Eval_quiz_sessions", {"assignment_id": f"eq.{aid}"})
         except Exception:
             pass
-        self._rest.delete_where("EFAIX_assignments", {"id": f"eq.{aid}"})
+        self._rest.delete_where("Eval_assignments", {"id": f"eq.{aid}"})
         with self._lock:
             if self._cache is None:
                 return
@@ -2367,7 +2367,7 @@ class SupabaseStore:
         tls = _parse_optional_positive_int(time_limit_seconds, max_value=24 * 60 * 60)
 
         self._rest.insert(
-            "EFAIX_quiz_sessions",
+            "Eval_quiz_sessions",
             [
                 {
                     "id": sid,
@@ -2456,7 +2456,7 @@ class SupabaseStore:
             patch["time_limit_seconds"] = tls
         if expires_at:
             patch["expires_at"] = expires_at
-        self._rest.patch_where("EFAIX_quiz_sessions", {"id": f"eq.{sid}"}, patch)
+        self._rest.patch_where("Eval_quiz_sessions", {"id": f"eq.{sid}"}, patch)
 
         ts = str(response_item.get("ts") or _now_ts())
         evaluation = response_item.get("evaluation") or {}
@@ -2464,7 +2464,7 @@ class SupabaseStore:
         mastery = response_item.get("mastery") or {}
         try:
             self._rest.upsert(
-                "EFAIX_quiz_responses",
+                "Eval_quiz_responses",
                 [
                     {
                         "id": new_id("rsp"),
@@ -2479,7 +2479,7 @@ class SupabaseStore:
                 conflict="id",
             )
         except Exception:
-            logging.getLogger("EFAIX").warning("Best-effort quiz response insert failed", exc_info=True)
+            logging.getLogger("Eval").warning("Best-effort quiz response insert failed", exc_info=True)
 
         with self._lock:
             if self._cache is None:
@@ -2523,7 +2523,7 @@ class SupabaseStore:
         created_at = str(cls.get("createdAt") or cls.get("created_at") or iso_utc_now())
         school_id = cls.get("school_id") or cls.get("schoolId") or None
         self._rest.upsert(
-            "EFAIX_classes",
+            "Eval_classes",
             [{"id": cid, "name": name, "school_id": school_id, "created_at": created_at}],
             conflict="id",
         )
@@ -2572,7 +2572,7 @@ class SupabaseStore:
             "updated_at": updated_at,
         }
         self._rest.upsert(
-            "EFAIX_schools",
+            "Eval_schools",
             [row],
             conflict="id",
         )
@@ -2614,7 +2614,7 @@ class SupabaseStore:
             if plan_level not in {"school"}:
                 plan_level = "school"
             row["plan_level"] = plan_level
-        self._rest.patch_where("EFAIX_schools", {"id": f"eq.{sid}"}, row)
+        self._rest.patch_where("Eval_schools", {"id": f"eq.{sid}"}, row)
 
         with self._lock:
             if self._cache is None:
@@ -2646,7 +2646,7 @@ class SupabaseStore:
         sid = str(school_id or "").strip()
         if not sid:
             raise ValueError("delete_school requires school id")
-        self._rest.delete_where("EFAIX_schools", {"id": f"eq.{sid}"})
+        self._rest.delete_where("Eval_schools", {"id": f"eq.{sid}"})
         with self._lock:
             if self._cache is None:
                 return
@@ -2659,19 +2659,19 @@ class SupabaseStore:
 
         # Remove assignments + memberships. (Schema uses cascade, but be explicit.)
         try:
-            self._rest.delete_where("EFAIX_assignments", {"class_id": f"eq.{cid}"})
+            self._rest.delete_where("Eval_assignments", {"class_id": f"eq.{cid}"})
         except Exception:
             pass
         try:
-            self._rest.delete_where("EFAIX_class_teachers", {"class_id": f"eq.{cid}"})
+            self._rest.delete_where("Eval_class_teachers", {"class_id": f"eq.{cid}"})
         except Exception:
             pass
         try:
-            self._rest.delete_where("EFAIX_class_students", {"class_id": f"eq.{cid}"})
+            self._rest.delete_where("Eval_class_students", {"class_id": f"eq.{cid}"})
         except Exception:
             pass
 
-        self._rest.delete_where("EFAIX_classes", {"id": f"eq.{cid}"})
+        self._rest.delete_where("Eval_classes", {"id": f"eq.{cid}"})
 
         with self._lock:
             if self._cache is None:
@@ -2710,7 +2710,7 @@ class SupabaseStore:
             raise ValueError("add_class_teacher requires class_id and user_id")
         now = _now_ts()
         self._rest.upsert(
-            "EFAIX_class_teachers",
+            "Eval_class_teachers",
             [{"class_id": cid, "user_id": uid, "created_at": now}],
             conflict="class_id,user_id",
         )
@@ -2722,7 +2722,7 @@ class SupabaseStore:
         uid = str(user_id or "").strip()
         if not cid or not uid:
             raise ValueError("remove_class_teacher requires class_id and user_id")
-        self._rest.delete_where("EFAIX_class_teachers", {"class_id": f"eq.{cid}", "user_id": f"eq.{uid}"})
+        self._rest.delete_where("Eval_class_teachers", {"class_id": f"eq.{cid}", "user_id": f"eq.{uid}"})
         with self._lock:
             self._cache_update_class_members(class_id=cid, field="teachers", user_id=uid, add=False)
 
@@ -2733,7 +2733,7 @@ class SupabaseStore:
             raise ValueError("add_class_student requires class_id and user_id")
         now = _now_ts()
         self._rest.upsert(
-            "EFAIX_class_students",
+            "Eval_class_students",
             [{"class_id": cid, "user_id": uid, "created_at": now}],
             conflict="class_id,user_id",
         )
@@ -2745,7 +2745,7 @@ class SupabaseStore:
         uid = str(user_id or "").strip()
         if not cid or not uid:
             raise ValueError("remove_class_student requires class_id and user_id")
-        self._rest.delete_where("EFAIX_class_students", {"class_id": f"eq.{cid}", "user_id": f"eq.{uid}"})
+        self._rest.delete_where("Eval_class_students", {"class_id": f"eq.{cid}", "user_id": f"eq.{uid}"})
         with self._lock:
             self._cache_update_class_members(class_id=cid, field="students", user_id=uid, add=False)
 
@@ -2769,7 +2769,7 @@ class SupabaseStore:
         existing_students: set[str] = set()
         try:
             rows = self._rest.select_where(
-                "EFAIX_assignments",
+                "Eval_assignments",
                 filters={"test_id": f"eq.{tid}", "class_id": f"eq.{cid}"},
                 columns="student_id",
                 limit=2000,
@@ -2842,7 +2842,7 @@ class SupabaseStore:
             )
 
         if new_rows:
-            self._rest.insert("EFAIX_assignments", new_rows)
+            self._rest.insert("Eval_assignments", new_rows)
             with self._lock:
                 if self._cache is not None:
                     self._cache.setdefault("assignments", [])
@@ -2885,7 +2885,7 @@ class SupabaseStore:
             "worker_id": None,
             "claimed_at": None,
         }
-        self._rest.upsert("EFAIX_generation_jobs", [row], conflict="id")
+        self._rest.upsert("Eval_generation_jobs", [row], conflict="id")
 
         file_rows: List[Dict[str, Any]] = []
         for f in files:
@@ -2906,14 +2906,14 @@ class SupabaseStore:
                 }
             )
         if file_rows:
-            self._rest.upsert("EFAIX_generation_job_files", file_rows, conflict="job_queue_id,bucket,object_key")
+            self._rest.upsert("Eval_generation_job_files", file_rows, conflict="job_queue_id,bucket,object_key")
 
     def count_active_generation_jobs(self, *, owner_id: str, limit: int = 50) -> int:
         oid = str(owner_id or "").strip()
         if not oid:
             return 0
         rows = self._rest.select_where(
-            "EFAIX_generation_jobs",
+            "Eval_generation_jobs",
             filters={"owner_id": f"eq.{oid}", "status": "in.(queued,running)"},
             columns="id",
             limit=max(1, min(200, int(limit))),
@@ -2926,7 +2926,7 @@ class SupabaseStore:
         if not jid:
             return []
         jobs = self._rest.select_where(
-            "EFAIX_generation_jobs",
+            "Eval_generation_jobs",
             filters={"job_id": f"eq.{jid}"},
             columns="id,created_at",
             limit=5,
@@ -2944,7 +2944,7 @@ class SupabaseStore:
         if not tid:
             return []
         jobs = self._rest.select_where(
-            "EFAIX_generation_jobs",
+            "Eval_generation_jobs",
             filters={"test_id": f"eq.{tid}"},
             columns="id,created_at",
             limit=5,
@@ -2960,7 +2960,7 @@ class SupabaseStore:
     def claim_generation_job(self, *, worker_id: str) -> Optional[Dict[str, Any]]:
         wid = str(worker_id or "").strip() or "worker"
         try:
-            rows = self._rest.rpc("EFAIX_claim_generation_job", json_body={"p_worker_id": wid})
+            rows = self._rest.rpc("Eval_claim_generation_job", json_body={"p_worker_id": wid})
             if isinstance(rows, list) and rows:
                 return rows[0]
         except Exception:
@@ -2975,7 +2975,7 @@ class SupabaseStore:
         try:
             resp = self._rest._request(
                 "GET",
-                "EFAIX_courses",
+                "Eval_courses",
                 params={
                     "user_id": f"eq.{user_id}",
                     "order": "created_at.desc",
@@ -3001,13 +3001,13 @@ class SupabaseStore:
             if status_code == 401 or status_code == 403:
                 self._log.error(
                     "Database access denied. This usually means:\n"
-                    "1. The EFAIX_courses table doesn't have proper Row Level Security (RLS) configured\n"
+                    "1. The Eval_courses table doesn't have proper Row Level Security (RLS) configured\n"
                     "2. The SUPABASE_SERVICE_ROLE_KEY may be incorrect\n"
                     "Solution: Run backend/supabase/RLS.sql on your Supabase instance"
                 )
             elif status_code == 404:
                 self._log.error(
-                    "Table 'EFAIX_courses' not found. Run backend/supabase/schema.sql"
+                    "Table 'Eval_courses' not found. Run backend/supabase/schema.sql"
                 )
             return []
         except Exception as e:
@@ -3019,7 +3019,7 @@ class SupabaseStore:
         try:
             resp = self._rest._request(
                 "POST",
-                "EFAIX_courses",
+                "Eval_courses",
                 json_body={"user_id": user_id, "name": name},
                 prefer="return=representation",
             )
@@ -3042,7 +3042,7 @@ class SupabaseStore:
             if status_code == 401 or status_code == 403:
                 self._log.error(
                     "Database access denied. This usually means:\n"
-                    "1. The EFAIX_courses table doesn't have proper Row Level Security (RLS) configured\n"
+                    "1. The Eval_courses table doesn't have proper Row Level Security (RLS) configured\n"
                     "2. The SUPABASE_SERVICE_ROLE_KEY may be incorrect\n"
                     "Solution: Run backend/supabase/RLS.sql on your Supabase instance"
                 )
@@ -3052,7 +3052,7 @@ class SupabaseStore:
                 ) from e
             elif status_code == 404:
                 self._log.error(
-                    "Table 'EFAIX_courses' not found. Run backend/supabase/schema.sql"
+                    "Table 'Eval_courses' not found. Run backend/supabase/schema.sql"
                 )
                 raise RuntimeError(
                     "Courses feature not available. Please contact your administrator to run database migrations."
@@ -3067,7 +3067,7 @@ class SupabaseStore:
         try:
             resp = self._rest._request(
                 "PATCH",
-                "EFAIX_courses",
+                "Eval_courses",
                 params={"id": f"eq.{course_id}", "user_id": f"eq.{user_id}"},
                 json_body={"name": name},
                 prefer="return=representation",
@@ -3093,7 +3093,7 @@ class SupabaseStore:
         try:
             resp = self._rest._request(
                 "DELETE",
-                "EFAIX_courses",
+                "Eval_courses",
                 params={"id": f"eq.{course_id}", "user_id": f"eq.{user_id}"},
             )
             resp.raise_for_status()
@@ -3109,7 +3109,7 @@ class SupabaseStore:
             owner_name = ""
             try:
                 owner_rows = self._rest.select_where(
-                    "EFAIX_users",
+                    "Eval_users",
                     filters={"id": f"eq.{uid}"},
                     columns="full_name,email",
                     limit=1,
@@ -3125,7 +3125,7 @@ class SupabaseStore:
             page_size = 500
             while True:
                 page = self._rest.select_where(
-                    "EFAIX_tests",
+                    "Eval_tests",
                     filters={"owner_id": f"eq.{uid}"},
                     order="created_at.desc",
                     columns="*",
@@ -3179,7 +3179,7 @@ class SupabaseStore:
                 result.append(payload)
             return result
         except Exception:
-            logging.getLogger("EFAIX").error("Failed to list user tests", exc_info=True)
+            logging.getLogger("Eval").error("Failed to list user tests", exc_info=True)
             return []
 
     def list_course_quizzes(self, course_id: str, user_id: str) -> List[Dict[str, Any]]:
@@ -3187,7 +3187,7 @@ class SupabaseStore:
         try:
             resp = self._rest._request(
                 "GET",
-                "EFAIX_tests",
+                "Eval_tests",
                 params={
                     "course_id": f"eq.{course_id}",
                     "owner_id": f"eq.{user_id}",
@@ -3230,7 +3230,7 @@ class SupabaseStore:
 
         # Fallback (single-worker safe): select then conditional patch.
         rows = self._rest.select_where(
-            "EFAIX_generation_jobs",
+            "Eval_generation_jobs",
             filters={"status": "eq.queued"},
             columns="*",
             limit=1,
@@ -3244,7 +3244,7 @@ class SupabaseStore:
             return None
         try:
             self._rest.patch_where(
-                "EFAIX_generation_jobs",
+                "Eval_generation_jobs",
                 {"id": f"eq.{jid}", "status": "eq.queued"},
                 {"status": "running", "worker_id": wid, "claimed_at": _now_ts(), "updated_at": _now_ts(), "attempts": int(job.get("attempts") or 0) + 1},
             )
@@ -3259,7 +3259,7 @@ class SupabaseStore:
         if not qid:
             return []
         return self._rest.select_where(
-            "EFAIX_generation_job_files",
+            "Eval_generation_job_files",
             filters={"job_queue_id": f"eq.{qid}"},
             columns="bucket,object_key,filename,content_type,size_bytes,created_at",
             limit=200,
@@ -3272,7 +3272,7 @@ class SupabaseStore:
             return
         patch = dict(patch)
         patch.setdefault("updated_at", _now_ts())
-        self._rest.patch_where("EFAIX_generation_jobs", {"id": f"eq.{qid}"}, patch)
+        self._rest.patch_where("Eval_generation_jobs", {"id": f"eq.{qid}"}, patch)
 
     def audit(self, *, actor: Optional[str], action: str, details: Optional[Dict[str, Any]] = None) -> None:
         details_text = json.dumps(details or {}, ensure_ascii=False)
@@ -3280,10 +3280,10 @@ class SupabaseStore:
         # Audit logs are append-only, so use insert instead of upsert
         # Make audit resilient - don't fail the request if audit logging fails
         try:
-            self._rest.insert("EFAIX_audit", [row])
+            self._rest.insert("Eval_audit", [row])
         except Exception as e:
             # Log the error but don't raise - audit failures shouldn't break the app
-            logging.getLogger("EFAIX.store").warning(f"Failed to write audit log: {e}", exc_info=True)
+            logging.getLogger("Eval.store").warning(f"Failed to write audit log: {e}", exc_info=True)
         # Keep cache in sync if present.
         with self._lock:
             if self._cache is not None:

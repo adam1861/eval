@@ -4,13 +4,13 @@
 Fixed the "Failed to fetch" error that occurred when students tried to create courses in the Practice page (`/student/practice/courses`).
 
 ## Root Cause
-The `EFAIX_courses` table was created in the database but was missing from the Row Level Security (RLS) configuration. The EFAIX platform requires all core tables to have RLS enabled to ensure security, but `EFAIX_courses` was accidentally omitted when the courses feature was added.
+The `Eval_courses` table was created in the database but was missing from the Row Level Security (RLS) configuration. The Eval platform requires all core tables to have RLS enabled to ensure security, but `Eval_courses` was accidentally omitted when the courses feature was added.
 
 ## Changes Made
 
 ### 1. backend/supabase/RLS.sql
-- **Line 34**: Added `'EFAIX_courses'` to the array of protected tables
-- **Line 255**: Added `'EFAIX_courses'` to the cleanup exclusion list
+- **Line 34**: Added `'Eval_courses'` to the array of protected tables
+- **Line 255**: Added `'Eval_courses'` to the cleanup exclusion list
 
 ### 2. COURSE_CREATION_FIX.md
 - Created comprehensive documentation
@@ -24,7 +24,7 @@ The `EFAIX_courses` table was created in the database but was missing from the R
 
 ## Deployment Instructions
 
-For existing EFAIX deployments using Supabase:
+For existing Eval deployments using Supabase:
 
 1. Open the Supabase Dashboard for your project
 2. Navigate to the SQL Editor
@@ -34,7 +34,7 @@ For existing EFAIX deployments using Supabase:
 
 ## Security
 This fix maintains the existing security model:
-- The `EFAIX_courses` table is protected from direct client access
+- The `Eval_courses` table is protected from direct client access
 - Only the backend service (using service_role key) can access the table
 - All operations go through the backend API with proper validation
 
@@ -47,7 +47,7 @@ After deploying this fix, verify these features work:
 - ✓ View quizzes within a course
 
 ## Files Modified
-1. `backend/supabase/RLS.sql` - Added `EFAIX_courses` to RLS configuration
+1. `backend/supabase/RLS.sql` - Added `Eval_courses` to RLS configuration
 2. `COURSE_CREATION_FIX.md` - Detailed documentation (new file)
 3. `COURSE_CREATION_FIX_SUMMARY.md` - This summary (new file)
 
@@ -55,7 +55,7 @@ After deploying this fix, verify these features work:
 Resolves: "Create a course in practice page problem" - Issue where students encountered a "Failed to fetch" error when trying to add a course in the practice page while using the student role.
 
 ## Commits
-1. `47cc979` - Add EFAIX_courses table to RLS configuration
+1. `47cc979` - Add Eval_courses table to RLS configuration
 2. `b9882d4` - Add comprehensive documentation for course creation fix
 
 ## Next Steps

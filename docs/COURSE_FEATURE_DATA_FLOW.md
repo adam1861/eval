@@ -20,12 +20,12 @@
 │  Backend: main.py - PUT /api/auth/me                        │
 │  - Receives course_name in request body                     │
 │  - Updates user record in database                          │
-│  - Sets EFAIX_users.course_name = "Math"                  │
+│  - Sets Eval_users.course_name = "Math"                  │
 └──────────────────────────────────────────────────────────────┘
                             │
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
-│  Database: EFAIX_users table                                │
+│  Database: Eval_users table                                │
 │  ┌────────┬───────────┬──────────────┬──────┐               │
 │  │  id    │  email    │  full_name   │ ...  │               │
 │  ├────────┼───────────┼──────────────┼──────┤               │
@@ -66,7 +66,7 @@
                             │
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
-│  Database: EFAIX_assignments table                          │
+│  Database: Eval_assignments table                          │
 │  ┌──────┬─────────┬──────────┬────────────┬──────┐          │
 │  │  id  │ test_id │ class_id │ student_id │ ...  │          │
 │  ├──────┼─────────┼──────────┼────────────┼──────┤          │
@@ -100,7 +100,7 @@
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  Backend: supabase_store.py - load() ❌ BUG HERE!           │
-│  - Reads from EFAIX_assignments table                      │
+│  - Reads from Eval_assignments table                      │
 │  - ❌ Does NOT include course_name in returned data         │
 │  - Returns: {id, test_id, class_id, student_id, ...}        │
 │  - Missing: course_name field!                              │
@@ -139,7 +139,7 @@
                             ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  Backend: supabase_store.py - load() ✅ FIXED!              │
-│  - Reads from EFAIX_assignments table                      │
+│  - Reads from Eval_assignments table                      │
 │  - ✅ NOW includes course_name in returned data             │
 │  - Returns: {..., course_name: "Math"}                      │
 └──────────────────────────────────────────────────────────────┘

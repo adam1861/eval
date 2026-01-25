@@ -6,58 +6,58 @@ When students attempted to create a course in the Practice page at `/student/pra
 
 ## Root Cause
 
-The `EFAIX_courses` table was created via the database migration (`backend/supabase/schema.sql`) but was never added to the Row Level Security (RLS) configuration in `backend/supabase/RLS.sql`.
+The `Eval_courses` table was created via the database migration (`backend/supabase/schema.sql`) but was never added to the Row Level Security (RLS) configuration in `backend/supabase/RLS.sql`.
 
-The EFAIX platform uses a security model where:
+The Eval platform uses a security model where:
 - All core tables have RLS enabled
 - Direct access via anonymous or authenticated keys is blocked
 - The backend service uses the `service_role` key which bypasses RLS
 - This ensures all data access goes through the backend API with proper validation
 
-Without RLS enabled on the `EFAIX_courses` table, the Supabase client library would fail to access the table properly, causing the "Failed to fetch" error.
+Without RLS enabled on the `Eval_courses` table, the Supabase client library would fail to access the table properly, causing the "Failed to fetch" error.
 
 ## Solution
 
-Added the `EFAIX_courses` table to the RLS configuration in two places:
+Added the `Eval_courses` table to the RLS configuration in two places:
 
-### 1. Core EFAIX Tables RLS Block (Line 39)
+### 1. Core Eval Tables RLS Block (Line 39)
 ```sql
 foreach t in array array[
-  'EFAIX_config',
-  'EFAIX_users',
+  'Eval_config',
+  'Eval_users',
   -- ... other tables ...
-  'EFAIX_tests',
-  'EFAIX_courses',  -- Added here
-  'EFAIX_assignments',
+  'Eval_tests',
+  'Eval_courses',  -- Added here
+  'Eval_assignments',
   -- ... more tables ...
 ]
 ```
 
 This ensures:
-- RLS is enabled on the `EFAIX_courses` table
+- RLS is enabled on the `Eval_courses` table
 - Public access is revoked from anonymous and authenticated roles
 - Only the backend service (using `service_role` key) can access the table
 
 ### 2. Cleanup Section (Line 255)
 ```sql
 and tablename not in (
-  'EFAIX_config',
-  'EFAIX_users',
+  'Eval_config',
+  'Eval_users',
   -- ... other tables ...
-  'EFAIX_tests',
-  'EFAIX_courses',  -- Added here
-  'EFAIX_assignments',
+  'Eval_tests',
+  'Eval_courses',  -- Added here
+  'Eval_assignments',
   -- ... more tables ...
 )
 ```
 
-This prevents the cleanup script from accidentally dropping any future RLS policies on the `EFAIX_courses` table.
+This prevents the cleanup script from accidentally dropping any future RLS policies on the `Eval_courses` table.
 
 ## How to Apply This Fix
 
 ### For Existing Deployments
 
-If you're running EFAIX with a Supabase backend, you need to apply the updated RLS configuration:
+If you're running Eval with a Supabase backend, you need to apply the updated RLS configuration:
 
 1. **Open the Supabase SQL Editor**
    - Go to your Supabase project dashboard
@@ -67,10 +67,10 @@ If you're running EFAIX with a Supabase backend, you need to apply the updated R
    - Copy the contents of `backend/supabase/RLS.sql` (with the changes)
    - Paste into the SQL editor
    - Click "Run" to execute the script
-   - This will enable RLS on the `EFAIX_courses` table
+   - This will enable RLS on the `Eval_courses` table
 
 3. **Verify the Fix**
-   - Open your EFAIX application
+   - Open your Eval application
    - Log in as a student user
    - Navigate to the Practice page
    - Click "Create Course" button
@@ -107,13 +107,13 @@ The course feature uses these API endpoints in `backend/server/main.py`:
 - `GET /api/courses/{course_id}/quizzes` - List quizzes in a course
 
 ### Database Schema
-The `EFAIX_courses` table structure:
+The `Eval_courses` table structure:
 
 ```sql
-create table public.EFAIX_courses (
+create table public.Eval_courses (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  user_id uuid not null references public.EFAIX_users(id) on delete cascade,
+  user_id uuid not null references public.Eval_users(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   
@@ -138,14 +138,14 @@ These methods use the service role key to bypass RLS and ensure proper security 
 - `backend/supabase/schema.sql` - Courses table migration
 - `backend/server/main.py` - Course API endpoints
 - `backend/server/supabase_store.py` - Course database operations
-- `EFAIX_interface/src/components/student/Courses.tsx` - Frontend component
-- `EFAIX_interface/src/pages/student/CoursesPage.tsx` - Frontend page
+- `Eval_interface/src/components/student/Courses.tsx` - Frontend component
+- `Eval_interface/src/pages/student/CoursesPage.tsx` - Frontend page
 
 ## Security Considerations
 
-This fix maintains the security model of EFAIX:
+This fix maintains the security model of Eval:
 
-1. **No Direct Client Access**: The `EFAIX_courses` table cannot be accessed directly by client applications using anonymous or authenticated keys.
+1. **No Direct Client Access**: The `Eval_courses` table cannot be accessed directly by client applications using anonymous or authenticated keys.
 
 2. **Backend-Only Access**: Only the backend service (using the `service_role` key) can access the table, ensuring all operations go through proper validation.
 
@@ -155,4 +155,4 @@ This fix maintains the security model of EFAIX:
 
 ## Conclusion
 
-This fix resolves the "Failed to fetch" error by properly configuring Row Level Security for the `EFAIX_courses` table. The courses feature now works as intended, allowing students to organize their practice quizzes by creating, updating, and deleting courses through the Practice page.
+This fix resolves the "Failed to fetch" error by properly configuring Row Level Security for the `Eval_courses` table. The courses feature now works as intended, allowing students to organize their practice quizzes by creating, updating, and deleting courses through the Practice page.

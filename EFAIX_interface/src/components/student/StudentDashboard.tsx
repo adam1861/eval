@@ -116,7 +116,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
     const cta = String(action?.cta || "");
     if (cta.startsWith("resume_assignment:")) {
       if (!canUseAssigned) {
-        showToast("Assigned tests are available only for school plans.", "info");
+        showToast("Assigned tests are available only for School Basic plan.", "info");
         return;
       }
       const id = cta.split(":")[1];
@@ -133,7 +133,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
       if (concept) {
         const baseTestId = String(action?.base_test_id || action?.baseTestId || "").trim();
         localStorage.setItem(
-          "EFAIX.practice.prefill",
+          "Eval.practice.prefill",
           JSON.stringify({
             topic: concept,
             ...(baseTestId ? { base_test_id: baseTestId, title: `Practice - ${concept}`, topics: concept } : {}),

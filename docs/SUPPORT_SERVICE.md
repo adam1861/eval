@@ -1,10 +1,10 @@
 # Support Service & In-App Help Feature
 
-This document describes the Support Service feature implementation for EFAIX, providing users with in-app help and issue reporting capabilities.
+This document describes the Support Service feature implementation for Eval, providing users with in-app help and issue reporting capabilities.
 
 ## Overview
 
-The Support Service feature adds a comprehensive help and support system to EFAIX that enables:
+The Support Service feature adds a comprehensive help and support system to Eval that enables:
 
 1. **Support Page** - A dedicated page for reporting issues and getting help
 2. **Floating Help Button** - Persistent access to support from anywhere in the app
@@ -49,7 +49,7 @@ A persistent floating button in the bottom-right corner that:
 - Expands to show quick help options
 - Provides quick access to:
   - Report an Issue
-  - Ask EFAIXBot (for students)
+  - Ask EvalBot (for students)
   - Navigate to support page
 
 ### 3. Error Detection & Integration
@@ -181,8 +181,8 @@ The floating help button is available on all authenticated pages for quick acces
 ### Backend
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `EFAIX_SUPPORT_EMAIL` | Email address to send tickets to | (none - logs only) |
-| `EFAIX_SUPPORT_SALT` | Salt for hashing user IDs | `EFAIX-support-salt` |
+| `Eval_SUPPORT_EMAIL` | Email address to send tickets to | (none - logs only) |
+| `Eval_SUPPORT_SALT` | Salt for hashing user IDs | `Eval-support-salt` |
 
 ### Frontend
 | Variable | Description | Default |

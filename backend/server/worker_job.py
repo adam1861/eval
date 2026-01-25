@@ -11,7 +11,7 @@ from server.storage import default_paths, get_store
 
 
 def _parse_args(argv: Any = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Run a single EFAIX generation job in an isolated process.")
+    p = argparse.ArgumentParser(description="Run a single Eval generation job in an isolated process.")
     p.add_argument("--job-id", required=True)
     p.add_argument("--job-dir", required=True)
     p.add_argument("--test-id", required=True)

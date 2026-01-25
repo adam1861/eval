@@ -7,4 +7,4 @@ Disallow: /student/
 Disallow: /login
 Disallow: /signup
 Disallow: /signup-pro
-Sitemap: https://efaix.com/sitemap.xml
+Sitemap: https://eval.com/sitemap.xml

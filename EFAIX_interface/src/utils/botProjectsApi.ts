@@ -208,7 +208,7 @@ export async function uploadBotProjectFile(
   const formData = new FormData();
   formData.append("file", file);
 
-  const token = localStorage.getItem("EFAIX.access_token") || "";
+  const token = localStorage.getItem("Eval.access_token") || "";
   const headers: Record<string, string> = {};
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;

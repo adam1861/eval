@@ -26,7 +26,7 @@ interface ChatContext {
   files?: UploadedFile[];
 }
 
-interface EFAIXBotProps {
+interface EvalBotProps {
   initialContext?: ChatContext;
   mode?: "default" | "report" | "weakness";
   onClose?: () => void;
@@ -36,7 +36,7 @@ interface EFAIXBotProps {
 
 // Helper to get auth token for file upload
 function getAuthToken(): string {
-  return localStorage.getItem("EFAIX.access_token") || "";
+  return localStorage.getItem("Eval.access_token") || "";
 }
 
 // Component to render formatted message content with markdown support
@@ -191,13 +191,13 @@ const getGreeting = (name?: string) => {
   return `${greeting}, ${getFirstName(name)}.`;
 };
 
-export function EFAIXBot({
+export function EvalBot({
   initialContext,
   mode = "default",
   onClose,
   planLevel,
   userName,
-}: EFAIXBotProps) {
+}: EvalBotProps) {
   const { showToast } = useToast();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
@@ -223,7 +223,7 @@ export function EFAIXBot({
 
   useEffect(() => {
     // Initialize with welcome message based on mode
-    let welcomeMessage = "Hello! I'm EFAIXBot, your AI learning companion. I can help you understand course materials, explain concepts, and answer your questions.";
+    let welcomeMessage = "Hello! I'm EvalBot, your AI learning companion. I can help you understand course materials, explain concepts, and answer your questions.";
     
     if (mode === "report" && initialContext?.reportData) {
       welcomeMessage = `I'm ready to help you understand your performance on "${initialContext.reportData.title || "this test"}". You can ask me questions like:\n\n• "Why is my answer incorrect?"\n• "Why is the provided answer correct?"\n• "Explain this concept in more depth"\n• "What should I study to avoid this mistake next time?"`;

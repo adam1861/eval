@@ -115,12 +115,12 @@ git push origin main
 ### Debug
 1. Check if teacher's course_name is saved:
    ```sql
-   SELECT id, email, course_name FROM EFAIX_users WHERE email = 'teacher10@gmail.com';
+   SELECT id, email, course_name FROM Eval_users WHERE email = 'teacher10@gmail.com';
    ```
 
 2. Check if assignments have course_name:
    ```sql
-   SELECT id, test_id, student_id, course_name FROM EFAIX_assignments LIMIT 10;
+   SELECT id, test_id, student_id, course_name FROM Eval_assignments LIMIT 10;
    ```
 
 3. Check API response:

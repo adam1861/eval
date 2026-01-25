@@ -16,10 +16,10 @@ icodex_interface/node_modules/
 icodex_interface/.runtime/
 icodex_interface/build/
 icodex_interface/dist/
-EFAIX_interface/node_modules/
-EFAIX_interface/.runtime/
-EFAIX_interface/build/
-EFAIX_interface/dist/
+Eval_interface/node_modules/
+Eval_interface/.runtime/
+Eval_interface/build/
+Eval_interface/dist/
 *.log
 
 # Runtime artifacts

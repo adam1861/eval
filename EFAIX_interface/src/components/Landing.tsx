@@ -76,13 +76,17 @@ function AnimatedNetwork({ className }: { className?: string }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dotCount = 60;
-    const connectionDistance = 160;
-    const maxSpeed = 100;
-    const targetFps = 45;
+    const dotCount = 46;
+    const connectionDistance = 150;
+    const jitter = 10;
+    const targetFps = 50;
+    const driftSpeed = 0.0007;
     let lastFrameTime = 0;
     let animationFrameId: number | null = null;
-    let dots: Array<{ x: number; y: number; vx: number; vy: number; r: number }> = [];
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let dpr = window.devicePixelRatio || 1;
+    let dots: Array<{ x: number; y: number; baseX: number; baseY: number; phaseX: number; phaseY: number; r: number }> = [];
 
     const updateSize = () => {
       if (!canvas.parentElement) return false;
@@ -92,8 +96,12 @@ function AnimatedNetwork({ className }: { className?: string }) {
       const h = Math.floor(rect.height);
       
       if (w > 0 && h > 0) {
-        canvas.width = w;
-        canvas.height = h;
+        dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvasWidth = w;
+        canvasHeight = h;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         return true;
       }
       return false;
@@ -103,11 +111,13 @@ function AnimatedNetwork({ className }: { className?: string }) {
       dots = [];
       for (let i = 0; i < dotCount; i++) {
         dots.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * maxSpeed * 2,
-          vy: (Math.random() - 0.5) * maxSpeed * 2,
-          r: 1.8 + Math.random() * 1.6,
+          x: Math.random() * canvasWidth,
+          y: Math.random() * canvasHeight,
+          baseX: Math.random() * canvasWidth,
+          baseY: Math.random() * canvasHeight,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          r: 1.6 + Math.random() * 1.6,
         });
       }
     };
@@ -119,13 +129,12 @@ function AnimatedNetwork({ className }: { className?: string }) {
       }
       lastFrameTime = time;
 
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
       for (let i = 0; i < dots.length; i++) {
         const dot = dots[i];
-        dot.x += dot.vx;
-        dot.y += dot.vy;
-
-        dot.x = Math.max(0, Math.min(canvas.width, dot.x));
-        dot.y = Math.max(0, Math.min(canvas.height, dot.y));
+        dot.x = dot.baseX + Math.sin(time * driftSpeed + dot.phaseX) * jitter;
+        dot.y = dot.baseY + Math.cos(time * driftSpeed + dot.phaseY) * jitter;
       }
 
       ctx.lineWidth = 1;
@@ -138,7 +147,7 @@ function AnimatedNetwork({ className }: { className?: string }) {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            const alpha = 0.28 * (1 - distance / connectionDistance);
+            const alpha = 0.22 * (1 - distance / connectionDistance);
             ctx.beginPath();
             ctx.moveTo(dot.x, dot.y);
             ctx.lineTo(otherDot.x, otherDot.y);
@@ -327,7 +336,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
   };
 
   const navItems = [
-    { label: "What is EFAIX", id: "what-is-EFAIX" },
+    { label: "What is Eval", id: "what-is-Eval" },
     { label: "Modules", id: "modules" },
     { label: "Use Cases", id: "use-cases" },
     { label: "Pricing", id: "pricing" },
@@ -373,7 +382,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               onClick={() => scrollToSection("top")}
               aria-label="Go to top"
             >
-              <img src="/logo.svg" alt="EFAIX logo" className="h-8 w-auto" />
+              <img src="/logo.svg" alt="Eval logo" className="h-8 w-auto" />
             </button>
 
             <nav className="hidden md:flex items-center gap-1">
@@ -463,7 +472,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               </h1>
 
               <p className="text-lg sm:text-xl text-[#64748B] leading-relaxed mb-14 max-w-2xl">
-                EFAIX is an AI-powered educational platform, built for universities, that helps educators transform PDFs, slides, and documents into intelligent assessments, personalized practice, and deep learning insights.
+                Eval is an AI-powered educational platform, built for universities, that helps educators transform PDFs, slides, and documents into intelligent assessments, personalized practice, and deep learning insights.
               </p>
 
               <button
@@ -483,7 +492,10 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               className="relative hidden lg:block w-full"
               style={{ height: '500px' }}
             >
-              <div className="absolute inset-0 rounded-2xl overflow-hidden" style={{ background: 'transparent' }}>
+              <div
+                className="absolute inset-0 rounded-2xl overflow-hidden border border-[#D7E3F4] shadow-[0_20px_60px_rgba(15,23,42,0.08)]"
+                style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(226,236,250,0.55) 100%)' }}
+              >
                 <div
                   className="absolute inset-0"
                   style={{ animation: 'float 30s ease-in-out infinite', willChange: 'transform' }}
@@ -495,8 +507,8 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
           </div>
         </section>
 
-        {/* 2. What is EFAIX? */}
-        <section id="what-is-EFAIX" className="relative py-20 sm:py-24 lg:py-32" style={{ background: 'var(--surface-section-alt)' }}>
+        {/* 2. What is Eval? */}
+        <section id="what-is-Eval" className="relative py-20 sm:py-24 lg:py-32" style={{ background: 'var(--surface-section-alt)' }}>
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#1E293B]/8 to-transparent" />
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <SectionEdgeOrbs />
@@ -517,17 +529,17 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
           <motion.div {...sectionReveal} className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="mb-6">
-                What is <span className="text-[#1865c1]">EFAIX</span>?
+                What is <span className="text-[#1865c1]">Eval</span>?
               </h2>
               <div className="max-w-3xl mx-auto space-y-6 text-lg text-[#64748B] leading-relaxed">
                 <p>
-                  EFAIX is an AI-powered educational platform designed to transform how educators create assessments and how students learn. We bridge the gap between course materials and meaningful learning outcomes.
+                  Eval is an AI-powered educational platform designed to transform how educators create assessments and how students learn. We bridge the gap between course materials and meaningful learning outcomes.
                 </p>
                 <p>
-                  Traditional assessment creation is time-consuming and often fails to measure deep understanding. EFAIX uses advanced AI to analyze course content, generate pedagogically-aligned quizzes, and provide real-time insights into student mastery at the concept level.
+                  Traditional assessment creation is time-consuming and often fails to measure deep understanding. Eval uses advanced AI to analyze course content, generate pedagogically-aligned quizzes, and provide real-time insights into student mastery at the concept level.
                 </p>
                 <p>
-                  Built specifically for universities and modern classrooms, EFAIX ensures educators remain in control while leveraging AI to scale assessment creation, personalize student practice, and unlock insights that traditional methods cannot provide.
+                  Built specifically for universities and modern classrooms, Eval ensures educators remain in control while leveraging AI to scale assessment creation, personalize student practice, and unlock insights that traditional methods cannot provide.
                 </p>
               </div>
             </div>
@@ -557,7 +569,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Platform <span className="text-[#1865c1]">Modules</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                EFAIX is built on three core pillars that work together to transform assessment and learning.
+                Eval is built on three core pillars that work together to transform assessment and learning.
               </p>
             </div>
 
@@ -566,7 +578,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 {
                   icon: Wand2,
                   title: "Quiz Studio",
-                  description: "AI-powered quiz generation from course materials. Upload PDFs, slides, or documents, and EFAIX creates pedagogically-aligned questions aligned with Bloom's taxonomy.",
+                  description: "AI-powered quiz generation from course materials. Upload PDFs, slides, or documents, and Eval creates pedagogically-aligned questions aligned with Bloom's taxonomy.",
                 },
                 {
                   icon: BookOpen,
@@ -641,7 +653,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                     Traditional assessment creation is a bottleneck. Writing quality questions takes hours. Repetitive quizzes don't measure understanding. Educators have no visibility into student weaknesses at the concept level.
                   </p>
                   <p>
-                    EFAIX exists to change this. We believe that assessment should be insightful, not just evaluative. Learning should be personalized, not one-size-fits-all. And educators should have tools that amplify their expertise, not replace it.
+                    Eval exists to change this. We believe that assessment should be insightful, not just evaluative. Learning should be personalized, not one-size-fits-all. And educators should have tools that amplify their expertise, not replace it.
                   </p>
                   <p>
                     Our vision is to align AI innovation with pedagogical seriousness — creating a platform where educators stay in control while leveraging AI to scale assessment creation and unlock deep learning insights.
@@ -654,13 +666,13 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                   {
                     name: "Adam Lachkar",
                     role: "CEO & Co-Founder",
-                    description: "Leading EFAIX's vision to transform assessment and learning through AI-powered education technology.",
+                    description: "Leading Eval's vision to transform assessment and learning through AI-powered education technology.",
                     image: "/adam.png",
                   },
                   {
                     name: "Ayoub En-nadif",
                     role: "Vice-CEO & Co-Founder",
-                    description: "Driving EFAIX's product development and institutional partnerships in higher education.",
+                    description: "Driving Eval's product development and institutional partnerships in higher education.",
                     image: "/ayoub.jpg",
                   },
                 ].map((leader, idx) => (
@@ -696,7 +708,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Use <span className="text-[#1865c1]">Cases</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                EFAIX adapts to different academic disciplines and learning contexts.
+                Eval adapts to different academic disciplines and learning contexts.
               </p>
             </div>
 
@@ -766,7 +778,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 Example <span className="text-[#1865c1]">Workflows</span>
               </h2>
               <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                See how EFAIX transforms assessment creation and learning analytics.
+                See how Eval transforms assessment creation and learning analytics.
               </p>
             </div>
 
@@ -778,7 +790,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 },
                 {
                   title: "Identify Misconceptions by Concept",
-                  steps: ["Students complete assessments", "EFAIX tracks concept mastery", "Identify knowledge gaps", "Generate personalized recommendations"],
+                  steps: ["Students complete assessments", "Eval tracks concept mastery", "Identify knowledge gaps", "Generate personalized recommendations"],
                 },
                 {
                   title: "Personalized Remediation Paths",
@@ -866,7 +878,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                     "Basic reports",
                     "Limited quiz generation",
                     "Limited support access",
-                    "Limited EFAIXBot access",
+                    "Limited EvalBot access",
                   ],
                   cta: "Start free",
                   variant: "primary" as const,
@@ -880,7 +892,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                     "Everything in Free",
                     "Full quiz studio",
                     "Advanced analytics",
-                    "Full EFAIXBot access",
+                    "Full EvalBot access",
                     "Priority support",
                   ],
                   cta: "Start Pro",
@@ -997,7 +1009,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               {/* Logo */}
               <div className="md:col-span-1">
                 <div className="flex items-center mb-10">
-                  <img src="/logo.svg" alt="EFAIX logo" className="h-8 w-auto" />
+                  <img src="/logo.svg" alt="Eval logo" className="h-8 w-auto" />
                 </div>
                 <p className="text-sm text-white/70 leading-relaxed">
                   AI-powered assessment workflows with governance, integrity, and analytics for modern education.
@@ -1027,7 +1039,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                   <button onClick={() => scrollToSection("top")} className="block text-left text-white hover:text-white/80 transition-colors">
                     Home
                   </button>
-                  <button onClick={() => onNavClick("what-is-EFAIX")} className="block text-left text-white hover:text-white/80 transition-colors">
+                  <button onClick={() => onNavClick("what-is-Eval")} className="block text-left text-white hover:text-white/80 transition-colors">
                     About
                   </button>
                   <button onClick={() => onNavClick("contact")} className="block text-left text-white hover:text-white/80 transition-colors">
@@ -1061,7 +1073,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
                 </div>
                 <div className="flex items-center gap-4">
                   <a
-                    href="https://www.linkedin.com/company/EFAIX-model/"
+                    href="https://www.linkedin.com/company/Eval-model/"
                     className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
                     style={{ background: '#1865c1' }}
                     aria-label="LinkedIn"
@@ -1111,7 +1123,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
       <Modal
         isOpen={salesOpen}
         onClose={closeSalesModal}
-        title="Contact us about school plans"
+        title="Contact us about School Basic plan"
         description="Tell us about your institution and we will follow up quickly."
         size="lg"
       >

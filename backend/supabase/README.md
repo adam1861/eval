@@ -1,6 +1,6 @@
-# EFAIX Supabase SQL Scripts
+# Eval Supabase SQL Scripts
 
-This directory contains the complete SQL setup for the EFAIX database in Supabase (PostgreSQL).
+This directory contains the complete SQL setup for the Eval database in Supabase (PostgreSQL).
 
 ## Files
 
@@ -10,7 +10,7 @@ There are only **2 SQL files** you need:
 **Run this first** when setting up a new Supabase project.
 
 This comprehensive script includes:
-- **Core EFAIX tables**: Users, classes, tests, assignments, quiz sessions, responses
+- **Core Eval tables**: Users, classes, tests, assignments, quiz sessions, responses
 - **Support system tables**: Tickets, responses, activity tracking
 - **Memory agent tables**: Events, concept state, misconceptions, session summaries, preferences
 - **Enums**: All type definitions (user_role, test_kind, test_status, etc.)
@@ -41,7 +41,7 @@ This comprehensive script includes:
 **Run this after `schema.sql`** to enable security policies.
 
 This consolidated script includes:
-- **Core EFAIX RLS**: Blocks direct client access (backend uses service_role which bypasses RLS)
+- **Core Eval RLS**: Blocks direct client access (backend uses service_role which bypasses RLS)
 - **Support system RLS**: Users can access own tickets; superadmins can access all
 - **Memory agent RLS**: Blocks direct client access (backend-only tables)
 - **Cleanup logic**: Automatically removes obsolete RLS policies (with graceful permission handling)
@@ -49,7 +49,7 @@ This consolidated script includes:
 **Apply in**: Supabase SQL Editor with postgres role
 
 **What it does**:
-- Enables Row Level Security on all EFAIX tables
+- Enables Row Level Security on all Eval tables
 - Revokes direct access from `anon` and `authenticated` roles
 - Creates policies for support system (user + superadmin access)
 - Removes policies on obsolete tables/buckets
@@ -97,8 +97,8 @@ All scripts are:
 
 The `schema.sql` script adds the ability for students to organize practice quizzes into courses:
 
-- Creates `EFAIX_courses` table for course management
-- Adds `course_id` column to `EFAIX_tests` table
+- Creates `Eval_courses` table for course management
+- Adds `course_id` column to `Eval_tests` table
 - Creates indexes for efficient course/quiz queries
 
 **IMPORTANT**: After running `schema.sql`, you **must** run `RLS.sql` to enable Row Level Security on the courses table. Without RLS, API calls to `/api/courses` will fail with "Failed to fetch" errors.
@@ -106,7 +106,7 @@ The `schema.sql` script adds the ability for students to organize practice quizz
 ### Troubleshooting Courses Feature
 
 **"Failed to fetch" error on `/api/courses` endpoints:**
-- **Cause**: RLS not configured on `EFAIX_courses` table
+- **Cause**: RLS not configured on `Eval_courses` table
 - **Solution**: Run `RLS.sql` in Supabase SQL Editor, then restart backend service
 - **Verification**: Check backend logs for specific error messages
 
@@ -123,7 +123,7 @@ See `COURSE_FEATURE_DEPLOYMENT_GUIDE.md` in the repository root for detailed tro
 
 ### Data Retention (Free Tier Storage Management)
 
-The `schema.sql` file includes an optional data retention function `EFAIX_purge_old_data()` that helps manage database growth:
+The `schema.sql` file includes an optional data retention function `Eval_purge_old_data()` that helps manage database growth:
 
 - Purges audit logs older than 90 days (configurable)
 - Purges quiz responses older than 365 days (configurable)
@@ -132,18 +132,18 @@ The `schema.sql` file includes an optional data retention function `EFAIX_purge_
 **Manual execution**:
 ```sql
 -- Purge data older than defaults (90 days for audit, 365 days for responses)
-select public.EFAIX_purge_old_data();
+select public.Eval_purge_old_data();
 
 -- Custom retention periods
-select public.EFAIX_purge_old_data(30, 180, 5000); -- 30 days audit, 180 days responses
+select public.Eval_purge_old_data(30, 180, 5000); -- 30 days audit, 180 days responses
 ```
 
 **Automated execution** (requires pg_cron extension):
 ```sql
 select cron.schedule(
-  'EFAIX_purge_old_data_daily',
+  'Eval_purge_old_data_daily',
   '0 3 * * *', -- 03:00 UTC daily
-  $$select public.EFAIX_purge_old_data(90, 365, 5000);$$
+  $$select public.Eval_purge_old_data(90, 365, 5000);$$
 );
 ```
 
@@ -152,7 +152,7 @@ select cron.schedule(
 After running `schema.sql`, you may need to manually create the main storage bucket:
 
 1. Go to Supabase Dashboard → Storage
-2. Create a new bucket named **`EFAIX-artifacts`**
+2. Create a new bucket named **`Eval-artifacts`**
 3. Set to **Private** (not public)
 4. Configure allowed MIME types:
    - `application/pdf`
@@ -184,7 +184,7 @@ After running `schema.sql`, verify the setup:
 SELECT table_name 
 FROM information_schema.tables 
 WHERE table_schema = 'public' 
-  AND table_name LIKE 'EFAIX_%'
+  AND table_name LIKE 'Eval_%'
 ORDER BY table_name;
 
 -- Check enums were created
@@ -199,7 +199,7 @@ ORDER BY typname;
 SELECT routine_name 
 FROM information_schema.routines 
 WHERE routine_schema = 'public' 
-  AND routine_name LIKE 'EFAIX_%'
+  AND routine_name LIKE 'Eval_%'
 ORDER BY routine_name;
 ```
 
@@ -210,14 +210,14 @@ After running `RLS.sql`, verify RLS is enabled:
 SELECT tablename, rowsecurity 
 FROM pg_tables 
 WHERE schemaname = 'public' 
-  AND tablename LIKE 'EFAIX_%'
+  AND tablename LIKE 'Eval_%'
 ORDER BY tablename;
 
 -- Check policies were created
 SELECT schemaname, tablename, policyname 
 FROM pg_policies 
 WHERE schemaname = 'public' 
-  AND tablename LIKE 'EFAIX_%'
+  AND tablename LIKE 'Eval_%'
 ORDER BY tablename, policyname;
 ```
 

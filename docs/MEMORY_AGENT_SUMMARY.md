@@ -2,19 +2,19 @@
 
 ## Overview
 
-This document summarizes the implementation of the Memory Agent for personalized student tutoring in the EFAIX platform. The Memory Agent continuously captures learning signals for each student and transforms them into actionable, real-time tutoring guidance and improved quiz generation.
+This document summarizes the implementation of the Memory Agent for personalized student tutoring in the Eval platform. The Memory Agent continuously captures learning signals for each student and transforms them into actionable, real-time tutoring guidance and improved quiz generation.
 
 ## Files Changed/Created
 
 ### New Files
 
 1. **`backend/supabase/schema.sql`** (consolidated)
-   - SQL schema for all EFAIX tables including Memory Agent tables
+   - SQL schema for all Eval tables including Memory Agent tables
    - Implements event-sourcing pattern with raw event log
    - Derived state tables for fast queries
 
 2. **`backend/supabase/RLS.sql`** (consolidated)
-   - Row Level Security policies for all EFAIX tables including Memory Agent
+   - Row Level Security policies for all Eval tables including Memory Agent
    - Ensures proper access control
 
 3. **`backend/server/memory_agent.py`**
@@ -172,31 +172,31 @@ This document summarizes the implementation of the Memory Agent for personalized
 
 ### Tables Created
 
-1. **`EFAIX_memory_events`** - Raw event log (append-only)
+1. **`Eval_memory_events`** - Raw event log (append-only)
    - `id`, `student_id`, `event_type`, `ts`, `payload` (JSONB)
    - Indexes on student_id, event_type, session_id
 
-2. **`EFAIX_student_concept_state`** - Per-concept mastery state
+2. **`Eval_student_concept_state`** - Per-concept mastery state
    - `mastery_estimate`, `confidence_lower`, `confidence_upper`
    - `attempts`, `correct_count`, `incorrect_count`
    - `last_seen`, `decay_factor`, `error_patterns`
 
-3. **`EFAIX_student_misconceptions`** - Detected misconceptions
+3. **`Eval_student_misconceptions`** - Detected misconceptions
    - `concept`, `misconception_type`, `description`
    - `evidence_count`, `severity`, `resolved`
 
-4. **`EFAIX_student_session_summaries`** - Compressed session records
+4. **`Eval_student_session_summaries`** - Compressed session records
    - `duration_seconds`, `question_count`, `score_percent`
    - `main_weaknesses`, `main_strengths`, `recommended_followup`
 
-5. **`EFAIX_student_preferences`** - Learning preferences
+5. **`Eval_student_preferences`** - Learning preferences
    - `difficulty_tolerance`, `pacing_preference`
    - `daily_goal_minutes`, `focus_topics`
 
-6. **`EFAIX_student_action_plans`** - Cached action plans
+6. **`Eval_student_action_plans`** - Cached action plans
    - `actions`, `priority_concepts`, `estimated_duration_minutes`
 
-7. **`EFAIX_memory_reflections`** - Reflection job tracking
+7. **`Eval_memory_reflections`** - Reflection job tracking
 
 ---
 
@@ -284,11 +284,11 @@ The implementation supports the five memory layers from the plan:
    - Real-time state during quiz sessions
 
 2. **Episodic Memory** (session summaries)
-   - `EFAIX_student_session_summaries` table
+   - `Eval_student_session_summaries` table
    - Generated via `/api/memory/reflect` endpoint
 
 3. **Semantic Memory** (knowledge state)
-   - `EFAIX_student_concept_state` table
+   - `Eval_student_concept_state` table
    - Concept mastery estimates and confidence bounds
 
 4. **Procedural Memory** (learning strategies)
@@ -296,7 +296,7 @@ The implementation supports the five memory layers from the plan:
    - What interventions helped the student
 
 5. **Preference Memory** (personalization)
-   - `EFAIX_student_preferences` table
+   - `Eval_student_preferences` table
    - Student-editable settings
 
 ---
@@ -353,9 +353,9 @@ The implementation supports the five memory layers from the plan:
 
 ### Environment Variables (Future)
 ```env
-EFAIX_MEMORY_ENABLED=1           # Enable memory agent
-EFAIX_MEMORY_DECAY_DAYS=30       # Max decay period
-EFAIX_MEMORY_REFLECTION_ASYNC=1  # Async reflection jobs
+Eval_MEMORY_ENABLED=1           # Enable memory agent
+Eval_MEMORY_DECAY_DAYS=30       # Max decay period
+Eval_MEMORY_REFLECTION_ASYNC=1  # Async reflection jobs
 ```
 
 ---

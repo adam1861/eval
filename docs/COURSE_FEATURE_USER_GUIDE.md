@@ -200,8 +200,8 @@ Main Practice Page (/student/practice)
 ## Technical Details (for developers)
 
 ### Database Schema
-- `EFAIX_courses` table: Stores course information
-- `EFAIX_tests.course_id` column: Links quizzes to courses (nullable)
+- `Eval_courses` table: Stores course information
+- `Eval_tests.course_id` column: Links quizzes to courses (nullable)
 
 ### API Endpoints
 - `GET /api/courses` - List user's courses

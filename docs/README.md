@@ -1,8 +1,8 @@
-﻿# EFAIX
+﻿# Eval
 
 This repo contains:
-- `backend/`: Python backend (EFAIX model pipeline + API server)
-- `EFAIX_interface/`: React/Vite frontend
+- `backend/`: Python backend (Eval model pipeline + API server)
+- `Eval_interface/`: React/Vite frontend
 
 ## Run locally (Windows CMD)
 
@@ -16,7 +16,7 @@ Create `.env` in the repo root (do not commit it). Example keys are in `.env.exa
 
 If you want Supabase persistence:
 1) Apply `backend/supabase/schema.sql` in the Supabase SQL editor.
-2) Create the `EFAIX-artifacts` storage bucket in Supabase Dashboard → Storage (see `docs/SUPABASE_STORAGE_SETUP.md`).
+2) Create the `Eval-artifacts` storage bucket in Supabase Dashboard → Storage (see `docs/SUPABASE_STORAGE_SETUP.md`).
 3) Put `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`.
 4) Optional (recommended): apply `backend/supabase/RLS.sql` to enable RLS and remove “UNRESTRICTED” warnings in the Supabase UI.
 
@@ -51,7 +51,7 @@ Open:
 
 ### 3) Frontend (Vite)
 Open a second **CMD** window, from repo root:
-1) `cd EFAIX_interface`
+1) `cd Eval_interface`
 2) `npm install`
 3) `npm run dev -- --host 0.0.0.0 --port 3000`
 
@@ -75,8 +75,8 @@ If you created the venv from WSL, it may contain symlinks that Windows Git can�
 ## Deploy on Render (Split: Static Frontend + Web Service Backend)
 
 Target URLs:
-- Frontend: `https://EFAIX-frontend.onrender.com`
-- Backend: `https://EFAIX-backend.onrender.com`
+- Frontend: `https://Eval-frontend.onrender.com`
+- Backend: `https://Eval-backend.onrender.com`
 
 This repo includes `render.yaml` to create both services.
 
@@ -91,42 +91,42 @@ Set Environment Variables (Render dashboard → Environment):
 - `SUPABASE_URL`
 - `SUPABASE_PUBLISHABLE_KEY` (publishable/anon key)
 - `SUPABASE_SERVICE_ROLE_KEY` (server-only; never put this in the frontend)
-- `EFAIX_STORAGE_BUCKET=EFAIX-artifacts` (must create this bucket in Supabase → Storage → Create bucket with "Public bucket" enabled; see `docs/SUPABASE_STORAGE_SETUP.md` for details)
+- `Eval_STORAGE_BUCKET=Eval-artifacts` (must create this bucket in Supabase → Storage → Create bucket with "Public bucket" enabled; see `docs/SUPABASE_STORAGE_SETUP.md` for details)
 - Optional: `CEREBRAS_API_KEY`
-- `EFAIX_CORS_ORIGINS=https://EFAIX-frontend.onrender.com,http://localhost:3000`
-- `EFAIX_COOKIE_SECURE=true`
-- `EFAIX_COOKIE_SAMESITE=none`
+- `Eval_CORS_ORIGINS=https://Eval-frontend.onrender.com,http://localhost:3000`
+- `Eval_COOKIE_SECURE=true`
+- `Eval_COOKIE_SAMESITE=none`
 
 After deploy, verify backend is up:
-- `https://EFAIX-backend.onrender.com/` should return JSON with `"ok": true`
-- `https://EFAIX-backend.onrender.com/api/system/meta` should show `"auth_backend": "supabase"` and `supabase_*_configured: true`
+- `https://Eval-backend.onrender.com/` should return JSON with `"ok": true`
+- `https://Eval-backend.onrender.com/api/system/meta` should show `"auth_backend": "supabase"` and `supabase_*_configured: true`
 
 ### 2) Create the Frontend (Render Static Site)
 In Render:
 1) New → **Static Site** → connect the same GitHub repo.
-2) Set **Root Directory** to `EFAIX_interface`.
+2) Set **Root Directory** to `Eval_interface`.
 3) Build Command: `npm ci && npm run build`
 4) Publish Directory: `build`
 
 Set Environment Variables (Render dashboard → Environment):
-- `VITE_API_BASE_URL=https://EFAIX-backend.onrender.com`
+- `VITE_API_BASE_URL=https://Eval-backend.onrender.com`
 
 After deploy, open:
-- `https://EFAIX-frontend.onrender.com`
+- `https://Eval-frontend.onrender.com`
 
 ### 3) Supabase Auth settings (Google + Email)
 In Supabase Dashboard:
 1) Authentication → Providers: enable **Email** and **Google**.
 2) Authentication → URL Configuration:
-   - Site URL: `https://EFAIX-frontend.onrender.com`
+   - Site URL: `https://Eval-frontend.onrender.com`
    - Redirect URLs: add:
-     - `https://EFAIX-frontend.onrender.com/`
+     - `https://Eval-frontend.onrender.com/`
      - `http://localhost:3000/` (for local dev)
 
 ### 4) Quick end-to-end check
 1) Open the frontend and sign in (email or Google).
 2) In browser DevTools → Network:
-   - Requests should go to `https://EFAIX-backend.onrender.com/api/...`
+   - Requests should go to `https://Eval-backend.onrender.com/api/...`
    - Requests should include `Authorization: Bearer ...`
 3) Generate a quiz and confirm records are being written in Supabase tables.
 

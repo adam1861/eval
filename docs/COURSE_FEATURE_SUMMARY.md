@@ -6,9 +6,9 @@ This feature allows teachers to specify course names in their profiles and enabl
 ## Changes Made
 
 ### 1. Database Schema (schema.sql)
-- Added `course_name` field to `EFAIX_users` table (for teacher profiles)
-- Added `course_name` field to `EFAIX_class_teachers` table (teacher-class relationship)
-- Added `course_name` field to `EFAIX_tests` table (test metadata)
+- Added `course_name` field to `Eval_users` table (for teacher profiles)
+- Added `course_name` field to `Eval_class_teachers` table (teacher-class relationship)
+- Added `course_name` field to `Eval_tests` table (test metadata)
 - Added indexes for efficient course lookups
 
 ### 2. Backend API (server/main.py)

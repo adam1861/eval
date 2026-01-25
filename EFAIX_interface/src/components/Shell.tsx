@@ -153,7 +153,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       if (segment === "practice") return sub === "courses" ? "courses" : "tests";
       if (segment === "quiz") return "tests";
       if (segment === "reports") return "reports";
-      if (segment === "weaknesses" || segment === "EFAIXbot") return "progress";
+      if (segment === "weaknesses" || segment === "Evalbot") return "progress";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
       return "dashboard";
@@ -195,7 +195,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     if (!resolvedActiveNav) return;
     prefetchFor(resolvedActiveNav);
 
-    const storageKey = `EFAIX.prefetchDone.${role}`;
+    const storageKey = `Eval.prefetchDone.${role}`;
     try {
       if (sessionStorage.getItem(storageKey) === "1") return;
     } catch {}
@@ -302,16 +302,16 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   };
 
   return (
-    <div className="efaix-shell min-h-screen flex flex-col bg-[var(--efaix-surface)]">
-      <div className="h-[3px] w-full bg-[var(--efaix-line-top)]" />
+    <div className="eval-shell min-h-screen flex flex-col bg-[var(--eval-surface)]">
+      <div className="h-[3px] w-full bg-[var(--eval-line-top)]" />
       <motion.header
         initial={{ y: -12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="bg-[var(--efaix-surface)]"
+        className="bg-[var(--eval-surface)]"
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-2">
           <div className="flex items-center gap-4">
-            <img src="/logo.svg" alt="EFAIX" className="w-auto" style={{ height: "50px" }} />
+            <img src="/logo.svg" alt="Eval" className="w-auto" style={{ height: "50px" }} />
 
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 min-w-max">
@@ -319,8 +319,8 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                   const isActive = resolvedActiveNav === item.id;
                   const activeStyle = isActive
                     ? {
-                        backgroundColor: "var(--efaix-blue-soft)",
-                        color: "var(--efaix-blue)",
+                        backgroundColor: "var(--eval-blue-soft)",
+                        color: "var(--eval-blue)",
                       }
                     : undefined;
                   return (
@@ -333,7 +333,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       onFocus={() => prefetchFor(item.id)}
                       style={activeStyle}
                       className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                        isActive ? "" : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
+                        isActive ? "" : "text-[var(--eval-slate)] hover:bg-[#edf2ff]"
                       }`}
                     >
                       {item.label}
@@ -353,7 +353,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                   aria-haspopup="menu"
                 >
                   <div
-                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--efaix-blue-soft)] flex items-center justify-center text-lg font-semibold text-[var(--efaix-blue)]"
+                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--eval-blue-soft)] flex items-center justify-center text-lg font-semibold text-[var(--eval-blue)]"
                     style={{
                       backgroundImage: userPhotoUrl && !avatarError ? undefined : "linear-gradient(135deg, #1f5ed7, #3f7cf0)",
                     }}
@@ -385,7 +385,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                         <div>
                           <p className="text-sm font-semibold text-[#0f172a]">{userName}</p>
                         </div>
-                        <span className="px-3 py-1 rounded-xl text-xs font-semibold text-white bg-[var(--efaix-badge)]">
+                        <span className="px-3 py-1 rounded-xl text-xs font-semibold text-white bg-[var(--eval-badge)]">
                           {role === "superadmin" ? "Superadmin" : role.charAt(0).toUpperCase() + role.slice(1)}
                         </span>
                       </div>
@@ -416,7 +416,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                           setMenuOpen(false);
                           handleMenuAction("logout");
                         }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--efaix-badge)] hover:bg-[#fff1f1] transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--eval-badge)] hover:bg-[#fff1f1] transition-colors"
                       >
                         <LogOut size={18} />
                         Log out
@@ -434,8 +434,8 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                 const isActive = resolvedActiveNav === item.id;
                 const activeStyle = isActive
                   ? {
-                      backgroundColor: "var(--efaix-blue-soft)",
-                      color: "var(--efaix-blue)",
+                      backgroundColor: "var(--eval-blue-soft)",
+                      color: "var(--eval-blue)",
                     }
                   : undefined;
                 return (
@@ -446,7 +446,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                     onPointerDown={() => prefetchFor(item.id)}
                     style={activeStyle}
                     className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                      isActive ? "" : "text-[var(--efaix-slate)] hover:bg-[#edf2ff]"
+                      isActive ? "" : "text-[var(--eval-slate)] hover:bg-[#edf2ff]"
                     }`}
                   >
                     {item.label}
@@ -459,7 +459,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
         <div style={{ height: "4px", backgroundColor: "#1f5ed7" }} aria-hidden="true" />
       </motion.header>
 
-      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[var(--efaix-surface)]">
+      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[var(--eval-surface)]">
         <div className="max-w-7xl mx-auto">{children}</div>
       </main>
     </div>

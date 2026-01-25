@@ -24,12 +24,12 @@ The courses feature is **fully implemented** in the code but needs a **database 
 
 ### Step 3: Restart Backend Service
 1. Go to your Render.com dashboard
-2. Open the **EFAIX-backend** service
+2. Open the **Eval-backend** service
 3. Click **Manual Deploy** → **Clear build cache & deploy**
 4. Wait for deployment to complete (2-3 minutes)
 
 ### Step 4: Test the Fix
-1. Open https://EFAIX.academy (or your domain)
+1. Open https://Eval.academy (or your domain)
 2. Log in as a student
 3. Go to **Practice** page
 4. Click **"Organize by Course"** button
@@ -40,11 +40,11 @@ The courses feature is **fully implemented** in the code but needs a **database 
 
 ## Why This Happens
 
-The course organization feature requires a database table called `EFAIX_courses`. This table has been created in your database via the migration script, but it's missing **Row Level Security (RLS)** configuration.
+The course organization feature requires a database table called `Eval_courses`. This table has been created in your database via the migration script, but it's missing **Row Level Security (RLS)** configuration.
 
 Without RLS enabled, the Supabase API blocks access to the table, causing the "Failed to fetch" error.
 
-Running `backend/supabase/RLS.sql` enables RLS on all EFAIX tables (including `EFAIX_courses`), which allows the backend to access the table properly.
+Running `backend/supabase/RLS.sql` enables RLS on all Eval tables (including `Eval_courses`), which allows the backend to access the table properly.
 
 ---
 
@@ -70,7 +70,7 @@ After following the steps above, verify everything is working:
 
 ### ✅ Check 4: Backend Logs Show No Errors
 - Check Render.com logs for your backend service
-- Should see no "403 Forbidden" or "401 Unauthorized" errors related to `EFAIX_courses`
+- Should see no "403 Forbidden" or "401 Unauthorized" errors related to `Eval_courses`
 
 ---
 
@@ -91,7 +91,7 @@ If the error persists after following these steps:
 **Symptoms**: Backend logs show "401 Unauthorized"
 
 **Solution**:
-1. Check Render.com environment variables for **EFAIX-backend**
+1. Check Render.com environment variables for **Eval-backend**
 2. Verify `SUPABASE_SERVICE_ROLE_KEY` is set
 3. Ensure it's the **service role key**, not the publishable key (they look similar!)
 4. Service role key starts with `eyJ` and is very long
@@ -101,7 +101,7 @@ If the error persists after following these steps:
 **Symptoms**: Courses page still shows error after running RLS script
 
 **Solution**:
-1. Go to Render.com → EFAIX-backend service
+1. Go to Render.com → Eval-backend service
 2. Click **Manual Deploy** → **Clear build cache & deploy**
 3. Wait for deployment to complete
 4. Try accessing the courses page again
@@ -120,7 +120,7 @@ If the error persists after following these steps:
 
 - **Detailed Guide**: See `COURSE_FEATURE_DEPLOYMENT_GUIDE.md` in the repository root
 - **Supabase Setup**: See `backend/supabase/README.md` for database setup instructions
-- **Backend Logs**: Check Render.com dashboard → EFAIX-backend → Logs for specific errors
+- **Backend Logs**: Check Render.com dashboard → Eval-backend → Logs for specific errors
 
 ---
 

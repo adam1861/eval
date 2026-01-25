@@ -67,7 +67,7 @@ export function ProfilePhotoManager({ currentPhotoUrl, userName, onPhotoChange }
       const formData = new FormData();
       formData.append("file", selectedFile);
 
-      const token = localStorage.getItem("EFAIX.access_token") || "";
+      const token = localStorage.getItem("Eval.access_token") || "";
       const response = await fetch(apiUrl("/api/auth/me/photo"), {
         method: "POST",
         credentials: "include",
@@ -86,7 +86,7 @@ export function ProfilePhotoManager({ currentPhotoUrl, userName, onPhotoChange }
       // Keep the UI consistent even before the auth refresh finishes.
       // (AuthContext uses this cache for fast initial render.)
       try {
-        localStorage.setItem("EFAIX.user_photo_url", String(data.photo_url || ""));
+        localStorage.setItem("Eval.user_photo_url", String(data.photo_url || ""));
       } catch {}
       
       // Clear editing state.
@@ -119,7 +119,7 @@ export function ProfilePhotoManager({ currentPhotoUrl, userName, onPhotoChange }
       
       // Clear cached photo URL immediately so UI updates right away
       try {
-        localStorage.setItem("EFAIX.user_photo_url", "");
+        localStorage.setItem("Eval.user_photo_url", "");
       } catch {}
       
       // Refresh auth context to get updated user data
@@ -176,7 +176,7 @@ export function ProfilePhotoManager({ currentPhotoUrl, userName, onPhotoChange }
     // Clear the invalid photo URL from cache if it fails to load
     if (currentPhotoUrl && !previewUrl) {
       try {
-        localStorage.setItem("EFAIX.user_photo_url", "");
+        localStorage.setItem("Eval.user_photo_url", "");
       } catch {}
     }
   };

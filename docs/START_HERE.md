@@ -20,7 +20,7 @@ You're seeing a "Failed to fetch" error because of a **5-minute database configu
 
 ### Step 1: Open Supabase
 1. Go to https://app.supabase.com
-2. Select your EFAIX project
+2. Select your Eval project
 3. Click **SQL Editor** in the left sidebar
 4. Click **New query**
 
@@ -33,12 +33,12 @@ You're seeing a "Failed to fetch" error because of a **5-minute database configu
 
 ### Step 3: Restart Your Backend
 1. Go to https://dashboard.render.com
-2. Open your **EFAIX-backend** service
+2. Open your **Eval-backend** service
 3. Click **Manual Deploy** → **Clear build cache & deploy**
 4. Wait 2-3 minutes for deployment to complete
 
 ### Step 4: Test It!
-1. Open https://EFAIX.academy
+1. Open https://Eval.academy
 2. Log in as a student
 3. Go to **Practice** page
 4. Click **"Organize by Course"** button
@@ -64,12 +64,12 @@ Everything has a polished, modern UI with smooth animations and responsive desig
 
 ## Why Is This Step Needed?
 
-For security, EFAIX uses "Row Level Security" (RLS) on all database tables. This ensures:
+For security, Eval uses "Row Level Security" (RLS) on all database tables. This ensures:
 - Only your backend can access the database
 - Students can't directly access or modify data
 - All access goes through your API with proper authentication
 
-The `EFAIX_courses` table was created but RLS wasn't enabled on it yet. That's what the `RLS.sql` script does—it enables security on all tables, including the new courses table.
+The `Eval_courses` table was created but RLS wasn't enabled on it yet. That's what the `RLS.sql` script does—it enables security on all tables, including the new courses table.
 
 ---
 
@@ -95,7 +95,7 @@ But honestly, you don't need to read these—just follow the 3 steps above!
 
 1. **Check if it ran successfully**: You should see "Success. No rows returned"
 2. **Make sure you pasted the entire file**: The RLS.sql file is ~4000 lines
-3. **Restart the backend**: Go to Render → EFAIX-backend → Manual Deploy
+3. **Restart the backend**: Go to Render → Eval-backend → Manual Deploy
 4. **Clear browser cache**: Try opening in a private/incognito window
 
 ### "Backend logs show '403 Forbidden'"
@@ -108,9 +108,9 @@ This means the backend can't access the database. Check:
 ### "Still not working"
 
 Check the backend logs in Render:
-1. Go to Render → EFAIX-backend service
+1. Go to Render → Eval-backend service
 2. Click **Logs** tab
-3. Look for errors related to `EFAIX_courses`
+3. Look for errors related to `Eval_courses`
 4. Share the error message with your development team
 
 ---

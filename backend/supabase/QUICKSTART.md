@@ -1,6 +1,6 @@
-# EFAIX Database Quick Start Guide
+# Eval Database Quick Start Guide
 
-This guide shows you how to set up the EFAIX database in Supabase using only 2 SQL files.
+This guide shows you how to set up the Eval database in Supabase using only 2 SQL files.
 
 ## Prerequisites
 
@@ -65,7 +65,7 @@ Run this verification query in SQL Editor:
 SELECT COUNT(*) as table_count 
 FROM information_schema.tables 
 WHERE table_schema = 'public' 
-  AND table_name LIKE 'EFAIX_%';
+  AND table_name LIKE 'Eval_%';
 ```
 
 **Expected result:** Should return `25` tables
@@ -77,7 +77,7 @@ Run this to verify RLS:
 SELECT COUNT(*) as rls_enabled_count
 FROM pg_tables 
 WHERE schemaname = 'public' 
-  AND tablename LIKE 'EFAIX_%'
+  AND tablename LIKE 'Eval_%'
   AND rowsecurity = true;
 ```
 
@@ -101,7 +101,7 @@ If you plan to upload course materials:
 
 1. Go to **Storage** in Supabase dashboard
 2. Click **New bucket**
-3. Name: `EFAIX-artifacts`
+3. Name: `Eval-artifacts`
 4. Set to **Private**
 5. Click **Create bucket**
 

@@ -175,7 +175,7 @@ export function Practice({ onStartPractice, courseId, courseName }: PracticeProp
   }, []);
 
   useEffect(() => {
-    const raw = localStorage.getItem("EFAIX.practice.prefill");
+    const raw = localStorage.getItem("Eval.practice.prefill");
     if (!raw) return;
     try {
       const prefill = JSON.parse(raw);
@@ -201,7 +201,7 @@ export function Practice({ onStartPractice, courseId, courseName }: PracticeProp
     } catch {
       // ignore
     } finally {
-      localStorage.removeItem("EFAIX.practice.prefill");
+      localStorage.removeItem("Eval.practice.prefill");
     }
   }, []);
 
@@ -828,7 +828,7 @@ export function Practice({ onStartPractice, courseId, courseName }: PracticeProp
                 ]}
                 value={formData.quizLanguage}
                 onChange={(e) => setFormData({ ...formData, quizLanguage: e.target.value })}
-                helperText="If different from the course language (English/French), EFAIX translates the generated quiz."
+                helperText="If different from the course language (English/French), Eval translates the generated quiz."
               />
               <Select
                 label="AI Model"

@@ -28,9 +28,9 @@ export function SupportPage() {
 
     // Pick up error info from ErrorBoundary redirect, if present.
     try {
-      const raw = sessionStorage.getItem("EFAIX.errorBoundary.error");
+      const raw = sessionStorage.getItem("Eval.errorBoundary.error");
       if (raw) {
-        sessionStorage.removeItem("EFAIX.errorBoundary.error");
+        sessionStorage.removeItem("Eval.errorBoundary.error");
       }
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,7 +83,7 @@ export function SupportPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-[#0F172A]">Support Center</h1>
-          <p className="text-[#475569] mt-1">Get help with EFAIX or report an issue.</p>
+          <p className="text-[#475569] mt-1">Get help with Eval or report an issue.</p>
         </div>
         {supportHealth && (
           <div className="glass rounded-xl px-4 py-3 text-sm flex items-center gap-2">
@@ -127,7 +127,7 @@ export function SupportPage() {
 
             <div className="rounded-2xl border border-gray-200 bg-white/60 p-3">
               <iframe
-                title="EFAIX Support Form"
+                title="Eval Support Form"
                 data-tally-src="https://tally.so/embed/zxMol8?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
                 className="w-full min-h-[900px] rounded-xl"
               />

@@ -14,7 +14,7 @@ If you see a "Failed to fetch" error when trying to access `/student/practice/co
 - Backend logs showing Supabase REST API errors
 
 ### Root Cause
-The `EFAIX_courses` table exists in the database schema, but Row Level Security (RLS) has not been properly configured. Without RLS enabled, the Supabase client cannot access the table properly, resulting in failed API calls.
+The `Eval_courses` table exists in the database schema, but Row Level Security (RLS) has not been properly configured. Without RLS enabled, the Supabase client cannot access the table properly, resulting in failed API calls.
 
 ## Deployment Steps
 
@@ -32,8 +32,8 @@ You need to run two SQL scripts on your production Supabase database:
 6. Verify success: You should see "Success. No rows returned"
 
 This script creates:
-- `EFAIX_courses` table with proper schema
-- `course_id` column in `EFAIX_tests` table
+- `Eval_courses` table with proper schema
+- `course_id` column in `Eval_tests` table
 - Necessary indexes for performance
 - Trigger for automatic timestamp updates
 
@@ -46,35 +46,35 @@ This script creates:
 5. Verify success: You should see "Success. No rows returned"
 
 This script:
-- Enables RLS on all EFAIX tables (including `EFAIX_courses`)
+- Enables RLS on all Eval tables (including `Eval_courses`)
 - Revokes public access from anonymous and authenticated roles
 - Ensures only the backend service can access the tables
 
-**IMPORTANT**: The RLS script must be run in its entirety. It configures security for all EFAIX tables, not just courses.
+**IMPORTANT**: The RLS script must be run in its entirety. It configures security for all Eval tables, not just courses.
 
 ### Step 2: Verify Database Configuration
 
 After running both scripts, verify the setup:
 
 ```sql
--- Check if EFAIX_courses table exists
+-- Check if Eval_courses table exists
 SELECT EXISTS (
   SELECT FROM information_schema.tables 
   WHERE table_schema = 'public' 
-  AND table_name = 'EFAIX_courses'
+  AND table_name = 'Eval_courses'
 );
 -- Should return: true
 
 -- Check if RLS is enabled
 SELECT tablename, rowsecurity 
 FROM pg_tables 
-WHERE tablename = 'EFAIX_courses' AND schemaname = 'public';
--- Should return: EFAIX_courses | true
+WHERE tablename = 'Eval_courses' AND schemaname = 'public';
+-- Should return: Eval_courses | true
 
--- Check if course_id column exists in EFAIX_tests
+-- Check if course_id column exists in Eval_tests
 SELECT column_name, data_type 
 FROM information_schema.columns 
-WHERE table_name = 'EFAIX_tests' 
+WHERE table_name = 'Eval_tests' 
 AND column_name = 'course_id';
 -- Should return: course_id | uuid
 ```
@@ -84,7 +84,7 @@ AND column_name = 'course_id';
 After applying the database migrations:
 
 1. If using Render.com:
-   - Go to your `EFAIX-backend` service dashboard
+   - Go to your `Eval-backend` service dashboard
    - Click **Manual Deploy** → **Clear build cache & deploy**
    - Wait for deployment to complete
 
@@ -96,9 +96,9 @@ After applying the database migrations:
 
 Ensure your frontend is properly configured:
 
-1. Check environment variables (Render.com → `EFAIX-frontend` → Environment):
+1. Check environment variables (Render.com → `Eval-frontend` → Environment):
    ```
-   VITE_API_BASE_URL = https://EFAIX-backend.onrender.com
+   VITE_API_BASE_URL = https://Eval-backend.onrender.com
    VITE_SUPABASE_URL = your_supabase_url
    VITE_SUPABASE_PUBLISHABLE_KEY = your_publishable_key
    ```
@@ -109,7 +109,7 @@ Ensure your frontend is properly configured:
 ### Step 5: Test the Feature
 
 1. **Open the Application**
-   - Navigate to https://EFAIX.academy (or your domain)
+   - Navigate to https://Eval.academy (or your domain)
    - Log in as a student user
 
 2. **Test Course Management**
@@ -158,7 +158,7 @@ Ensure your frontend is properly configured:
 **Solutions:**
 - Verify `VITE_API_BASE_URL` in frontend environment
 - Check backend logs show requests coming in
-- Verify `EFAIX_CORS_ORIGINS` includes your frontend domain
+- Verify `Eval_CORS_ORIGINS` includes your frontend domain
 - Check that both services are running (not in "sleeping" state on free tier)
 
 ### Issue: "Course not found" or Empty Course List
@@ -181,7 +181,7 @@ Ensure your frontend is properly configured:
 **Solutions:**
 - Create a new quiz from within the course detail page
 - Old quizzes (before course feature) won't appear in any course
-- You can verify by checking the `EFAIX_tests` table in Supabase
+- You can verify by checking the `Eval_tests` table in Supabase
 
 ## Backend Configuration
 
@@ -197,11 +197,11 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
 SUPABASE_PUBLISHABLE_KEY=your_publishable_key_here
 
 # CORS configuration
-EFAIX_CORS_ORIGINS=https://EFAIX-frontend.onrender.com,https://EFAIX.academy,https://www.EFAIX.academy
+Eval_CORS_ORIGINS=https://Eval-frontend.onrender.com,https://Eval.academy,https://www.Eval.academy
 
 # Cookie configuration for production
-EFAIX_COOKIE_SECURE=true
-EFAIX_COOKIE_SAMESITE=none
+Eval_COOKIE_SECURE=true
+Eval_COOKIE_SAMESITE=none
 ```
 
 **CRITICAL**: Do NOT use the Supabase publishable key for `SUPABASE_SERVICE_ROLE_KEY`. The service role key is different and has elevated permissions.
@@ -237,17 +237,17 @@ EFAIX_COOKIE_SAMESITE=none
 
 ```sql
 -- Courses table
-CREATE TABLE EFAIX_courses (
+CREATE TABLE Eval_courses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL CHECK (length(trim(name)) > 0 AND length(name) <= 200),
-  user_id UUID NOT NULL REFERENCES EFAIX_users(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES Eval_users(id) ON DELETE CASCADE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Course reference in tests table
-ALTER TABLE EFAIX_tests 
-  ADD COLUMN course_id UUID REFERENCES EFAIX_courses(id) ON DELETE SET NULL;
+ALTER TABLE Eval_tests 
+  ADD COLUMN course_id UUID REFERENCES Eval_courses(id) ON DELETE SET NULL;
 ```
 
 ## Rollback Plan
@@ -257,10 +257,10 @@ If you need to rollback the course feature:
 1. **Database**: Courses table is non-destructive. Removing it won't affect existing quizzes:
    ```sql
    -- Optional: Remove course_id from tests (sets to NULL, doesn't delete tests)
-   ALTER TABLE EFAIX_tests DROP COLUMN IF EXISTS course_id;
+   ALTER TABLE Eval_tests DROP COLUMN IF EXISTS course_id;
    
    -- Optional: Remove courses table
-   DROP TABLE IF EXISTS EFAIX_courses CASCADE;
+   DROP TABLE IF EXISTS Eval_courses CASCADE;
    ```
 
 2. **Code**: The frontend gracefully handles the absence of courses. If the backend doesn't have course support, the "Organize by Course" button simply shows all quizzes.

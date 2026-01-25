@@ -191,11 +191,11 @@ When users click "Report to Support", the component:
 
 ## Files Modified
 
-1. `EFAIX_interface/src/components/GenerationFailedCard.tsx` (NEW)
-2. `EFAIX_interface/src/components/teacher/TeacherTests.tsx`
-3. `EFAIX_interface/src/components/student/Practice.tsx`
-4. `EFAIX_interface/src/components/admin/AdminTests.tsx`
-5. `EFAIX_interface/src/components/student/AssignedTests.tsx`
+1. `Eval_interface/src/components/GenerationFailedCard.tsx` (NEW)
+2. `Eval_interface/src/components/teacher/TeacherTests.tsx`
+3. `Eval_interface/src/components/student/Practice.tsx`
+4. `Eval_interface/src/components/admin/AdminTests.tsx`
+5. `Eval_interface/src/components/student/AssignedTests.tsx`
 
 ## Testing
 

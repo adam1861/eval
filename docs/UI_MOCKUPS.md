@@ -427,7 +427,7 @@ This document shows what the Course Organization feature looks like when properl
 
 The Course Organization feature provides:
 
-✅ **Clean, Modern UI** - Consistent with EFAIX design system
+✅ **Clean, Modern UI** - Consistent with Eval design system
 ✅ **Responsive Design** - Works on all devices
 ✅ **Smooth Animations** - Polished user experience
 ✅ **Clear Navigation** - Intuitive flow between pages

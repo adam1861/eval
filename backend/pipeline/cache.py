@@ -14,13 +14,13 @@ def cache_enabled(env: dict) -> bool:
 
 
 def cache_dir(env: Optional[dict]) -> Optional[str]:
-    value = (env or {}).get("EFAIX_PIPELINE_CACHE_DIR", "")
+    value = (env or {}).get("Eval_PIPELINE_CACHE_DIR", "")
     value = str(value).strip()
     return value or None
 
 
 def _remote_cache_enabled(env: Optional[dict]) -> bool:
-    value = str((env or {}).get("EFAIX_PIPELINE_REMOTE_CACHE") or "").strip().lower()
+    value = str((env or {}).get("Eval_PIPELINE_REMOTE_CACHE") or "").strip().lower()
     if not value:
         return bool(str(os.environ.get("SUPABASE_URL") or "").strip()) and bool(
             str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
@@ -29,19 +29,19 @@ def _remote_cache_enabled(env: Optional[dict]) -> bool:
 
 
 def _remote_cache_upload_enabled(env: Optional[dict]) -> bool:
-    value = str((env or {}).get("EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD") or "").strip().lower()
+    value = str((env or {}).get("Eval_PIPELINE_REMOTE_CACHE_UPLOAD") or "").strip().lower()
     if not value:
         return True
     return value in {"1", "true", "yes", "on"}
 
 
 def _remote_cache_prefix(env: Optional[dict]) -> str:
-    value = str((env or {}).get("EFAIX_PIPELINE_REMOTE_CACHE_PREFIX") or "").strip().strip("/")
+    value = str((env or {}).get("Eval_PIPELINE_REMOTE_CACHE_PREFIX") or "").strip().strip("/")
     return value or "pipeline_cache"
 
 
 def _storage_bucket(env: Optional[dict]) -> str:
-    return str((env or {}).get("EFAIX_STORAGE_BUCKET") or os.environ.get("EFAIX_STORAGE_BUCKET") or "EFAIX-artifacts").strip()
+    return str((env or {}).get("Eval_STORAGE_BUCKET") or os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
 
 
 def _remote_client():
@@ -110,7 +110,7 @@ def write_cached(path: Path, payload: bytes, *, env: Optional[dict] = None) -> N
         return
     # Skip uploading large artifacts by default; they can dominate wall-clock time.
     try:
-        raw_max = str((env or {}).get("EFAIX_PIPELINE_REMOTE_CACHE_MAX_BYTES") or "").strip()
+        raw_max = str((env or {}).get("Eval_PIPELINE_REMOTE_CACHE_MAX_BYTES") or "").strip()
         max_bytes = int(float(raw_max)) if raw_max else 0
     except Exception:
         max_bytes = 0

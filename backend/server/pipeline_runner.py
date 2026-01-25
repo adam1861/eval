@@ -69,11 +69,11 @@ def _resolve_question_mix(question_type: str, mcq_ratio: Optional[int]) -> tuple
     return "mcq", 100 if mcq_ratio is None else max(0, min(100, mcq_ratio))
 
 
-GEN_MAX_WORKERS = _parse_int_env("EFAIX_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=4)
-GEN_QUEUE_LIMIT = _parse_int_env("EFAIX_GENERATION_QUEUE_LIMIT", 3, min_value=1, max_value=20)
-STORE_PIPELINE_LOGS = _env_bool("EFAIX_PIPELINE_STORE_LOGS", default=False)
+GEN_MAX_WORKERS = _parse_int_env("Eval_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=4)
+GEN_QUEUE_LIMIT = _parse_int_env("Eval_GENERATION_QUEUE_LIMIT", 3, min_value=1, max_value=20)
+STORE_PIPELINE_LOGS = _env_bool("Eval_PIPELINE_STORE_LOGS", default=False)
 
-EXECUTOR = ThreadPoolExecutor(max_workers=GEN_MAX_WORKERS, thread_name_prefix="EFAIX-gen")
+EXECUTOR = ThreadPoolExecutor(max_workers=GEN_MAX_WORKERS, thread_name_prefix="Eval-gen")
 _JOB_LOCK = None
 _JOB_PENDING = 0
 _JOB_RUNNING = 0
@@ -147,7 +147,7 @@ def decode_files_payload(payload: Dict[str, Any], *, allow_empty: bool = False, 
                 client = SupabaseStorageClient.from_env()
                 if client is None:
                     raise ValueError("Supabase Storage not configured on server")
-                bkt = str(bucket or os.environ.get("EFAIX_STORAGE_BUCKET") or "EFAIX-artifacts").strip()
+                bkt = str(bucket or os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
                 files.append((name, client.download_bytes(bucket=bkt, key=key.strip())))
                 continue
             b64 = item.get("base64")
@@ -450,39 +450,39 @@ def run_generation_job(
         goals = payload.get("goals") if isinstance(payload.get("goals"), dict) else {}
         topics = str(goals.get("topics") or "").strip()
         if topics:
-            env.setdefault("EFAIX_GOALS_TOPICS", topics)
+            env.setdefault("Eval_GOALS_TOPICS", topics)
         # Enable and share pipeline caches across jobs on the same instance to speed up
         # repeated generations from the same course materials (e.g. retries).
         cache_root = Path(job_dir).parent / ".pipeline_cache"
         cache_root.mkdir(parents=True, exist_ok=True)
-        env.setdefault("EFAIX_PIPELINE_CACHE", "1")
-        env.setdefault("EFAIX_PIPELINE_CACHE_DIR", str(cache_root))
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE", "1")
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
+        env.setdefault("Eval_PIPELINE_CACHE", "1")
+        env.setdefault("Eval_PIPELINE_CACHE_DIR", str(cache_root))
+        env.setdefault("Eval_PIPELINE_REMOTE_CACHE", "1")
+        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_UPLOAD", "1")
         # Avoid slowing the user-facing generation down by uploading very large cached
         # artifacts (e.g. full extracted text). Smaller LLM outputs are still uploaded.
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
-        env.setdefault("EFAIX_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
-        env.setdefault("EFAIX_RENDER_PDF", "0")
+        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_MAX_BYTES", "200000")
+        env.setdefault("Eval_PIPELINE_REMOTE_CACHE_PREFIX", "pipeline_cache")
+        env.setdefault("Eval_RENDER_PDF", "0")
         # Enable early exit optimization to skip unnecessary review/regeneration steps
-        env.setdefault("EFAIX_ENABLE_EARLY_EXIT", "1")
+        env.setdefault("Eval_ENABLE_EARLY_EXIT", "1")
         # Default to a fast, deterministic rewrite (no extra LLM pass) unless explicitly overridden.
-        env.setdefault("EFAIX_REWRITE_MODE", "copy" if kind == "practice" else "auto")
+        env.setdefault("Eval_REWRITE_MODE", "copy" if kind == "practice" else "auto")
         # Optimized batch sizes for faster processing (larger batches = fewer API calls)
         # Increased batch sizes to reduce total API calls and speed up generation
-        env.setdefault("EFAIX_QUESTIONS_BATCH_SIZE", "70")
-        env.setdefault("EFAIX_QUESTIONS_DELAY", "0.01")
-        env.setdefault("EFAIX_DIFFICULTY_BATCH_SIZE", "80")
-        env.setdefault("EFAIX_DIFFICULTY_DELAY", "0.01")
-        env.setdefault("EFAIX_TRANSLATE_BATCH_SIZE", "30")
-        env.setdefault("EFAIX_QUESTION_TYPE", question_type)
+        env.setdefault("Eval_QUESTIONS_BATCH_SIZE", "70")
+        env.setdefault("Eval_QUESTIONS_DELAY", "0.01")
+        env.setdefault("Eval_DIFFICULTY_BATCH_SIZE", "80")
+        env.setdefault("Eval_DIFFICULTY_DELAY", "0.01")
+        env.setdefault("Eval_TRANSLATE_BATCH_SIZE", "30")
+        env.setdefault("Eval_QUESTION_TYPE", question_type)
         if mcq_ratio is not None:
-            env.setdefault("EFAIX_MCQ_RATIO", str(mcq_ratio))
+            env.setdefault("Eval_MCQ_RATIO", str(mcq_ratio))
         # Limit structure input size (the structuring prompt can become extremely large for long PDFs).
-        if "EFAIX_STRUCTURE_MAX_INPUT_CHARS" not in env:
+        if "Eval_STRUCTURE_MAX_INPUT_CHARS" not in env:
             # Scale roughly with the requested output size.
             scaled = max(30_000, min(160_000, int(raw_bank) * 1200))
-            env["EFAIX_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
+            env["Eval_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
 
         if use_seed:
             seed = _load_seed_quiz_json(seed_obj=seed_obj, seed_path=seed_path)

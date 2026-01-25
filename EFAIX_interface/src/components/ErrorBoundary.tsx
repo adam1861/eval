@@ -39,7 +39,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, 
     try {
       const seg = window.location.pathname.split("/").filter(Boolean)[0] || "";
       if (seg === "admin" || seg === "teacher" || seg === "student" || seg === "superadmin") return seg;
-      const cached = String(localStorage.getItem("EFAIX.user_role") || "").toLowerCase();
+      const cached = String(localStorage.getItem("Eval.user_role") || "").toLowerCase();
       if (cached === "admin" || cached === "teacher" || cached === "student" || cached === "superadmin") return cached as any;
     } catch {}
     return "student";
@@ -60,7 +60,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, 
     }
     // Store error info in sessionStorage for the support page to pick up
     try {
-      sessionStorage.setItem('EFAIX.errorBoundary.error', JSON.stringify({
+      sessionStorage.setItem('Eval.errorBoundary.error', JSON.stringify({
         name: this.state.errorInfo?.name || 'Error',
         message: this.state.errorInfo?.message || 'Unknown error',
         stack: this.state.errorInfo?.stack,

@@ -31,7 +31,7 @@ export function SignupPage() {
         }),
       });
 
-      if (res?.access_token) localStorage.setItem("EFAIX.access_token", res.access_token);
+      if (res?.access_token) localStorage.setItem("Eval.access_token", res.access_token);
       if (res?.needs_confirmation) {
         showToast("Account created. Check your email to confirm, then sign in.", "info");
         navigate("/login", { replace: true });

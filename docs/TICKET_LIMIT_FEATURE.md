@@ -29,7 +29,7 @@ Users will see their remaining ticket count in the Support page header. The coun
 
 ### Database Schema
 
-**Table**: `EFAIX_config`
+**Table**: `Eval_config`
 
 **Columns**:
 - `support_ticket_limit` (integer, NOT NULL, default: 10) - Maximum tickets per period
@@ -106,7 +106,7 @@ Note: `support_ticket_period` is optional. If omitted, only the limit is updated
 
 ### Frontend
 
-**File**: `EFAIX_interface/src/pages/superadmin/SupportTicketsPage.tsx`
+**File**: `Eval_interface/src/pages/superadmin/SupportTicketsPage.tsx`
 
 **Changes**:
 - Added Settings button in header
@@ -280,7 +280,7 @@ Currently, no automated tests are included. Consider adding:
 
 **Cause**: User is not a superadmin
 
-**Solution**: Verify user role in database: `SELECT role FROM EFAIX_users WHERE email = 'your@email.com'`
+**Solution**: Verify user role in database: `SELECT role FROM Eval_users WHERE email = 'your@email.com'`
 
 ### Issue: Limit changes don't take effect immediately
 

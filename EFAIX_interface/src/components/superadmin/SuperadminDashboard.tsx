@@ -265,7 +265,7 @@ export function SuperadminDashboard() {
     <div className="space-y-6">
       <Hero
         title="Super Admin Dashboard"
-        description="Full system-level control, monitoring, and configuration for the EFAIX platform"
+        description="Full system-level control, monitoring, and configuration for the Eval platform"
         badge={{ label: "System Admin", variant: "error" }}
       />
 

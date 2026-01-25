@@ -20,7 +20,7 @@ This is a 5-minute configuration step that needs to be done once
 
 STEP 1: Open Supabase SQL Editor
         → https://app.supabase.com
-        → Select your EFAIX project
+        → Select your Eval project
         → Click "SQL Editor" in sidebar
         → Click "New query"
 
@@ -33,12 +33,12 @@ STEP 2: Run the RLS Script
 
 STEP 3: Restart Backend
         → https://dashboard.render.com
-        → Open "EFAIX-backend" service
+        → Open "Eval-backend" service
         → Click "Manual Deploy" → "Clear build cache & deploy"
         → Wait 2-3 minutes for deployment
 
 STEP 4: Test It!
-        → Open https://EFAIX.academy
+        → Open https://Eval.academy
         → Log in as student
         → Go to Practice page
         → Click "Organize by Course" button
@@ -64,7 +64,7 @@ STEP 4: Test It!
 
 💡 WHY THIS STEP IS NEEDED:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-For security, EFAIX uses Row Level Security (RLS) on all database
+For security, Eval uses Row Level Security (RLS) on all database
 tables. The RLS.sql script enables this security on the courses table.
 Without it, Supabase blocks the backend from accessing the table.
 

@@ -1,6 +1,6 @@
 # Database Optimization Analysis
 
-This document provides a detailed analysis of the EFAIX Supabase database schema with recommendations for optimizing storage, performance, and resource consumption. The goal is to reduce database resource usage while maintaining data integrity and query efficiency.
+This document provides a detailed analysis of the Eval Supabase database schema with recommendations for optimizing storage, performance, and resource consumption. The goal is to reduce database resource usage while maintaining data integrity and query efficiency.
 
 ## Implementation status (current repo)
 
@@ -14,7 +14,7 @@ The main items in this document are implemented in:
 **For existing deployments with legacy schema**: The schema now includes automatic migration logic and cleanup. Re-running `schema.sql` will update your tables while preserving data.
 
 **Optional utilities** (included in `schema.sql`):
-- Data retention function: `EFAIX_purge_old_data()` - manages database growth by purging old audit logs and quiz responses
+- Data retention function: `Eval_purge_old_data()` - manages database growth by purging old audit logs and quiz responses
 - Legacy table cleanup: Automatically drops obsolete tables including `login_attempts`
 
 If you already have an existing Supabase project with the old schema (text IDs / `state_json`), simply re-run `schema.sql` - it includes idempotent CREATE statements and will update your schema safely.
@@ -23,11 +23,11 @@ If you already have an existing Supabase project with the old schema (text IDs /
 
 After analyzing the existing schema in `backend/supabase/schema.sql` and the data access patterns in `backend/server/supabase_store.py`, the following key optimizations are recommended:
 
-1. **Replace JSONB columns with explicit columns** - Normalize `state_json` in `EFAIX_quiz_sessions`
+1. **Replace JSONB columns with explicit columns** - Normalize `state_json` in `Eval_quiz_sessions`
 2. **Use appropriate data types** - Use `smallint`/`integer` instead of `text` for enumerated values, proper UUID/SERIAL types
 3. **Add missing indexes** - Optimize query patterns with targeted indexes
 4. **Remove redundant/denormalized data** - Store foreign key references instead of duplicated text fields
-5. **Implement data partitioning** - For high-growth tables like `EFAIX_audit` and `EFAIX_quiz_responses`
+5. **Implement data partitioning** - For high-growth tables like `Eval_audit` and `Eval_quiz_responses`
 
 ---
 
@@ -39,33 +39,33 @@ Based on the Supabase screenshot and schema analysis, the following tables exist
 
 | Table Name | Description | Primary Key Type | Estimated Growth |
 |------------|-------------|------------------|------------------|
-| `EFAIX_users` | User accounts | text (Supabase Auth UID or legacy ID) | Low |
-| `EFAIX_user_focus_topics` | User learning preferences | text (composite string) | Low |
-| `EFAIX_sessions` | Authentication sessions | text (token) | Medium |
-| `EFAIX_classes` | Class definitions | text (ID string) | Low |
-| `EFAIX_class_teachers` | Class-teacher relationships | text (composite string) | Low |
-| `EFAIX_class_students` | Class-student relationships | text (composite string) | Low |
-| `EFAIX_tests` | Generated tests/quizzes | text (ID string) | Medium |
-| `EFAIX_assignments` | Test assignments to students | text (ID string) | Medium |
-| `EFAIX_quiz_sessions` | Quiz session state | text (ID string) | High |
-| `EFAIX_quiz_responses` | Individual question responses | text (ID string) | Very High |
-| `EFAIX_audit` | Audit log entries | text (ID string) | Very High |
-| `EFAIX_test_requests` | Student test requests | text (ID string) | Low |
-| `EFAIX_config` | System configuration | integer | Static (1 row) |
-| `EFAIX_generation_jobs` | Quiz generation queue | text (ID string) | Medium |
-| `EFAIX_generation_job_files` | Files for generation jobs | text (composite string) | Medium |
+| `Eval_users` | User accounts | text (Supabase Auth UID or legacy ID) | Low |
+| `Eval_user_focus_topics` | User learning preferences | text (composite string) | Low |
+| `Eval_sessions` | Authentication sessions | text (token) | Medium |
+| `Eval_classes` | Class definitions | text (ID string) | Low |
+| `Eval_class_teachers` | Class-teacher relationships | text (composite string) | Low |
+| `Eval_class_students` | Class-student relationships | text (composite string) | Low |
+| `Eval_tests` | Generated tests/quizzes | text (ID string) | Medium |
+| `Eval_assignments` | Test assignments to students | text (ID string) | Medium |
+| `Eval_quiz_sessions` | Quiz session state | text (ID string) | High |
+| `Eval_quiz_responses` | Individual question responses | text (ID string) | Very High |
+| `Eval_audit` | Audit log entries | text (ID string) | Very High |
+| `Eval_test_requests` | Student test requests | text (ID string) | Low |
+| `Eval_config` | System configuration | integer | Static (1 row) |
+| `Eval_generation_jobs` | Quiz generation queue | text (ID string) | Medium |
+| `Eval_generation_job_files` | Files for generation jobs | text (composite string) | Medium |
 
-**Note:** In production, `EFAIX_users.id` is typically the Supabase Auth `uid` (a UUID string). However, some legacy/dev rows may use non-UUID IDs (e.g. `usr_...`). Any UUID migration must account for this, or the cast will fail.
+**Note:** In production, `Eval_users.id` is typically the Supabase Auth `uid` (a UUID string). However, some legacy/dev rows may use non-UUID IDs (e.g. `usr_...`). Any UUID migration must account for this, or the cast will fail.
 
 ---
 
 ## Optimization Recommendations
 
-### 1. Replace JSONB Column in `EFAIX_quiz_sessions`
+### 1. Replace JSONB Column in `Eval_quiz_sessions`
 
 **Current State:**
 ```sql
-create table if not exists public.EFAIX_quiz_sessions (
+create table if not exists public.Eval_quiz_sessions (
   ...
   state_json jsonb  -- Stores entire session state as JSON
 );
@@ -81,15 +81,15 @@ create table if not exists public.EFAIX_quiz_sessions (
 Normalize `state_json` into explicit columns. Based on the code analysis in `supabase_store.py`, the JSON typically contains:
 
 ```sql
--- Proposed new columns for EFAIX_quiz_sessions
-ALTER TABLE public.EFAIX_quiz_sessions
+-- Proposed new columns for Eval_quiz_sessions
+ALTER TABLE public.Eval_quiz_sessions
 ADD COLUMN limit_count integer NOT NULL DEFAULT 10,
 ADD COLUMN answered_count integer NOT NULL DEFAULT 0,
 ADD COLUMN expires_at timestamptz,
 ADD COLUMN current_question_position text;
 
 -- Remove state_json after migration
--- ALTER TABLE public.EFAIX_quiz_sessions DROP COLUMN state_json;
+-- ALTER TABLE public.Eval_quiz_sessions DROP COLUMN state_json;
 ```
 
 **Benefits:**
@@ -112,14 +112,14 @@ ADD COLUMN current_question_position text;
 Several columns use `text` for fields with limited possible values:
 
 ```sql
--- EFAIX_users
+-- Eval_users
 role text NOT NULL CHECK (role IN ('admin','teacher','student'))
 
--- EFAIX_tests  
+-- Eval_tests  
 kind text NOT NULL  -- 'practice', 'exam', etc.
 status text NOT NULL  -- 'processing', 'ready', 'failed', etc.
 
--- EFAIX_generation_jobs
+-- Eval_generation_jobs
 status text NOT NULL CHECK (status IN ('queued','running','done','failed'))
 ```
 
@@ -134,12 +134,12 @@ CREATE TYPE test_status AS ENUM ('processing', 'ready', 'failed', 'cancelled');
 CREATE TYPE job_status AS ENUM ('queued', 'running', 'done', 'failed');
 
 -- Alter tables to use ENUMs
-ALTER TABLE public.EFAIX_users 
+ALTER TABLE public.Eval_users 
 ALTER COLUMN role TYPE user_role USING role::user_role;
 
 -- Option B: Use smallint with application mapping (more flexible)
 -- 0 = student, 1 = teacher, 2 = admin
-ALTER TABLE public.EFAIX_users 
+ALTER TABLE public.Eval_users 
 ADD COLUMN role_id smallint DEFAULT 0,
 ADD CONSTRAINT valid_role_id CHECK (role_id BETWEEN 0 AND 2);
 ```
@@ -165,7 +165,7 @@ IDs are stored as `text`. Many production IDs are UUID strings (Supabase Auth `u
 
 ```sql
 id text primary key,  -- Stores UUID as text
-user_id text not null references public.EFAIX_users(id),
+user_id text not null references public.Eval_users(id),
 ```
 
 **Recommendation:**
@@ -175,12 +175,12 @@ Use PostgreSQL's native `uuid` type:
 -- For new tables
 CREATE TABLE example (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES EFAIX_users(id)
+  user_id uuid NOT NULL REFERENCES Eval_users(id)
 );
 
 -- For existing tables (requires migration)
 -- ⚠️ Only safe if every existing id is a valid UUID string.
-ALTER TABLE public.EFAIX_users
+ALTER TABLE public.Eval_users
 ALTER COLUMN id TYPE uuid USING id::uuid;
 ```
 
@@ -191,7 +191,7 @@ ALTER COLUMN id TYPE uuid USING id::uuid;
 - Faster comparisons and index lookups
 - Built-in UUID generation functions
 
-**Practical note for EFAIX:** today the system uses a mix of Supabase Auth UIDs (UUID strings) and legacy/dev IDs. If you want native UUIDs, the safest approach is a staged migration (add parallel uuid columns, backfill only for UUID-shaped rows, migrate foreign keys gradually). Otherwise, keeping `text` IDs is a reasonable trade-off for simplicity.
+**Practical note for Eval:** today the system uses a mix of Supabase Auth UIDs (UUID strings) and legacy/dev IDs. If you want native UUIDs, the safest approach is a staged migration (add parallel uuid columns, backfill only for UUID-shaped rows, migrate foreign keys gradually). Otherwise, keeping `text` IDs is a reasonable trade-off for simplicity.
 
 ---
 
@@ -201,18 +201,18 @@ ALTER COLUMN id TYPE uuid USING id::uuid;
 Several tables store redundant data that duplicates information from related tables:
 
 ```sql
--- EFAIX_tests stores owner_name (redundant with EFAIX_users.full_name)
-owner_id text NOT NULL REFERENCES EFAIX_users(id),
+-- Eval_tests stores owner_name (redundant with Eval_users.full_name)
+owner_id text NOT NULL REFERENCES Eval_users(id),
 owner_name text NOT NULL,
 
--- EFAIX_assignments stores denormalized names
-class_id text NOT NULL REFERENCES EFAIX_classes(id),
-class_name text NOT NULL,  -- Redundant with EFAIX_classes.name
-student_id text NOT NULL REFERENCES EFAIX_users(id),
-student_name text NOT NULL,  -- Redundant with EFAIX_users.full_name
+-- Eval_assignments stores denormalized names
+class_id text NOT NULL REFERENCES Eval_classes(id),
+class_name text NOT NULL,  -- Redundant with Eval_classes.name
+student_id text NOT NULL REFERENCES Eval_users(id),
+student_name text NOT NULL,  -- Redundant with Eval_users.full_name
 
--- EFAIX_test_requests
-student_id text NOT NULL REFERENCES EFAIX_users(id),
+-- Eval_test_requests
+student_id text NOT NULL REFERENCES Eval_users(id),
 student_name text NOT NULL,  -- Redundant
 ```
 
@@ -221,16 +221,16 @@ Remove denormalized columns and use JOINs in queries:
 
 ```sql
 -- Remove redundant columns
-ALTER TABLE public.EFAIX_tests DROP COLUMN owner_name;
-ALTER TABLE public.EFAIX_assignments DROP COLUMN class_name;
-ALTER TABLE public.EFAIX_assignments DROP COLUMN student_name;
-ALTER TABLE public.EFAIX_test_requests DROP COLUMN student_name;
+ALTER TABLE public.Eval_tests DROP COLUMN owner_name;
+ALTER TABLE public.Eval_assignments DROP COLUMN class_name;
+ALTER TABLE public.Eval_assignments DROP COLUMN student_name;
+ALTER TABLE public.Eval_test_requests DROP COLUMN student_name;
 
 -- Example query using JOIN instead
 SELECT 
   t.id, t.title, t.status, u.full_name as owner_name
-FROM EFAIX_tests t
-JOIN EFAIX_users u ON t.owner_id = u.id;
+FROM Eval_tests t
+JOIN Eval_users u ON t.owner_id = u.id;
 ```
 
 **Benefits:**
@@ -251,9 +251,9 @@ SELECT
   a.id, a.test_id, a.class_id, a.student_id, a.status, a.due_date,
   c.name as class_name,
   u.full_name as student_name
-FROM EFAIX_assignments a
-JOIN EFAIX_classes c ON a.class_id = c.id
-JOIN EFAIX_users u ON a.student_id = u.id;
+FROM Eval_assignments a
+JOIN Eval_classes c ON a.class_id = c.id
+JOIN Eval_users u ON a.student_id = u.id;
 ```
 
 ---
@@ -265,8 +265,8 @@ Existing indexes cover basic foreign key relationships but miss some common quer
 
 ```sql
 -- Existing indexes (from schema.sql)
-CREATE INDEX EFAIX_sessions_user_idx ON EFAIX_sessions(user_id);
-CREATE INDEX EFAIX_tests_owner_idx ON EFAIX_tests(owner_id);
+CREATE INDEX Eval_sessions_user_idx ON Eval_sessions(user_id);
+CREATE INDEX Eval_tests_owner_idx ON Eval_tests(owner_id);
 -- etc.
 ```
 
@@ -274,23 +274,23 @@ CREATE INDEX EFAIX_tests_owner_idx ON EFAIX_tests(owner_id);
 
 ```sql
 -- For filtering tests by status (common in list views)
-CREATE INDEX EFAIX_tests_status_idx ON EFAIX_tests(status);
-CREATE INDEX EFAIX_tests_status_created_idx ON EFAIX_tests(status, created_at DESC);
+CREATE INDEX Eval_tests_status_idx ON Eval_tests(status);
+CREATE INDEX Eval_tests_status_created_idx ON Eval_tests(status, created_at DESC);
 
 -- For filtering assignments by status and due date
-CREATE INDEX EFAIX_assignments_status_idx ON EFAIX_assignments(status);
-CREATE INDEX EFAIX_assignments_due_date_idx ON EFAIX_assignments(due_date) 
+CREATE INDEX Eval_assignments_status_idx ON Eval_assignments(status);
+CREATE INDEX Eval_assignments_due_date_idx ON Eval_assignments(due_date) 
 WHERE due_date IS NOT NULL;
 
 -- For quiz session lookups
-CREATE INDEX EFAIX_quiz_sessions_status_idx ON EFAIX_quiz_sessions(status);
-CREATE INDEX EFAIX_quiz_sessions_user_test_idx ON EFAIX_quiz_sessions(user_id, test_id);
+CREATE INDEX Eval_quiz_sessions_status_idx ON Eval_quiz_sessions(status);
+CREATE INDEX Eval_quiz_sessions_user_test_idx ON Eval_quiz_sessions(user_id, test_id);
 
 -- For audit log time-range queries
-CREATE INDEX EFAIX_audit_action_ts_idx ON EFAIX_audit(action, ts DESC);
+CREATE INDEX Eval_audit_action_ts_idx ON Eval_audit(action, ts DESC);
 
 -- For generation job status monitoring
-CREATE INDEX EFAIX_generation_jobs_test_idx ON EFAIX_generation_jobs(test_id);
+CREATE INDEX Eval_generation_jobs_test_idx ON Eval_generation_jobs(test_id);
 ```
 
 **Benefits:**
@@ -303,28 +303,28 @@ CREATE INDEX EFAIX_generation_jobs_test_idx ON EFAIX_generation_jobs(test_id);
 ### 6. Implement Table Partitioning for High-Growth Tables
 
 **Target Tables:**
-- `EFAIX_audit` (audit logs grow continuously)
-- `EFAIX_quiz_responses` (every question answer creates a row)
+- `Eval_audit` (audit logs grow continuously)
+- `Eval_quiz_responses` (every question answer creates a row)
 
 **Recommendation:**
 Use PostgreSQL native range partitioning by time:
 
 ```sql
--- Convert EFAIX_audit to partitioned table
-CREATE TABLE public.EFAIX_audit_partitioned (
+-- Convert Eval_audit to partitioned table
+CREATE TABLE public.Eval_audit_partitioned (
   id text NOT NULL,
   ts timestamptz NOT NULL DEFAULT now(),
-  actor_id text REFERENCES public.EFAIX_users(id) ON DELETE SET NULL,
+  actor_id text REFERENCES public.Eval_users(id) ON DELETE SET NULL,
   action text NOT NULL,
   details_text text NOT NULL DEFAULT '',
   PRIMARY KEY (id, ts)
 ) PARTITION BY RANGE (ts);
 
 -- Create monthly partitions
-CREATE TABLE EFAIX_audit_2025_01 PARTITION OF EFAIX_audit_partitioned
+CREATE TABLE Eval_audit_2025_01 PARTITION OF Eval_audit_partitioned
 FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');
 
-CREATE TABLE EFAIX_audit_2025_02 PARTITION OF EFAIX_audit_partitioned
+CREATE TABLE Eval_audit_2025_02 PARTITION OF Eval_audit_partitioned
 FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');
 
 -- Automate partition creation with pg_partman extension or cron job
@@ -380,10 +380,10 @@ details_text text,  -- Audit details variable
 
 **Current State:**
 ```sql
-CREATE TABLE public.EFAIX_audit (
+CREATE TABLE public.Eval_audit (
   id text PRIMARY KEY,
   ts timestamptz NOT NULL DEFAULT now(),
-  actor_id text REFERENCES public.EFAIX_users(id) ON DELETE SET NULL,
+  actor_id text REFERENCES public.Eval_users(id) ON DELETE SET NULL,
   action text NOT NULL,
   details_text text NOT NULL DEFAULT ''
 );
@@ -397,7 +397,7 @@ CREATE TABLE public.EFAIX_audit (
 1. Split structured details into columns where patterns are known:
 
 ```sql
-ALTER TABLE public.EFAIX_audit
+ALTER TABLE public.Eval_audit
 ADD COLUMN target_type varchar(30),  -- 'test', 'user', 'class', etc.
 ADD COLUMN target_id text,
 ADD COLUMN metadata jsonb;  -- For truly dynamic attributes only
@@ -407,12 +407,12 @@ ADD COLUMN metadata jsonb;  -- For truly dynamic attributes only
 
 ```sql
 -- Delete audit logs older than 90 days
-DELETE FROM EFAIX_audit WHERE ts < now() - interval '90 days';
+DELETE FROM Eval_audit WHERE ts < now() - interval '90 days';
 
 -- Or archive to separate table
-INSERT INTO EFAIX_audit_archive
-SELECT * FROM EFAIX_audit WHERE ts < now() - interval '90 days';
-DELETE FROM EFAIX_audit WHERE ts < now() - interval '90 days';
+INSERT INTO Eval_audit_archive
+SELECT * FROM Eval_audit WHERE ts < now() - interval '90 days';
+DELETE FROM Eval_audit WHERE ts < now() - interval '90 days';
 ```
 
 ---
@@ -463,37 +463,37 @@ CREATE TYPE assignment_status AS ENUM ('not_started', 'in_progress', 'completed'
 CREATE TYPE test_request_status AS ENUM ('open', 'approved', 'rejected');
 
 -- Add new indexes
-CREATE INDEX IF NOT EXISTS EFAIX_tests_status_created_idx 
-ON EFAIX_tests(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS Eval_tests_status_created_idx 
+ON Eval_tests(status, created_at DESC);
 
-CREATE INDEX IF NOT EXISTS EFAIX_assignments_status_idx 
-ON EFAIX_assignments(status);
+CREATE INDEX IF NOT EXISTS Eval_assignments_status_idx 
+ON Eval_assignments(status);
 
-CREATE INDEX IF NOT EXISTS EFAIX_quiz_sessions_user_test_idx 
-ON EFAIX_quiz_sessions(user_id, test_id);
+CREATE INDEX IF NOT EXISTS Eval_quiz_sessions_user_test_idx 
+ON Eval_quiz_sessions(user_id, test_id);
 
-CREATE INDEX IF NOT EXISTS EFAIX_audit_action_ts_idx 
-ON EFAIX_audit(action, ts DESC);
+CREATE INDEX IF NOT EXISTS Eval_audit_action_ts_idx 
+ON Eval_audit(action, ts DESC);
 
-CREATE INDEX IF NOT EXISTS EFAIX_generation_jobs_test_idx 
-ON EFAIX_generation_jobs(test_id);
+CREATE INDEX IF NOT EXISTS Eval_generation_jobs_test_idx 
+ON Eval_generation_jobs(test_id);
 ```
 
 ### Phase 2: Normalize Quiz Sessions
 
 ```sql
 -- Add explicit columns to replace state_json
-ALTER TABLE public.EFAIX_quiz_sessions
+ALTER TABLE public.Eval_quiz_sessions
 ADD COLUMN limit_count integer NOT NULL DEFAULT 10,
 ADD COLUMN answered_count integer NOT NULL DEFAULT 0,
 ADD COLUMN expires_at timestamptz,
 ADD COLUMN current_question_position text;
 
 -- Migrate data from state_json (run before removing column)
--- Note: question_count is an existing column in EFAIX_quiz_sessions (see schema.sql line 127)
-UPDATE public.EFAIX_quiz_sessions
+-- Note: question_count is an existing column in Eval_quiz_sessions (see schema.sql line 127)
+UPDATE public.Eval_quiz_sessions
 SET 
-  -- EFAIX stores `limit` in the session JSON; if missing, fall back to a sane default.
+  -- Eval stores `limit` in the session JSON; if missing, fall back to a sane default.
   limit_count = COALESCE((state_json->>'limit')::integer, 10),
   -- In legacy rows, `question_count` is currently used as "answered count" (not the limit).
   answered_count = COALESCE((state_json->>'answered')::integer, question_count, 0),
@@ -510,7 +510,7 @@ SET
 WHERE state_json IS NOT NULL;
 
 -- After verifying migration, remove state_json
--- ALTER TABLE public.EFAIX_quiz_sessions DROP COLUMN state_json;
+-- ALTER TABLE public.Eval_quiz_sessions DROP COLUMN state_json;
 ```
 
 ---

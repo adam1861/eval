@@ -1,4 +1,4 @@
-# EFAIX User Guide
+# Eval User Guide
 
 **Complete Documentation for Educators, Administrators, and Students**
 
@@ -6,7 +6,7 @@
 
 ## Table of Contents
 
-1. [Introduction to EFAIX](#introduction-to-efaix)
+1. [Introduction to Eval](#introduction-to-eval)
 2. [Getting Started](#getting-started)
 3. [User Roles & Dashboards](#user-roles--dashboards)
 4. [Using Core Features](#using-core-features)
@@ -15,19 +15,19 @@
 
 ---
 
-## Introduction to EFAIX
+## Introduction to Eval
 
-### What is EFAIX?
+### What is Eval?
 
-EFAIX is an AI-powered educational platform that transforms course materials into high-quality assessments and provides actionable learning insights. Designed for educators, school administrators, and students, EFAIX streamlines the assessment process while delivering personalized learning support.
+Eval is an AI-powered educational platform that transforms course materials into high-quality assessments and provides actionable learning insights. Designed for educators, school administrators, and students, Eval streamlines the assessment process while delivering personalized learning support.
 
-### Who is EFAIX For?
+### Who is Eval For?
 
 - **Educators & Teachers**: Create assessments quickly, track student performance, and identify learning gaps
 - **School Administrators**: Manage users, classes, and institutional performance at scale
 - **Students**: Practice independently, receive personalized feedback, and improve mastery through AI-guided support
 
-### EFAIX Products Overview
+### Eval Products Overview
 
 This guide covers **Eval**, the assessment system that generates quiz questions from course materials, evaluates student responses, and provides detailed performance analytics.
 
@@ -35,8 +35,8 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 | Plan | Price | Best For | Key Features |
 |------|-------|----------|--------------|
-| **Free** | $0/month | Individual students | Limited practice quizzes, basic dashboard, restricted EFAIXBot access |
-| **Pro** | $5/month | Advanced learners | Unlimited practice, full reports, weakness analysis, priority support, full EFAIXBot access |
+| **Free** | $0/month | Individual students | Limited practice quizzes, basic dashboard, restricted EvalBot access |
+| **Pro** | $5/month | Advanced learners | Unlimited practice, full reports, weakness analysis, priority support, full EvalBot access |
 | **School Basic** | Custom pricing | Schools & universities | Teacher/student dashboards, assigned tests, class management, admin console |
 
 **Screenshot Placeholder**: [Pricing comparison table on landing page]
@@ -50,7 +50,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 #### Creating Your Account
 
 **Step 1: Navigate to Signup**
-1. Visit the EFAIX website
+1. Visit the Eval website
 2. Click **"Sign Up"** or **"Get Started"** button
 3. Choose your account type (Student, Teacher, or Admin)
 
@@ -79,7 +79,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 #### Logging In
 
 **Standard Login**
-1. Navigate to the EFAIX login page
+1. Navigate to the Eval login page
 2. Enter your email and password
 3. Click **"Sign In"**
 4. You'll be redirected to your role-specific dashboard
@@ -422,13 +422,13 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 **Free Plan:**
 - Access practice quizzes (limited generations per day)
 - View basic dashboard
-- Limited EFAIXBot messages
+- Limited EvalBot messages
 - Course organization
 
 **Pro Plan:**
 - Unlimited practice quizzes
 - Full reports and weakness analysis
-- Complete EFAIXBot access
+- Complete EvalBot access
 - Learning preference customization
 - Priority support
 
@@ -451,7 +451,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 1: Accessing Courses**
 
-**For Free/Pro Plans:**
+**For Free/Pro:**
 1. Navigate to **"Courses"** from the student dashboard
 2. Click **"Create Course"** to organize your practice quizzes
 3. Enter course name (e.g., "Math Practice")
@@ -464,7 +464,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Workflow 2: Taking Evaluations**
 
-**Practice Sessions (Free/Pro/School):**
+**Practice Sessions (Free/Pro/School Basic):**
 1. Click **"Practice"** from the student dashboard
 2. Choose practice mode:
    - **Upload files**: Upload your own study materials
@@ -508,7 +508,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 4. See explanations for each question
 5. Identify concepts to review
 
-**Full Reports (Pro/School Plans):**
+**Full Reports (Pro/School Basic):**
 1. Navigate to **"Reports"** from the dashboard
 2. View comprehensive analytics:
    - Overall performance trends
@@ -523,7 +523,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 
 **Screenshot Placeholder**: [Student performance report with trend graphs]
 
-**Weakness Analysis (Pro/School Plans):**
+**Weakness Analysis (Pro/School Basic):**
 1. Go to **"Weaknesses"** from the dashboard
 2. View concept-level breakdown:
    - Concepts you struggle with
@@ -533,16 +533,16 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
    - See related questions
    - Access learning resources
    - Generate targeted practice
-   - Ask EFAIXBot for help
+   - Ask EvalBot for help
 4. Track improvement over time
 
 **Screenshot Placeholder**: [Weakness analysis page with concept breakdown]
 
-**Workflow 4: Using EFAIXBot for Learning Support**
+**Workflow 4: Using EvalBot for Learning Support**
 
-1. Access EFAIXBot:
-   - Click **"EFAIXBot"** from the dashboard
-   - Or click **"Ask EFAIXBot"** from a weakness card
+1. Access EvalBot:
+   - Click **"EvalBot"** from the dashboard
+   - Or click **"Ask EvalBot"** from a weakness card
    - Or click **"Get Help"** from a quiz result
 2. Chat modes:
    - **General tutoring**: Ask any academic question
@@ -560,7 +560,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 5. Follow-up with clarifying questions
 6. Save helpful conversations for reference
 
-**Screenshot Placeholder**: [EFAIXBot chat interface with conversation]
+**Screenshot Placeholder**: [EvalBot chat interface with conversation]
 
 **Note for Free Users**: Limited to 10 messages per day
 
@@ -577,9 +577,9 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 - Check reports weekly to track progress
 - Celebrate improvements and milestones
 - Identify patterns in mistakes
-- Ask teachers or EFAIXBot for help with persistent weaknesses
+- Ask teachers or EvalBot for help with persistent weaknesses
 
-**Engaging with EFAIXBot:**
+**Engaging with EvalBot:**
 - Be specific in your questions
 - Provide context about what you don't understand
 - Ask for examples and analogies
@@ -597,7 +597,7 @@ This guide covers **Eval**, the assessment system that generates quiz questions 
 - **Cramming**: Last-minute practice is less effective than regular sessions
 - **Ignoring weaknesses**: Address gaps instead of avoiding them
 - **Skipping review**: Always review incorrect answers
-- **Not using available resources**: Take advantage of EFAIXBot and reports
+- **Not using available resources**: Take advantage of EvalBot and reports
 - **Procrastinating on assigned tests**: Complete tests early to avoid technical issues
 
 ---
@@ -780,7 +780,7 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 1. Use weakness analysis to identify individual student needs
 2. Recommend specific resources or practice sessions
 3. Group students by performance level for differentiated instruction
-4. Leverage EFAIXBot to provide personalized support at scale
+4. Leverage EvalBot to provide personalized support at scale
 
 ### Workflow Tips for Large Schools and Universities
 
@@ -876,7 +876,7 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
   - Check spam/junk folders
   - Verify email address is correct
   - Resend invitation from admin panel
-  - Whitelist efaix.com in email settings
+  - Whitelist eval.com in email settings
   - Contact support if persistent
 
 **Issue: Bulk import failed**
@@ -912,7 +912,7 @@ Aim for a distribution across levels: 20% knowledge, 30% comprehension, 30% appl
 #### General Questions
 
 **Q: What types of files can I upload?**
-A: EFAIX supports PDF, PowerPoint (PPTX), and Word (DOCX) files up to 50MB each.
+A: Eval supports PDF, PowerPoint (PPTX), and Word (DOCX) files up to 50MB each.
 
 **Q: How long does quiz generation take?**
 A: Typically 30-90 seconds, depending on file size and question count. Larger files and more questions take longer.
@@ -921,10 +921,10 @@ A: Typically 30-90 seconds, depending on file size and question count. Larger fi
 A: Yes! Always review and edit questions before publishing. You can modify text, answers, difficulty, and add explanations.
 
 **Q: Is my data secure?**
-A: Yes. EFAIX uses industry-standard encryption and follows strict data protection protocols. See our Privacy Policy for details.
+A: Yes. Eval uses industry-standard encryption and follows strict data protection protocols. See our Privacy Policy for details.
 
-**Q: Can I use EFAIX on mobile devices?**
-A: Yes. EFAIX is mobile-responsive and works on smartphones and tablets through web browsers.
+**Q: Can I use Eval on mobile devices?**
+A: Yes. Eval is mobile-responsive and works on smartphones and tablets through web browsers.
 
 #### For Students
 
@@ -937,11 +937,11 @@ A: Click your profile icon → "Upgrade to Pro" → Follow payment process → I
 **Q: Can I retake practice quizzes?**
 A: Yes! Practice quizzes can be retaken unlimited times. Your best score is saved.
 
-**Q: How does EFAIXBot help with learning?**
-A: EFAIXBot uses your learning history, course materials, and weaknesses to provide personalized explanations, study tips, and practice recommendations.
+**Q: How does EvalBot help with learning?**
+A: EvalBot uses your learning history, course materials, and weaknesses to provide personalized explanations, study tips, and practice recommendations.
 
 **Q: What is the Memory Agent?**
-A: The Memory Agent tracks your learning patterns, mastery levels, and preferences over time to provide personalized recommendations and adapt EFAIX to your learning style.
+A: The Memory Agent tracks your learning patterns, mastery levels, and preferences over time to provide personalized recommendations and adapt Eval to your learning style.
 
 #### For Teachers
 
@@ -963,18 +963,18 @@ A: Not directly, but you can create quizzes manually or upload content for AI ge
 #### For Administrators
 
 **Q: How do I migrate from another assessment platform?**
-A: Contact EFAIX support for migration assistance. We provide CSV templates and guidance for bulk user import.
+A: Contact Eval support for migration assistance. We provide CSV templates and guidance for bulk user import.
 
-**Q: Can we integrate EFAIX with our existing systems?**
-A: EFAIX supports exports and custom integrations on request. Contact sales to discuss your integration needs.
+**Q: Can we integrate Eval with our existing systems?**
+A: Eval supports exports and custom integrations on request. Contact sales to discuss your integration needs.
 
 **Q: What reports are available for institutional oversight?**
 A: School Basic includes class and school-wide performance reports with exportable data.
 
 **Q: How do we handle data privacy and FERPA compliance?**
-A: EFAIX is FERPA-compliant. We provide data processing agreements and meet educational data privacy standards. See Privacy Policy.
+A: Eval is FERPA-compliant. We provide data processing agreements and meet educational data privacy standards. See Privacy Policy.
 
-**Q: Can we white-label EFAIX for our institution?**
+**Q: Can we white-label Eval for our institution?**
 A: Custom branding options are available for enterprise agreements. Contact sales for details.
 
 ### Best Practices for Smooth Usage
@@ -1006,9 +1006,9 @@ A: Custom branding options are available for enterprise agreements. Contact sale
 
 **Support Channels:**
 1. **In-App Support**: Click "Support" from any page → Submit a ticket
-2. **Email Support**: EFAIX.model@gmail.com
+2. **Email Support**: efaix.eval@gmail.com
 3. **Documentation**: Review this guide and in-app tooltips
-4. **Community**: Join EFAIX user community (link in footer)
+4. **Community**: Join Eval user community (link in footer)
 
 **When Contacting Support:**
 - Describe the issue clearly and specifically
@@ -1030,7 +1030,7 @@ A: Custom branding options are available for enterprise agreements. Contact sale
 
 ## Conclusion
 
-EFAIX empowers educators and learners with AI-driven assessment tools, personalized learning support, and actionable insights. By following the workflows and best practices in this guide, you can maximize the value of EFAIX for your educational goals.
+Eval empowers educators and learners with AI-driven assessment tools, personalized learning support, and actionable insights. By following the workflows and best practices in this guide, you can maximize the value of Eval for your educational goals.
 
 **Quick Reference Links:**
 - [Getting Started](#getting-started)
@@ -1039,7 +1039,7 @@ EFAIX empowers educators and learners with AI-driven assessment tools, personali
 - [Troubleshooting](#troubleshooting--faqs)
 
 **Need More Help?**
-- Email: EFAIX.model@gmail.com
+- Email: efaix.eval@gmail.com
 - Support Page: [In-app Support Portal]
 - Documentation Updates: Check back regularly for new features and guides
 
@@ -1047,4 +1047,4 @@ EFAIX empowers educators and learners with AI-driven assessment tools, personali
 
 ---
 
-© 2026 EFAIX. All rights reserved.
+© 2026 Eval. All rights reserved.

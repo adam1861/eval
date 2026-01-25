@@ -980,13 +980,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--question-type",
-        default=os.environ.get("EFAIX_QUESTION_TYPE", "mcq"),
+        default=os.environ.get("Eval_QUESTION_TYPE", "mcq"),
         help="Question type: mcq, open, or mixed (default: mcq).",
     )
     parser.add_argument(
         "--mcq-ratio",
         type=int,
-        default=os.environ.get("EFAIX_MCQ_RATIO"),
+        default=os.environ.get("Eval_MCQ_RATIO"),
         help="Percent of MCQ questions when using mixed (0-100).",
     )
     return parser.parse_args()

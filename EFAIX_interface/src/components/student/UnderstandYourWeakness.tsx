@@ -225,7 +225,7 @@ export function UnderstandYourWeakness({ onAskBot }: UnderstandYourWeaknessProps
             <MessageSquare className="text-[#1865c1]" size={20} />
           </div>
           <p className="text-sm text-[#475569]">
-            Click on any weakness card to chat with EFAIXBot and get personalized help.
+            Click on any weakness card to chat with EvalBot and get personalized help.
           </p>
         </Card>
       </div>
@@ -335,7 +335,7 @@ export function UnderstandYourWeakness({ onAskBot }: UnderstandYourWeaknessProps
                           onAskBot(weakness);
                         }}
                       >
-                        Ask EFAIXBot
+                        Ask EvalBot
                       </Button>
                       <ChevronRight size={18} className="text-[#9CA3AF]" />
                     </div>

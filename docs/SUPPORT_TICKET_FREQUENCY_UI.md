@@ -237,7 +237,7 @@ The modal adapts to different screen sizes:
 
 ## Color Scheme
 
-Following the existing EFAIX design system:
+Following the existing Eval design system:
 
 - **Primary Blue**: #4169E1 (buttons, interactive elements)
 - **Text Primary**: #0F172A (headings, labels)
@@ -257,7 +257,7 @@ Following the existing EFAIX design system:
 ## Implementation Notes
 
 ### Frontend File
-`EFAIX_interface/src/pages/superadmin/SupportTicketsPage.tsx`
+`Eval_interface/src/pages/superadmin/SupportTicketsPage.tsx`
 
 ### Key Components
 - Settings button with icon

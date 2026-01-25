@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { EFAIXBotWithProjects } from "../../components/student/EFAIXBotWithProjects";
-import { EFAIXBot } from "../../components/student/EFAIXBot";
+import { EvalBotWithProjects } from "../../components/student/EvalBotWithProjects";
+import { EvalBot } from "../../components/student/EvalBot";
 import { useAuth } from "../../auth/AuthContext";
 
-export function EFAIXBotPage() {
+export function EvalBotPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -36,7 +36,7 @@ export function EFAIXBotPage() {
   return (
     <div className="h-[calc(100vh-120px)]">
       {canUseProjects ? (
-        <EFAIXBotWithProjects
+        <EvalBotWithProjects
           mode={mode}
           initialContext={initialContext}
           onClose={mode !== "default" ? handleClose : undefined}
@@ -44,7 +44,7 @@ export function EFAIXBotPage() {
           userName={user?.fullName}
         />
       ) : (
-        <EFAIXBot
+        <EvalBot
           mode={mode}
           initialContext={initialContext}
           onClose={mode !== "default" ? handleClose : undefined}

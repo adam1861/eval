@@ -26,8 +26,8 @@ def rewrite_text(state: PipelineState, log_fn: Optional[Callable[[str], None]] =
     raw_path = Path(state.paths["raw_text"])
     cleaned_path = Path(state.paths["cleaned_text"])
 
-    mode = str((state.env or {}).get("EFAIX_REWRITE_MODE") or "auto").strip().lower()
-    auto_max_chars = _env_int(state.env, "EFAIX_REWRITE_AUTO_MAX_CHARS", 120_000, min_value=10_000, max_value=5_000_000)
+    mode = str((state.env or {}).get("Eval_REWRITE_MODE") or "auto").strip().lower()
+    auto_max_chars = _env_int(state.env, "Eval_REWRITE_AUTO_MAX_CHARS", 120_000, min_value=10_000, max_value=5_000_000)
     fast_copy = mode in {"copy", "skip", "0", "false", "no", "off"}
     if mode == "auto":
         try:

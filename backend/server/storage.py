@@ -72,7 +72,7 @@ class JsonStore:
                 {
                     "id": admin_id,
                     "fullName": "Admin User",
-                    "email": "admin@EFAIX.local",
+                    "email": "admin@Eval.local",
                     "password_hash": "",
                     "role": "admin",
                     "school": "",
@@ -86,7 +86,7 @@ class JsonStore:
                 {
                     "id": teacher_id,
                     "fullName": "Teacher User",
-                    "email": "teacher@EFAIX.local",
+                    "email": "teacher@Eval.local",
                     "password_hash": "",
                     "role": "teacher",
                     "school": "",
@@ -100,7 +100,7 @@ class JsonStore:
                 {
                     "id": student_id,
                     "fullName": "Student User",
-                    "email": "student@EFAIX.local",
+                    "email": "student@Eval.local",
                     "password_hash": "",
                     "role": "student",
                     "school": "",

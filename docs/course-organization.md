@@ -150,23 +150,23 @@ Now accepts optional `courseId` parameter to associate a quiz with a course.
 
 ## Database Schema
 
-### `EFAIX_courses` Table
+### `Eval_courses` Table
 ```sql
-CREATE TABLE EFAIX_courses (
+CREATE TABLE Eval_courses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (length(trim(name)) > 0),
-  user_id uuid NOT NULL REFERENCES EFAIX_users(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES Eval_users(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT name_max_length CHECK (length(name) <= 200)
 );
 ```
 
-### `EFAIX_tests` Table (Updated)
+### `Eval_tests` Table (Updated)
 Added column:
 ```sql
-ALTER TABLE EFAIX_tests 
-ADD COLUMN course_id uuid REFERENCES EFAIX_courses(id) ON DELETE SET NULL;
+ALTER TABLE Eval_tests 
+ADD COLUMN course_id uuid REFERENCES Eval_courses(id) ON DELETE SET NULL;
 ```
 
 ## Design Decisions

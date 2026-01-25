@@ -1,11 +1,11 @@
 -- ============================================================================
--- EFAIX Consolidated Row Level Security (RLS) Policies
+-- Eval Consolidated Row Level Security (RLS) Policies
 -- ============================================================================
--- This script consolidates all RLS policies for the EFAIX platform.
+-- This script consolidates all RLS policies for the Eval platform.
 -- Apply this in the Supabase SQL editor with the postgres role.
 --
 -- Includes:
--- - Core EFAIX table RLS (blocks direct client access)
+-- - Core Eval table RLS (blocks direct client access)
 -- - Support system RLS (user access to own tickets, superadmin access to all)
 -- - Memory agent RLS (blocks direct client access)
 --
@@ -13,7 +13,7 @@
 -- ============================================================================
 
 -- ============================================================================
--- CORE EFAIX TABLES - Enable RLS and revoke public access
+-- CORE Eval TABLES - Enable RLS and revoke public access
 -- ============================================================================
 -- These tables are managed entirely by the backend service.
 -- Direct access via anon/authenticated keys is blocked
@@ -22,27 +22,27 @@ declare
   t text;
 begin
   foreach t in array array[
-    'EFAIX_config',
-    'EFAIX_schools',
-    'EFAIX_users',
-    'EFAIX_user_focus_topics',
-    'EFAIX_sessions',
-    'EFAIX_classes',
-    'EFAIX_class_teachers',
-    'EFAIX_class_students',
-    'EFAIX_tests',
-    'EFAIX_courses',
-    'EFAIX_assignments',
-    'EFAIX_quiz_sessions',
-    'EFAIX_quiz_responses',
-    'EFAIX_audit',
-    'EFAIX_test_requests',
-    'EFAIX_generation_jobs',
-    'EFAIX_generation_job_files',
-    'EFAIX_bot_projects',
-    'EFAIX_bot_conversations',
-    'EFAIX_bot_messages',
-    'EFAIX_bot_project_files'
+    'Eval_config',
+    'Eval_schools',
+    'Eval_users',
+    'Eval_user_focus_topics',
+    'Eval_sessions',
+    'Eval_classes',
+    'Eval_class_teachers',
+    'Eval_class_students',
+    'Eval_tests',
+    'Eval_courses',
+    'Eval_assignments',
+    'Eval_quiz_sessions',
+    'Eval_quiz_responses',
+    'Eval_audit',
+    'Eval_test_requests',
+    'Eval_generation_jobs',
+    'Eval_generation_job_files',
+    'Eval_bot_projects',
+    'Eval_bot_conversations',
+    'Eval_bot_messages',
+    'Eval_bot_project_files'
   ]
   loop
     execute format('alter table public.%I enable row level security;', lower(t));
@@ -56,52 +56,52 @@ end $$;
 -- ============================================================================
 
 -- Enable RLS on support tables
-alter table public.efaix_support_tickets enable row level security;
-alter table public.efaix_support_responses enable row level security;
-alter table public.efaix_support_activity enable row level security;
+alter table public.eval_support_tickets enable row level security;
+alter table public.eval_support_responses enable row level security;
+alter table public.eval_support_activity enable row level security;
 
 -- ----------------------------------------------------------------------------
 -- Support Tickets Policies
 -- ----------------------------------------------------------------------------
 
 -- Users can view their own tickets
-drop policy if exists "Users can view own tickets" on public.efaix_support_tickets;
+drop policy if exists "Users can view own tickets" on public.eval_support_tickets;
 create policy "Users can view own tickets"
-  on public.efaix_support_tickets
+  on public.eval_support_tickets
   for select
   to authenticated
   using (user_id = auth.uid());
 
 -- Superadmins can view all tickets
-drop policy if exists "Superadmins can view all tickets" on public.efaix_support_tickets;
+drop policy if exists "Superadmins can view all tickets" on public.eval_support_tickets;
 create policy "Superadmins can view all tickets"
-  on public.efaix_support_tickets
+  on public.eval_support_tickets
   for select
   to authenticated
   using (
     exists (
-      select 1 from public.efaix_users
+      select 1 from public.eval_users
       where id = auth.uid() and role = 'superadmin'
     )
   );
 
 -- Users can create their own tickets
-drop policy if exists "Users can create tickets" on public.efaix_support_tickets;
+drop policy if exists "Users can create tickets" on public.eval_support_tickets;
 create policy "Users can create tickets"
-  on public.efaix_support_tickets
+  on public.eval_support_tickets
   for insert
   to authenticated
   with check (user_id = auth.uid());
 
 -- Superadmins can update any ticket
-drop policy if exists "Superadmins can update tickets" on public.efaix_support_tickets;
+drop policy if exists "Superadmins can update tickets" on public.eval_support_tickets;
 create policy "Superadmins can update tickets"
-  on public.efaix_support_tickets
+  on public.eval_support_tickets
   for update
   to authenticated
   using (
     exists (
-      select 1 from public.efaix_users
+      select 1 from public.eval_users
       where id = auth.uid() and role = 'superadmin'
     )
   );
@@ -111,55 +111,55 @@ create policy "Superadmins can update tickets"
 -- ----------------------------------------------------------------------------
 
 -- Users can view responses to their own tickets (non-internal only)
-drop policy if exists "Users can view own ticket responses" on public.efaix_support_responses;
+drop policy if exists "Users can view own ticket responses" on public.eval_support_responses;
 create policy "Users can view own ticket responses"
-  on public.efaix_support_responses
+  on public.eval_support_responses
   for select
   to authenticated
   using (
     ticket_id in (
-      select id from public.efaix_support_tickets
+      select id from public.eval_support_tickets
       where user_id = auth.uid()
     )
     and is_internal = false
   );
 
 -- Superadmins can view all responses
-drop policy if exists "Superadmins can view all responses" on public.efaix_support_responses;
+drop policy if exists "Superadmins can view all responses" on public.eval_support_responses;
 create policy "Superadmins can view all responses"
-  on public.efaix_support_responses
+  on public.eval_support_responses
   for select
   to authenticated
   using (
     exists (
-      select 1 from public.efaix_users
+      select 1 from public.eval_users
       where id = auth.uid() and role = 'superadmin'
     )
   );
 
 -- Superadmins can create responses
-drop policy if exists "Superadmins can create responses" on public.efaix_support_responses;
+drop policy if exists "Superadmins can create responses" on public.eval_support_responses;
 create policy "Superadmins can create responses"
-  on public.efaix_support_responses
+  on public.eval_support_responses
   for insert
   to authenticated
   with check (
     exists (
-      select 1 from public.efaix_users
+      select 1 from public.eval_users
       where id = auth.uid() and role = 'superadmin'
     )
     and responder_id = auth.uid()
   );
 
 -- Users can reply to their own tickets (non-internal responses only)
-drop policy if exists "Users can reply to own tickets" on public.efaix_support_responses;
+drop policy if exists "Users can reply to own tickets" on public.eval_support_responses;
 create policy "Users can reply to own tickets"
-  on public.efaix_support_responses
+  on public.eval_support_responses
   for insert
   to authenticated
   with check (
     ticket_id in (
-      select id from public.efaix_support_tickets
+      select id from public.eval_support_tickets
       where user_id = auth.uid()
     )
     and responder_id = auth.uid()
@@ -171,35 +171,35 @@ create policy "Users can reply to own tickets"
 -- ----------------------------------------------------------------------------
 
 -- Users can view activity for their own tickets
-drop policy if exists "Users can view own ticket activity" on public.efaix_support_activity;
+drop policy if exists "Users can view own ticket activity" on public.eval_support_activity;
 create policy "Users can view own ticket activity"
-  on public.efaix_support_activity
+  on public.eval_support_activity
   for select
   to authenticated
   using (
     ticket_id in (
-      select id from public.efaix_support_tickets
+      select id from public.eval_support_tickets
       where user_id = auth.uid()
     )
   );
 
 -- Superadmins can view all activity
-drop policy if exists "Superadmins can view all activity" on public.efaix_support_activity;
+drop policy if exists "Superadmins can view all activity" on public.eval_support_activity;
 create policy "Superadmins can view all activity"
-  on public.efaix_support_activity
+  on public.eval_support_activity
   for select
   to authenticated
   using (
     exists (
-      select 1 from public.efaix_users
+      select 1 from public.eval_users
       where id = auth.uid() and role = 'superadmin'
     )
   );
 
 -- System can insert activity (triggers use SECURITY DEFINER)
-drop policy if exists "System can insert activity" on public.efaix_support_activity;
+drop policy if exists "System can insert activity" on public.eval_support_activity;
 create policy "System can insert activity"
-  on public.efaix_support_activity
+  on public.eval_support_activity
   for insert
   to authenticated
   with check (true);
@@ -215,13 +215,13 @@ declare
   t text;
 begin
   foreach t in array array[
-    'EFAIX_memory_events',
-    'EFAIX_student_concept_state',
-    'EFAIX_student_misconceptions',
-    'EFAIX_student_session_summaries',
-    'EFAIX_student_preferences',
-    'EFAIX_student_action_plans',
-    'EFAIX_memory_reflections'
+    'Eval_memory_events',
+    'Eval_student_concept_state',
+    'Eval_student_misconceptions',
+    'Eval_student_session_summaries',
+    'Eval_student_preferences',
+    'Eval_student_action_plans',
+    'Eval_memory_reflections'
   ]
   loop
     execute format('alter table public.%I enable row level security;', lower(t));
@@ -246,38 +246,38 @@ begin
       select schemaname, tablename, policyname
       from pg_policies
       where schemaname = 'public'
-        and tablename like 'efaix_%'
+        and tablename like 'eval_%'
         and tablename not in (
-          'efaix_config',
-          'efaix_users',
-          'efaix_user_focus_topics',
-          'efaix_sessions',
-          'efaix_classes',
-          'efaix_class_teachers',
-          'efaix_class_students',
-          'efaix_tests',
-          'efaix_courses',
-          'efaix_assignments',
-          'efaix_quiz_sessions',
-          'efaix_quiz_responses',
-          'efaix_audit',
-          'efaix_test_requests',
-          'efaix_generation_jobs',
-          'efaix_generation_job_files',
-          'efaix_bot_projects',
-          'efaix_bot_conversations',
-          'efaix_bot_messages',
-          'efaix_bot_project_files',
-          'efaix_support_tickets',
-          'efaix_support_responses',
-          'efaix_support_activity',
-          'efaix_memory_events',
-          'efaix_student_concept_state',
-          'efaix_student_misconceptions',
-          'efaix_student_session_summaries',
-          'efaix_student_preferences',
-          'efaix_student_action_plans',
-          'efaix_memory_reflections'
+          'eval_config',
+          'eval_users',
+          'eval_user_focus_topics',
+          'eval_sessions',
+          'eval_classes',
+          'eval_class_teachers',
+          'eval_class_students',
+          'eval_tests',
+          'eval_courses',
+          'eval_assignments',
+          'eval_quiz_sessions',
+          'eval_quiz_responses',
+          'eval_audit',
+          'eval_test_requests',
+          'eval_generation_jobs',
+          'eval_generation_job_files',
+          'eval_bot_projects',
+          'eval_bot_conversations',
+          'eval_bot_messages',
+          'eval_bot_project_files',
+          'eval_support_tickets',
+          'eval_support_responses',
+          'eval_support_activity',
+          'eval_memory_events',
+          'eval_student_concept_state',
+          'eval_student_misconceptions',
+          'eval_student_session_summaries',
+          'eval_student_preferences',
+          'eval_student_action_plans',
+          'eval_memory_reflections'
         )
     loop
       begin
@@ -305,14 +305,14 @@ begin
       from pg_policies
       where schemaname = 'storage'
         and tablename = 'objects'
-        and policyname like 'EFAIX_%'
+        and policyname like 'Eval_%'
         and policyname not in (
-          'EFAIX_course_upload_insert',
-          'EFAIX_course_upload_select',
-          'EFAIX_course_upload_delete',
-          'EFAIX_profile_photo_insert',
-          'EFAIX_profile_photo_select',
-          'EFAIX_profile_photo_delete',
+          'Eval_course_upload_insert',
+          'Eval_course_upload_select',
+          'Eval_course_upload_delete',
+          'Eval_profile_photo_insert',
+          'Eval_profile_photo_select',
+          'Eval_profile_photo_delete',
           'support_screenshot_upload',
           'support_screenshot_read_own',
           'support_screenshot_read_superadmin',

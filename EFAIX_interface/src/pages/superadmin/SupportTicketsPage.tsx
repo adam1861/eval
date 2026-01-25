@@ -230,7 +230,7 @@ export function SupportTicketsPage() {
           <div>
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#1865c1]/10 text-[#1865c1]">
               <span className="w-2 h-2 rounded-full bg-[#1865c1] animate-pulse" />
-              EFAIX Support Console
+              Eval Support Console
             </span>
             <h1 className="text-3xl md:text-4xl font-semibold text-[#0F172A] mt-3">Support Tickets</h1>
             <p className="text-[#475569] mt-2 max-w-2xl">Manage and respond to user support requests</p>
