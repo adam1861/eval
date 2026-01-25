@@ -42,7 +42,7 @@ class SupabaseStorageClient:
     def from_env(cls) -> Optional["SupabaseStorageClient"]:
         url = str(os.environ.get("SUPABASE_URL") or "").strip()
         service_key = str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
-        bucket = str(os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
+        bucket = str(os.environ.get("EVAL_STORAGE_BUCKET") or "Eval-artifacts").strip()
         if not url or not service_key or not bucket:
             return None
         return cls(SupabaseStorageConfig(url=url, service_role_key=service_key, bucket=bucket))

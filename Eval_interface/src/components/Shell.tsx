@@ -302,27 +302,21 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   };
 
   return (
-    <div className="eval-shell min-h-screen flex flex-col bg-[var(--eval-surface)]">
-      <div className="h-[3px] w-full bg-[var(--eval-line-top)]" />
+    <div className="eval-shell min-h-screen flex flex-col">
+      <div className="h-[4px] w-full bg-gradient-to-r from-[var(--eval-accent)] via-[var(--eval-accent-2)] to-transparent" />
       <motion.header
         initial={{ y: -12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="bg-[var(--eval-surface)]"
+        className="py-4"
       >
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-2">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="eval-header flex flex-wrap items-center gap-4 px-4 py-3 md:px-6">
             <img src="/logo.svg" alt="Eval" className="w-auto" style={{ height: "50px" }} />
 
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
-              <div className="flex items-center gap-2 min-w-max">
+              <div className="eval-nav flex items-center gap-1 min-w-max">
                 {items.map((item) => {
                   const isActive = resolvedActiveNav === item.id;
-                  const activeStyle = isActive
-                    ? {
-                        backgroundColor: "var(--eval-blue-soft)",
-                        color: "var(--eval-blue)",
-                      }
-                    : undefined;
                   return (
                     <button
                       key={item.id}
@@ -331,10 +325,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       onPointerDown={() => prefetchFor(item.id)}
                       onMouseEnter={() => prefetchFor(item.id)}
                       onFocus={() => prefetchFor(item.id)}
-                      style={activeStyle}
-                      className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                        isActive ? "" : "text-[var(--eval-slate)] hover:bg-[#edf2ff]"
-                      }`}
+                      className={`eval-nav-button ${isActive ? "is-active" : ""}`}
                     >
                       {item.label}
                     </button>
@@ -348,14 +339,14 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                 <button
                   type="button"
                   onClick={() => setMenuOpen((open) => !open)}
-                  className="flex items-center gap-2 rounded-full bg-white pr-2 pl-1.5 py-1 border border-white shadow-sm hover:border-[#dce6ff] transition-colors"
+                  className="flex items-center gap-2 rounded-full bg-white/80 pr-2 pl-1.5 py-1 border border-white/60 shadow-sm hover:border-[var(--eval-border)] transition-colors"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
                   <div
-                    className="w-10 h-10 rounded-full overflow-hidden bg-[var(--eval-blue-soft)] flex items-center justify-center text-lg font-semibold text-[var(--eval-blue)]"
+                    className="eval-avatar w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-lg font-semibold"
                     style={{
-                      backgroundImage: userPhotoUrl && !avatarError ? undefined : "linear-gradient(135deg, #1f5ed7, #3f7cf0)",
+                      backgroundImage: userPhotoUrl && !avatarError ? undefined : "linear-gradient(135deg, var(--eval-accent), var(--eval-accent-2))",
                     }}
                   >
                     {userPhotoUrl && !avatarError ? (
@@ -379,7 +370,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      className="absolute right-0 mt-3 w-72 rounded-2xl bg-white shadow-xl border border-[#e2e8f0] overflow-hidden z-50"
+                      className="eval-menu absolute right-0 mt-3 w-72 bg-white overflow-hidden z-50"
                     >
                       <div className="px-4 py-3 flex items-center justify-between gap-3">
                         <div>
@@ -429,25 +420,16 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
           </div>
 
           <nav className="mt-3 lg:hidden overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-2 min-w-max">
+            <div className="eval-nav flex items-center gap-1 min-w-max">
               {items.map((item) => {
                 const isActive = resolvedActiveNav === item.id;
-                const activeStyle = isActive
-                  ? {
-                      backgroundColor: "var(--eval-blue-soft)",
-                      color: "var(--eval-blue)",
-                    }
-                  : undefined;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => onNavClick(item.id)}
                     onPointerDown={() => prefetchFor(item.id)}
-                    style={activeStyle}
-                    className={`px-4 py-2 rounded-2xl text-sm font-semibold transition-colors ${
-                      isActive ? "" : "text-[var(--eval-slate)] hover:bg-[#edf2ff]"
-                    }`}
+                    className={`eval-nav-button ${isActive ? "is-active" : ""}`}
                   >
                     {item.label}
                   </button>
@@ -456,10 +438,10 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
             </div>
           </nav>
         </div>
-        <div style={{ height: "4px", backgroundColor: "#1f5ed7" }} aria-hidden="true" />
+        <div className="mt-4 h-[4px] w-full bg-gradient-to-r from-[var(--eval-accent)] via-[var(--eval-accent-2)] to-transparent" aria-hidden="true" />
       </motion.header>
 
-      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-[var(--eval-surface)]">
+      <main className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8 bg-transparent">
         <div className="max-w-7xl mx-auto">{children}</div>
       </main>
     </div>

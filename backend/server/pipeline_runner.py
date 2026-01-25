@@ -66,9 +66,9 @@ def _resolve_question_mix(question_type: str, mcq_ratio: Optional[int]) -> tuple
     return "mcq", 100 if mcq_ratio is None else max(0, min(100, mcq_ratio))
 
 
-GEN_MAX_WORKERS = _parse_int_env("Eval_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=4)
-GEN_QUEUE_LIMIT = _parse_int_env("Eval_GENERATION_QUEUE_LIMIT", 3, min_value=1, max_value=20)
-STORE_PIPELINE_LOGS = _env_bool("Eval_PIPELINE_STORE_LOGS", default=False)
+GEN_MAX_WORKERS = _parse_int_env("EVAL_GENERATION_MAX_WORKERS", 1, min_value=1, max_value=4)
+GEN_QUEUE_LIMIT = _parse_int_env("EVAL_GENERATION_QUEUE_LIMIT", 3, min_value=1, max_value=20)
+STORE_PIPELINE_LOGS = _env_bool("EVAL_PIPELINE_STORE_LOGS", default=False)
 
 EXECUTOR = ThreadPoolExecutor(max_workers=GEN_MAX_WORKERS, thread_name_prefix="Eval-gen")
 _JOB_LOCK = None
@@ -144,7 +144,7 @@ def decode_files_payload(payload: Dict[str, Any], *, allow_empty: bool = False, 
                 client = SupabaseStorageClient.from_env()
                 if client is None:
                     raise ValueError("Supabase Storage not configured on server")
-                bkt = str(bucket or os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
+                bkt = str(bucket or os.environ.get("EVAL_STORAGE_BUCKET") or "Eval-artifacts").strip()
                 files.append((name, client.download_bytes(bucket=bkt, key=key.strip())))
                 continue
             b64 = item.get("base64")

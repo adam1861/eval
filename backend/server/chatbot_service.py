@@ -22,7 +22,7 @@ except Exception:  # pragma: no cover
     cerebras_chat = None  # type: ignore
 
 # Knowledge base about Eval features organized by role
-Eval_KNOWLEDGE = {
+EVAL_KNOWLEDGE = {
     "general": {
         "about": "Eval is an AI-powered quiz generation and learning platform that helps teachers create personalized assessments and students practice effectively.",
         "roles": {
@@ -173,9 +173,9 @@ class SupportChatbot:
     def get_knowledge_for_role(self, role: str) -> Dict[str, Any]:
         """Get relevant knowledge for a specific role."""
         knowledge = {
-            **Eval_KNOWLEDGE.get("general", {}),
-            **Eval_KNOWLEDGE.get(role, {}),
-            **Eval_KNOWLEDGE.get("troubleshooting", {}),
+            **EVAL_KNOWLEDGE.get("general", {}),
+            **EVAL_KNOWLEDGE.get(role, {}),
+            **EVAL_KNOWLEDGE.get("troubleshooting", {}),
         }
         return knowledge
     
@@ -259,8 +259,8 @@ class SupportChatbot:
             return None
 
         model = (
-            str(os.environ.get("Eval_SUPPORT_CHAT_MODEL") or "").strip()
-            or str(os.environ.get("Eval_BOT_MODEL") or "").strip()
+            str(os.environ.get("EVAL_SUPPORT_CHAT_MODEL") or "").strip()
+            or str(os.environ.get("EVAL_BOT_MODEL") or "").strip()
             or str(os.environ.get("CEREBRAS_MODEL") or "").strip()
             or "qwen-3-32b"
         )

@@ -16,7 +16,7 @@ def _repo_root() -> Path:
 
 def _logo_svg_candidates() -> list[Path]:
     root = _repo_root()
-    env = str(os.environ.get("Eval_PDF_LOGO_SVG_PATH") or "").strip()
+    env = str(os.environ.get("EVAL_PDF_LOGO_SVG_PATH") or "").strip()
     candidates: list[Path] = []
     if env:
         candidates.append(Path(env))
@@ -24,6 +24,8 @@ def _logo_svg_candidates() -> list[Path]:
         [
             root / "Eval_interface" / "public" / "Eval_logo_full.svg",
             root / "Eval_interface" / "public" / "Eval_logo.svg",
+            root / "Eval_interface" / "public" / "full logo.svg",
+            root / "Eval_interface" / "public" / "logo.svg",
         ]
     )
     return candidates
@@ -34,7 +36,7 @@ def load_logo_png_bytes() -> Optional[bytes]:
     """
     Returns PNG bytes for the Eval full logo.
 
-    We extract a PNG embedded inside `Eval_logo_full.svg` (data:image/png;base64,...)
+    We extract a PNG embedded inside `full logo.svg` (data:image/png;base64,...)
     so we don't need extra SVG rendering dependencies on the backend.
     """
     for svg_path in _logo_svg_candidates():

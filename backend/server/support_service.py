@@ -263,11 +263,11 @@ class SupportTicketService:
                 sanitized[key] = diagnostics[key]
         
         # Hash the userId
-        salt = os.environ.get("Eval_SUPPORT_SALT")
+        salt = os.environ.get("EVAL_SUPPORT_SALT")
         if not salt:
             # Don't hard-fail in production if this env var is missing; degrade gracefully.
             # This hash is only used for diagnostics correlation (not authorization).
-            logger.warning("Eval_SUPPORT_SALT is not set; falling back to an insecure hash")
+            logger.warning("EVAL_SUPPORT_SALT is not set; falling back to an insecure hash")
             salt = "insecure-default"
         hashed = hashlib.sha256(f"{salt}:{user_id}".encode()).hexdigest()[:16]
         sanitized["userIdHash"] = hashed

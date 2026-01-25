@@ -126,7 +126,7 @@ def build_grounded_context(
     weakness_data: Optional[Dict[str, Any]] = None,
     course_docs: Optional[List[ExtractedDoc]] = None,
 ) -> str:
-    max_context_chars = _env_int("Eval_BOT_MAX_CONTEXT_CHARS", 22_000)
+    max_context_chars = _env_int("EVAL_BOT_MAX_CONTEXT_CHARS", 22_000)
 
     parts: List[str] = []
     parts.append(f"Context type: {context_type}")
@@ -204,7 +204,7 @@ def cerebras_chat(
         "messages": messages,
         "temperature": 0.2,
         "stream": False,
-        "max_tokens": _env_int("Eval_BOT_MAX_TOKENS", 8000),
+        "max_tokens": _env_int("EVAL_BOT_MAX_TOKENS", 8000),
     }
     resp = requests.post(CEREBRAS_CHAT_ENDPOINT, headers=headers, json=payload, timeout=timeout_seconds)
     if resp.status_code != 200:
@@ -228,7 +228,7 @@ def generate_bot_response(
     api_key = str(os.environ.get("CEREBRAS_API_KEY") or "").strip()
     if not api_key:
         raise RuntimeError("Server missing CEREBRAS_API_KEY (required for EvalBot)")
-    model = _env_str("Eval_BOT_MODEL", _env_str("CEREBRAS_MODEL", "qwen-3-32b"))
+    model = _env_str("EVAL_BOT_MODEL", _env_str("CEREBRAS_MODEL", "qwen-3-32b"))
 
     system = (
         "You are EvalBot, an expert tutor.\n"

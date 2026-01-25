@@ -53,7 +53,7 @@ Ensure these environment variables are set in your deployment:
 SUPABASE_URL=https://[your-project].supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
 SUPABASE_PUBLISHABLE_KEY=your_publishable_key  # For frontend
-Eval_STORAGE_BUCKET=Eval-artifacts
+EVAL_STORAGE_BUCKET=Eval-artifacts
 ```
 
 ## Troubleshooting
@@ -76,7 +76,7 @@ Eval_STORAGE_BUCKET=Eval-artifacts
 ### Error: "CORS policy" errors
 - **Cause**: CORS headers not configured properly
 - **Solution**: This should be handled by the backend middleware. If persists, check:
-  1. `Eval_CORS_ORIGINS` environment variable includes your frontend domain
+  1. `EVAL_CORS_ORIGINS` environment variable includes your frontend domain
   2. Backend server is running and accessible
 
 ### Photos upload but don't display

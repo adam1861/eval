@@ -72,13 +72,13 @@ class SupabaseRestError(RuntimeError):
     pass
 
 
-_Eval_IDENTIFIER_RE = re.compile(r"\bEval_[A-Za-z0-9_]+\b")
+_EVAL_IDENTIFIER_RE = re.compile(r"\bEVAL_[A-Za-z0-9_]+\b")
 
 
 def _normalize_eval_identifiers(text: str) -> str:
     if not text:
         return text
-    return _Eval_IDENTIFIER_RE.sub(lambda m: m.group(0).lower(), text)
+    return _EVAL_IDENTIFIER_RE.sub(lambda m: m.group(0).lower(), text)
 
 
 class SupabaseRest:
@@ -301,7 +301,7 @@ class SupabaseStore:
         return self._paths.jobs_dir
 
     def _seed_if_empty(self) -> None:
-        if str(os.environ.get("Eval_SEED_DATA") or "").strip().lower() not in {"1", "true", "yes"}:
+        if str(os.environ.get("EVAL_SEED_DATA") or "").strip().lower() not in {"1", "true", "yes"}:
             return
         users = self._rest.select_all("Eval_users", columns="id")
         if users:

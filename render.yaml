@@ -17,29 +17,29 @@ services:
         sync: false
       - key: CEREBRAS_API_KEY
         sync: false
-      - key: Eval_STORAGE_BUCKET
+      - key: EVAL_STORAGE_BUCKET
         value: Eval-artifacts
-      - key: Eval_CORS_ORIGINS
+      - key: EVAL_CORS_ORIGINS
         value: https://eval-frontend.onrender.com,https://eval.academy,https://www.eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
-      - key: Eval_COOKIE_SECURE
+      - key: EVAL_COOKIE_SECURE
         value: "true"
-      - key: Eval_COOKIE_SAMESITE
+      - key: EVAL_COOKIE_SAMESITE
         value: none
-      - key: Eval_GENERATION_MAX_WORKERS
+      - key: EVAL_GENERATION_MAX_WORKERS
         value: "1"
-      - key: Eval_GENERATION_QUEUE_LIMIT
+      - key: EVAL_GENERATION_QUEUE_LIMIT
         value: "3"
-      - key: Eval_PIPELINE_STORE_LOGS
+      - key: EVAL_PIPELINE_STORE_LOGS
         value: "0"
-      - key: Eval_USE_WORKER
+      - key: EVAL_USE_WORKER
         value: "1"
-      - key: Eval_EMBED_WORKER
+      - key: EVAL_EMBED_WORKER
         value: "1"
-      - key: Eval_ENABLE_CHECKPOINTS
+      - key: EVAL_ENABLE_CHECKPOINTS
         value: "1"
-      - key: Eval_PIPELINE_CACHE
+      - key: EVAL_PIPELINE_CACHE
         value: "1"
-      - key: Eval_ENABLE_EARLY_EXIT
+      - key: EVAL_ENABLE_EARLY_EXIT
         value: "1"
 
   - type: web

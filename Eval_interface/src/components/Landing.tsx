@@ -1,23 +1,19 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import {
   ArrowRight,
-  BarChart3,
   BookOpen,
+  Brain,
   Check,
+  Gauge,
+  GraduationCap,
+  Layers,
+  Lock,
   Menu,
+  Sparkles,
   Wand2,
   X,
-  Users,
-  Briefcase,
-  Code,
-  FlaskConical,
-  Microscope,
-  Languages,
-  Linkedin,
-  Github,
-  ChevronDown,
 } from "lucide-react";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
@@ -26,243 +22,6 @@ function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-interface KnowledgeNode {
-  x: number;
-  y: number;
-  baseX: number;
-  baseY: number;
-  radius: number;
-  baseRadius: number;
-  orbitRadius: number;
-  orbitSpeed: number;
-  orbitPhase: number;
-  pulsePhase: number;
-  pulseSpeed: number;
-  layer: number; // 0 = core, 1 = middle, 2 = outer
-  colorBlend: number; // 0 = primary, 1 = secondary
-}
-
-// Animation configuration constants
-const ANIMATION_CONFIG = {
-  nodeCount: 30,
-  connectionDistance: 100,
-  breathingSpeed: 0.0008,
-  driftSpeed: 0.0003,
-  orbitRadiusRange: { min: 5, max: 10 },
-  orbitSpeedRange: { min: 0.0003, max: 0.0007 },
-  pulseSpeedRange: { min: 0.001, max: 0.002 },
-  // Layer configuration: [spread, radiusMin, radiusRange, colorBlendMin, colorBlendRange]
-  layers: {
-    core: { spread: 0.3, radiusMin: 4, radiusRange: 2, colorBlendMin: 0, colorBlendRange: 0.3 },
-    middle: { spread: 0.6, radiusMin: 2.5, radiusRange: 1.5, colorBlendMin: 0.3, colorBlendRange: 0.4 },
-    outer: { spread: 1.0, radiusMin: 1.5, radiusRange: 1, colorBlendMin: 0.5, colorBlendRange: 0.5 },
-  },
-  layerThresholds: { core: 8, middle: 20 }, // Nodes 0-7 are core, 8-19 are middle, 20+ are outer
-  colors: {
-    primaryBlue: { r: 65, g: 105, b: 225 }, // #4169E1
-    secondaryPurple: { r: 24, g: 101, b: 193 }, // #1865c1
-  },
-};
-
-function AnimatedNetwork({ className }: { className?: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dotCount = 46;
-    const connectionDistance = 150;
-    const jitter = 10;
-    const targetFps = 50;
-    const driftSpeed = 0.0007;
-    let lastFrameTime = 0;
-    let animationFrameId: number | null = null;
-    let canvasWidth = 0;
-    let canvasHeight = 0;
-    let dpr = window.devicePixelRatio || 1;
-    let dots: Array<{ x: number; y: number; baseX: number; baseY: number; phaseX: number; phaseY: number; r: number }> = [];
-
-    const updateSize = () => {
-      if (!canvas.parentElement) return false;
-      const parent = canvas.parentElement;
-      const rect = parent.getBoundingClientRect();
-      const w = Math.floor(rect.width);
-      const h = Math.floor(rect.height);
-      
-      if (w > 0 && h > 0) {
-        dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        canvasWidth = w;
-        canvasHeight = h;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return true;
-      }
-      return false;
-    };
-
-    const initDots = () => {
-      dots = [];
-      for (let i = 0; i < dotCount; i++) {
-        dots.push({
-          x: Math.random() * canvasWidth,
-          y: Math.random() * canvasHeight,
-          baseX: Math.random() * canvasWidth,
-          baseY: Math.random() * canvasHeight,
-          phaseX: Math.random() * Math.PI * 2,
-          phaseY: Math.random() * Math.PI * 2,
-          r: 1.6 + Math.random() * 1.6,
-        });
-      }
-    };
-
-    const animate = (time: number) => {
-      if (time - lastFrameTime < 1000 / targetFps) {
-        animationFrameId = requestAnimationFrame(animate);
-        return;
-      }
-      lastFrameTime = time;
-
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-      for (let i = 0; i < dots.length; i++) {
-        const dot = dots[i];
-        dot.x = dot.baseX + Math.sin(time * driftSpeed + dot.phaseX) * jitter;
-        dot.y = dot.baseY + Math.cos(time * driftSpeed + dot.phaseY) * jitter;
-      }
-
-      ctx.lineWidth = 1;
-      for (let i = 0; i < dots.length; i++) {
-        const dot = dots[i];
-        for (let j = i + 1; j < dots.length; j++) {
-          const otherDot = dots[j];
-          const dx = dot.x - otherDot.x;
-          const dy = dot.y - otherDot.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < connectionDistance) {
-            const alpha = 0.22 * (1 - distance / connectionDistance);
-            ctx.beginPath();
-            ctx.moveTo(dot.x, dot.y);
-            ctx.lineTo(otherDot.x, otherDot.y);
-            ctx.strokeStyle = `rgba(24, 101, 193, ${alpha})`;
-            ctx.stroke();
-          }
-        }
-      }
-
-      ctx.fillStyle = '#1865c1';
-      for (let i = 0; i < dots.length; i++) {
-        const dot = dots[i];
-        ctx.beginPath();
-        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    const start = () => {
-      if (updateSize() && canvas.width > 0 && canvas.height > 0) {
-        initDots();
-        animationFrameId = requestAnimationFrame(animate);
-      } else {
-        window.setTimeout(start, 50);
-      }
-    };
-
-    const handleResize = () => {
-      if (updateSize() && canvas.width > 0 && canvas.height > 0) {
-        initDots();
-      }
-    };
-
-    const timeoutId = window.setTimeout(start, 100);
-
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('resize', handleResize);
-      if (animationFrameId !== null) {
-        cancelAnimationFrame(animationFrameId);
-      }
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className={className} style={{ width: '100%', height: '100%', display: 'block' }} />;
-}
-
-function SectionEdgeOrbs() {
-  return (
-    <>
-      <div
-        className="pointer-events-none absolute top-12 -left-12 h-24 w-24 rounded-full bg-[#1865c1] opacity-20 blur-2xl"
-        style={{ animation: 'float 16s ease-in-out infinite, pulse 10s ease-in-out infinite', animationDelay: '1s' }}
-      />
-      <div
-        className="pointer-events-none absolute bottom-12 -right-12 h-28 w-28 rounded-full bg-[#1865c1] opacity-20 blur-2xl"
-        style={{ animation: 'float 18s ease-in-out infinite, pulse 12s ease-in-out infinite', animationDelay: '2.2s' }}
-      />
-    </>
-  );
-}
-
-function LeaderCard({ leader, delay }: { leader: { name: string; role: string; description: string; image: string }; delay: number }) {
-  const [imageError, setImageError] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -6, scale: 1.01 }}
-      viewport={{ once: true }}
-      transition={{ delay, duration: 0.5 }}
-      className="rounded-2xl p-8 relative overflow-hidden"
-      style={{
-        background: 'linear-gradient(180deg, rgba(24, 101, 193, 0.08) 0%, rgba(255, 255, 255, 0.92) 55%)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(24, 101, 193, 0.16)',
-        boxShadow: '0 12px 40px rgba(24, 101, 193, 0.12)',
-      }}
-    >
-      <div className="flex flex-col sm:flex-row items-start gap-6">
-        <div 
-          className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden flex-shrink-0 flex items-center justify-center border-2"
-          style={{ 
-            background: 'rgba(24, 101, 193, 0.08)',
-            borderColor: 'rgba(24, 101, 193, 0.2)',
-          }}
-        >
-          {!imageError ? (
-            <img 
-              src={leader.image} 
-              alt={leader.name}
-              className="w-full h-full object-cover"
-              onError={() => setImageError(true)}
-              style={{ display: 'block' }}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center" style={{ background: 'rgba(24, 101, 193, 0.12)' }}>
-              <Users size={40} className="text-[#1865c1]" />
-            </div>
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="mb-2 text-xl font-bold">{leader.name}</h3>
-          <p className="text-sm text-[#1865c1] font-semibold mb-4">{leader.role}</p>
-          <p className="text-[#64748B] leading-relaxed">{leader.description}</p>
-        </div>
-      </div>
-    </motion.div>
-  );
 }
 
 interface LandingProps {
@@ -276,6 +35,71 @@ declare global {
     };
   }
 }
+
+const stats = [
+  { label: "Auto-generated questions", value: "10x" },
+  { label: "Grading time saved", value: "72%" },
+  { label: "Mastery signals per learner", value: "24+" },
+];
+
+const pipeline = [
+  {
+    title: "Ingest your content",
+    body: "Drop PDFs, slides, docs, or a course outline. Eval maps concepts and learning objectives in minutes.",
+    icon: Layers,
+  },
+  {
+    title: "Generate aligned assessments",
+    body: "AI builds quizzes, short answers, and rubrics aligned to your syllabus and difficulty targets.",
+    icon: Wand2,
+  },
+  {
+    title: "Measure mastery",
+    body: "Adaptive practice and analytics reveal strengths, misconceptions, and readiness levels.",
+    icon: Gauge,
+  },
+];
+
+const capabilities = [
+  {
+    title: "Adaptive evaluation engine",
+    body: "Serve the next best question based on confidence, topic gaps, and reliability scores.",
+    icon: Brain,
+  },
+  {
+    title: "Integrity-first assessment",
+    body: "Plagiarism, AI-detection, and proctoring signals keep results trustworthy.",
+    icon: Lock,
+  },
+  {
+    title: "Rubrics + feedback",
+    body: "Auto-grade short answers, then provide rubric-aligned feedback for revision.",
+    icon: BookOpen,
+  },
+  {
+    title: "Question studio",
+    body: "Curate and edit AI-generated questions, with blueprint coverage indicators.",
+    icon: Sparkles,
+  },
+];
+
+const audiences = [
+  {
+    title: "Teachers",
+    body: "Turn lessons into practice tests and remediation plans without extra prep time.",
+    icon: GraduationCap,
+  },
+  {
+    title: "Schools",
+    body: "Standardize evaluation across departments with consistent rubrics and analytics.",
+    icon: Layers,
+  },
+  {
+    title: "Training teams",
+    body: "Assess onboarding and professional learning with AI-generated evaluation kits.",
+    icon: Gauge,
+  },
+];
 
 export default function Landing({ initialSalesOpen = false }: LandingProps) {
   const navigate = useNavigate();
@@ -319,34 +143,14 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
     script.addEventListener("load", () => window.Tally?.loadEmbeds(), { once: true });
   }, [salesOpen]);
 
-  const openSalesModal = () => {
-    setSalesOpen(true);
-  };
-
-  const closeSalesModal = () => {
-    setSalesOpen(false);
-  };
-
-  const openProModal = () => {
-    setProOpen(true);
-  };
-
-  const closeProModal = () => {
-    setProOpen(false);
-  };
-
   const navItems = [
-    { label: "What is Eval", id: "what-is-Eval" },
-    { label: "Modules", id: "modules" },
-    { label: "Use Cases", id: "use-cases" },
+    { label: "Platform", id: "platform" },
+    { label: "Workflow", id: "workflow" },
+    { label: "Integrity", id: "integrity" },
+    { label: "Use cases", id: "use-cases" },
     { label: "Pricing", id: "pricing" },
     { label: "Contact", id: "contact" },
   ];
-
-  const onNavClick = (id: string) => {
-    setMobileMenuOpen(false);
-    scrollToSection(id);
-  };
 
   const sectionReveal = {
     initial: { opacity: 0, y: 30 },
@@ -356,59 +160,45 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
   };
 
   return (
-    <div className="relative overflow-x-hidden min-h-screen" style={{ background: 'var(--surface-page-bg)' }}>
-      {/* Background gradients */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 -left-40 h-[600px] w-[600px] rounded-full bg-[#1865c1] opacity-5 blur-3xl" />
-        <div className="absolute bottom-0 -right-40 h-[600px] w-[600px] rounded-full bg-[#1865c1] opacity-5 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-40 right-0 h-[520px] w-[520px] rounded-full bg-[var(--eval-accent)] opacity-10 blur-3xl" />
+        <div className="absolute -bottom-40 left-0 h-[520px] w-[520px] rounded-full bg-[var(--eval-accent-2)] opacity-10 blur-3xl" />
       </div>
 
-      {/* Fixed Header */}
       <header className="fixed top-0 left-0 right-0 z-50">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
-          <div
-            className="rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between"
-            style={{
-              background: 'linear-gradient(135deg, rgba(24, 101, 193, 0.18) 0%, rgba(255, 255, 255, 0.92) 65%)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(24, 101, 193, 0.24)',
-              boxShadow: '0 10px 32px rgba(24, 101, 193, 0.16)',
-            }}
-          >
-            <button
-              type="button"
-              className="flex items-center"
-              onClick={() => scrollToSection("top")}
-              aria-label="Go to top"
-            >
-              <img src="/logo.svg" alt="Eval logo" className="h-8 w-auto" />
+          <div className="flex items-center justify-between rounded-3xl border border-[var(--eval-border)] bg-white/80 px-4 py-3 shadow-lg shadow-[var(--eval-glow)] backdrop-blur">
+            <button type="button" onClick={() => scrollToSection("top")} className="flex items-center gap-3">
+              <img src="/logo.svg" alt="Eval" className="h-8 w-auto" />
+              <span className="hidden sm:inline text-sm font-semibold text-[var(--eval-ink)]">Eval AI</span>
             </button>
 
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-2">
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  className="px-3 py-2 rounded-xl text-sm text-[#1452a0] hover:bg-[#E7F0FF] hover:text-[#0f3f8f] transition-colors"
-                  onClick={() => onNavClick(item.id)}
+                  className="rounded-full px-3 py-2 text-sm font-semibold text-[var(--eval-muted)] hover:bg-[var(--eval-accent-soft)] hover:text-[var(--eval-accent)]"
+                  onClick={() => scrollToSection(item.id)}
                 >
                   {item.label}
                 </button>
               ))}
             </nav>
 
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Button variant="tertiary" className="hidden sm:inline-flex" onClick={() => navigate("/login")}>
-                Log In
+            <div className="flex items-center gap-2">
+              <Button variant="tertiary" className="hidden sm:inline-flex" onClick={() => navigate("/login")}
+              >
+                Log in
               </Button>
-              <Button icon={ArrowRight} iconPosition="right" onClick={() => navigate("/signup")}>
+              <Button icon={ArrowRight} iconPosition="right" onClick={() => navigate("/signup")}
+              >
                 Start free
               </Button>
               <button
                 type="button"
-                className="md:hidden inline-flex items-center justify-center h-11 w-11 rounded-xl hover:bg-[#E7F0FF] transition-colors"
-                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                className="lg:hidden inline-flex items-center justify-center h-11 w-11 rounded-full border border-[var(--eval-border)] bg-white"
                 onClick={() => setMobileMenuOpen((open) => !open)}
               >
                 {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -417,684 +207,412 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
           </div>
 
           {mobileMenuOpen && (
-            <div
-              className="md:hidden mt-3 rounded-2xl p-3"
-              style={{
-                background: 'rgba(255, 255, 255, 0.92)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                border: '1px solid rgba(24, 101, 193, 0.22)',
-                boxShadow: '0 8px 28px rgba(24, 101, 193, 0.12)',
-              }}
-            >
-              <div className="flex flex-col gap-1">
+            <div className="mt-3 rounded-3xl border border-[var(--eval-border)] bg-white/90 p-4 shadow-lg backdrop-blur">
+              <div className="flex flex-col gap-2">
                 {navItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className="w-full text-left px-3 py-2 rounded-xl text-sm text-[#0F172A] hover:bg-[#E7F0FF] transition-colors"
-                    onClick={() => onNavClick(item.id)}
+                    className="rounded-2xl px-3 py-2 text-left text-sm font-semibold text-[var(--eval-ink)] hover:bg-[var(--eval-accent-soft)]"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      scrollToSection(item.id);
+                    }}
                   >
                     {item.label}
                   </button>
                 ))}
-                <div className="pt-2 grid grid-cols-2 gap-2">
-                  <Button variant="secondary" onClick={() => navigate("/login")}>
-                    Log In
-                  </Button>
-                  <Button onClick={() => navigate("/signup")}>Start free</Button>
-                </div>
               </div>
             </div>
           )}
         </div>
       </header>
 
-      {/* Main Content */}
-      <main id="top" className="relative" style={{ paddingTop: 'calc(var(--header-height) + 32px)' }}>
-        {/* 1. Hero Section */}
-        <section className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-32 lg:py-40">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center" style={{ minHeight: '600px' }}>
-            {/* Left Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-            >
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mb-6 leading-[1.05] text-[#0F172A]">
-                <span className="block">Turn course materials</span>
-                <span className="block">
-                  into <span className="text-[#2f7ad8]">rigorous assessments</span>
-                </span>
-                <span className="block text-2xl sm:text-3xl lg:text-4xl font-normal text-[#64748B] mt-3">
-                  and smarter practice.
-                </span>
+      <main id="top" className="relative pt-32">
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center">
+            <motion.div {...sectionReveal}>
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--eval-accent-soft)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--eval-accent)]">
+                AI evaluation engine
+              </div>
+              <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-semibold text-[var(--eval-ink)]">
+                Build rigorous assessments in hours, not weeks.
               </h1>
-
-              <p className="text-lg sm:text-xl text-[#64748B] leading-relaxed mb-14 max-w-2xl">
-                Eval is the AI assessment engine for learners and schools. Upload PDFs, slides, or notes to generate aligned quizzes, then track mastery with targeted practice and clear insights.
+              <p className="mt-6 text-lg text-[var(--eval-muted)]">
+                Eval turns course material into aligned questions, adaptive practice, and defensible mastery analytics.
+                Launch assessment programs with confidence.
               </p>
-
-              <button
-                onClick={() => onNavClick("modules")}
-                className="mt-8 px-8 py-4 rounded-xl font-semibold text-lg text-white bg-[#1865c1] transition-all hover:opacity-90 flex items-center gap-2"
-              >
-                Explore modules
-                <ArrowRight size={20} />
-              </button>
-            </motion.div>
-
-            {/* Right: Animated Network Graphic */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-              className="relative hidden lg:block w-full"
-              style={{ height: '500px' }}
-            >
-              <div
-                className="absolute inset-0 rounded-2xl overflow-hidden border border-[#D7E3F4] shadow-[0_20px_60px_rgba(15,23,42,0.08)]"
-                style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(226,236,250,0.55) 100%)' }}
-              >
-                <div
-                  className="absolute inset-0"
-                  style={{ animation: 'float 30s ease-in-out infinite', willChange: 'transform' }}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  className="rounded-full bg-gradient-to-r from-[var(--eval-accent)] to-[var(--eval-accent-2)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[var(--eval-glow)]"
+                  onClick={() => navigate("/signup")}
                 >
-                  <AnimatedNetwork className="w-full h-full" />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 2. What is Eval? */}
-        <section id="what-is-Eval" className="relative py-20 sm:py-24 lg:py-32" style={{ background: 'var(--surface-section-alt)' }}>
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#1E293B]/8 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-24 right-8 h-64 w-64 rounded-full bg-gradient-to-br from-[#1865c1]/15 to-transparent blur-3xl"
-              style={{ animation: 'float 20s ease-in-out infinite, pulse 9s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 left-6 h-72 w-72 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 26s ease-in-out infinite, pulse 11s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/3 h-28 w-[140%] rotate-[-6deg] bg-[#1865c1] opacity-15"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 18s linear infinite' }}
-            />
-          </div>
-          
-          <motion.div {...sectionReveal} className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="mb-6">
-                What is <span className="text-[#1865c1]">Eval</span>?
-              </h2>
-              <div className="max-w-3xl mx-auto space-y-6 text-lg text-[#64748B] leading-relaxed">
-                <p>
-                  Eval is an AI-first assessment platform for learners, tutors, and schools. It turns course materials into quizzes, practice sets, and feedback that reveal real understanding.
-                </p>
-                <p>
-                  Instead of manual question writing, Eval analyzes your content to build aligned questions, calibrated difficulty, and concept tagging so you can see where learners struggle.
-                </p>
-                <p>
-                  Eval stays focused on assessment and practice rather than full learning management, with plans that scale from individual learners to school-wide evaluation.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* 3. Platform Modules */}
-        <section id="modules" className="relative py-20 sm:py-24 lg:py-32">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-24 left-10 h-64 w-64 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 18s ease-in-out infinite, pulse 8s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 right-12 h-72 w-72 rounded-full bg-[#1865c1] opacity-7 blur-3xl"
-              style={{ animation: 'float 24s ease-in-out infinite, pulse 10s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/2 h-28 w-[140%] rotate-[6deg] bg-[#1865c1] opacity-14"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 20s linear infinite' }}
-            />
-          </div>
-          <motion.div {...sectionReveal} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="mb-4">
-                Platform <span className="text-[#1865c1]">Modules</span>
-              </h2>
-              <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Eval centers on assessment, practice, and mastery insights.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Wand2,
-                  title: "Quiz Studio",
-                  description: "Generate quizzes from PDFs, slides, and notes with Bloom-aligned difficulty and editable questions.",
-                },
-                {
-                  icon: BookOpen,
-                  title: "Practice & Remediation",
-                  description: "Adaptive practice that targets weaknesses, explains mistakes, and reinforces mastery using your real course content.",
-                },
-                {
-                  icon: BarChart3,
-                  title: "Mastery Insights",
-                  description: "Concept-level tracking that goes beyond grades. Identify gaps and progress over time with exportable reports.",
-                },
-              ].map((module, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1, duration: 0.5 }}
-                  className="rounded-2xl p-8 relative overflow-hidden"
-                  style={{
-                    background: 'linear-gradient(180deg, rgba(24, 101, 193, 0.08) 0%, rgba(255, 255, 255, 0.92) 55%)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(24, 101, 193, 0.18)',
-                    boxShadow: '0 12px 36px rgba(24, 101, 193, 0.08)',
-                  }}
+                  Start free
+                </button>
+                <button
+                  className="rounded-full border border-[var(--eval-border)] bg-white px-6 py-3 text-sm font-semibold text-[var(--eval-ink)]"
+                  onClick={() => scrollToSection("workflow")}
                 >
+                  See workflow
+                </button>
+              </div>
+              <div className="mt-10 grid gap-3 sm:grid-cols-3">
+                {stats.map((stat) => (
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-6"
-                    style={{
-                      background: 'rgba(24, 101, 193, 0.12)',
-                      animation: 'float 8s ease-in-out infinite',
-                      animationDelay: `${idx * 0.6}s`,
-                    }}
+                    key={stat.label}
+                    className="rounded-2xl border border-[var(--eval-border)] bg-white/70 p-4 shadow-sm"
                   >
-                    <module.icon size={24} className="text-[#1865c1]" />
+                    <p className="text-2xl font-semibold text-[var(--eval-ink)]">{stat.value}</p>
+                    <p className="text-xs text-[var(--eval-muted)] mt-1">{stat.label}</p>
                   </div>
-                  <h3 className="mb-4">{module.title}</h3>
-                  <p className="text-[#64748B] leading-relaxed">{module.description}</p>
-                </motion.div>
-              ))}
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              {...sectionReveal}
+              className="relative"
+            >
+              <div className="rounded-[32px] border border-[var(--eval-border)] bg-white/90 p-6 shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-[var(--eval-ink)]">Evaluation Command Center</p>
+                  <span className="rounded-full bg-[var(--eval-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--eval-accent)]">
+                    Live
+                  </span>
+                </div>
+                <div className="mt-6 grid gap-4">
+                  <div className="rounded-2xl bg-[var(--eval-panel-strong)] p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[var(--eval-muted)]">Mastery snapshot</p>
+                    <div className="mt-3 flex items-end gap-3">
+                      {[76, 58, 82, 66, 91].map((value, idx) => (
+                        <div key={value} className="flex flex-col items-center gap-2">
+                          <div
+                            className="w-6 rounded-full bg-gradient-to-t from-[var(--eval-accent)] to-[var(--eval-accent-2)]"
+                            style={{ height: `${value}px` }}
+                          />
+                          <span className="text-xs text-[var(--eval-muted)]">Q{idx + 1}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-[var(--eval-border)] bg-white p-4">
+                      <p className="text-xs uppercase tracking-[0.2em] text-[var(--eval-muted)]">Integrity signals</p>
+                      <p className="mt-2 text-xl font-semibold text-[var(--eval-ink)]">98.4%</p>
+                      <p className="text-xs text-[var(--eval-muted)]">Low anomaly risk</p>
+                    </div>
+                    <div className="rounded-2xl border border-[var(--eval-border)] bg-white p-4">
+                      <p className="text-xs uppercase tracking-[0.2em] text-[var(--eval-muted)]">Next action</p>
+                      <p className="mt-2 text-sm font-semibold text-[var(--eval-ink)]">Adaptive quiz ready</p>
+                      <p className="text-xs text-[var(--eval-muted)]">5 minutes to deploy</p>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-dashed border-[var(--eval-border)] bg-white p-4">
+                    <p className="text-xs text-[var(--eval-muted)]">Coverage: 14 objectives mapped, 5 gaps flagged</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        <section id="platform" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal} className="grid gap-6 lg:grid-cols-3">
+            {capabilities.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="rounded-3xl border border-[var(--eval-border)] bg-white/80 p-6 shadow-sm">
+                  <div className="h-12 w-12 rounded-2xl bg-[var(--eval-accent-soft)] flex items-center justify-center text-[var(--eval-accent)]">
+                    <Icon size={24} />
+                  </div>
+                  <h3 className="mt-4 text-xl font-semibold text-[var(--eval-ink)]">{item.title}</h3>
+                  <p className="mt-3 text-sm text-[var(--eval-muted)]">{item.body}</p>
+                </div>
+              );
+            })}
+          </motion.div>
+        </section>
+
+        <section id="workflow" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.25em] text-[var(--eval-muted)]">Workflow</p>
+                <h2 className="mt-3 text-3xl font-semibold text-[var(--eval-ink)]">From content to mastery in 3 steps</h2>
+              </div>
+              <button
+                className="rounded-full border border-[var(--eval-border)] bg-white px-5 py-2 text-sm font-semibold text-[var(--eval-ink)]"
+                onClick={() => navigate("/signup")}
+              >
+                Launch the studio
+              </button>
+            </div>
+            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+              {pipeline.map((step, idx) => {
+                const Icon = step.icon;
+                return (
+                  <div key={step.title} className="rounded-3xl border border-[var(--eval-border)] bg-white/90 p-6 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div className="h-12 w-12 rounded-2xl bg-[var(--eval-accent-soft)] flex items-center justify-center text-[var(--eval-accent)]">
+                        <Icon size={24} />
+                      </div>
+                      <span className="text-xs font-semibold text-[var(--eval-muted)]">0{idx + 1}</span>
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold text-[var(--eval-ink)]">{step.title}</h3>
+                    <p className="mt-2 text-sm text-[var(--eval-muted)]">{step.body}</p>
+                  </div>
+                );
+              })}
             </div>
           </motion.div>
         </section>
 
-        {/* 4. Vision / Team Section */}
-        <section className="relative py-20 sm:py-24 lg:py-32">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-28 left-6 h-72 w-72 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 19s ease-in-out infinite, pulse 9s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 right-10 h-72 w-72 rounded-full bg-[#1865c1] opacity-7 blur-3xl"
-              style={{ animation: 'float 25s ease-in-out infinite, pulse 11s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/2 h-24 w-[140%] rotate-[-8deg] bg-[#1865c1] opacity-13"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 19s linear infinite' }}
-            />
-          </div>
-          <motion.div {...sectionReveal} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="mb-6">
-                  <span className="text-[#1865c1]">Vision</span>
-                </h2>
-                <div className="space-y-6 text-lg text-[#64748B] leading-relaxed">
-                  <p>
-                    Assessment creation is a bottleneck. Writing quality questions takes hours, and repetitive quizzes fail to measure understanding. Teachers and learners lack visibility into real concept gaps.
-                  </p>
-                  <p>
-                    Eval exists to fix this. We believe assessment should be insightful, practice should be targeted, and educators should have tools that amplify their expertise.
-                  </p>
-                  <p>
-                    Our vision is to bring AI to assessment responsibly so schools and learners can measure progress, close gaps, and improve outcomes faster.
-                  </p>
-                </div>
+        <section id="integrity" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal} className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="rounded-3xl border border-[var(--eval-border)] bg-white/90 p-6 shadow-sm">
+              <p className="text-xs uppercase tracking-[0.25em] text-[var(--eval-muted)]">Integrity layer</p>
+              <h2 className="mt-4 text-3xl font-semibold text-[var(--eval-ink)]">Built for trustworthy evaluation</h2>
+              <p className="mt-4 text-sm text-[var(--eval-muted)]">
+                Eval combines AI detection, plagiarism checks, and behavioral signals to safeguard assessments.
+                Every report includes confidence, anomaly flags, and audit-ready evidence.
+              </p>
+              <div className="mt-6 flex flex-col gap-3">
+                {["AI plagiarism screening", "Response pattern anomaly alerts", "Rubric-based grading evidence"].map((item) => (
+                  <div key={item} className="flex items-start gap-3 text-sm text-[var(--eval-ink)]">
+                    <Check size={18} className="text-[var(--eval-accent)] mt-1" />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
-
-              <div className="grid md:grid-cols-2 gap-8 mt-16">
+            </div>
+            <div className="rounded-3xl border border-[var(--eval-border)] bg-white/80 p-6">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-[var(--eval-ink)]">Integrity scoreboard</p>
+                <span className="rounded-full bg-[var(--eval-accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--eval-accent)]">Q3 Audit</span>
+              </div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {[
-                  {
-                    name: "Adam Lachkar",
-                    role: "CEO & Co-Founder",
-                    description: "Leading Eval's vision to transform assessment and learning through AI-powered education technology.",
-                    image: "/adam.png",
-                  },
-                  {
-                    name: "Ayoub En-nadif",
-                    role: "Vice-CEO & Co-Founder",
-                    description: "Driving Eval's product development and institutional partnerships in higher education.",
-                    image: "/ayoub.jpg",
-                  },
-                ].map((leader, idx) => (
-                  <LeaderCard key={idx} leader={leader} delay={idx * 0.1} />
+                  { label: "Content originality", value: "97%" },
+                  { label: "Response coherence", value: "93%" },
+                  { label: "Cheating risk", value: "Low" },
+                  { label: "Proctor coverage", value: "Enabled" },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl border border-[var(--eval-border)] bg-[var(--eval-panel-strong)] p-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[var(--eval-muted)]">{item.label}</p>
+                    <p className="mt-2 text-lg font-semibold text-[var(--eval-ink)]">{item.value}</p>
+                  </div>
                 ))}
               </div>
             </div>
           </motion.div>
         </section>
 
-        {/* 5. Use Cases */}
-        <section id="use-cases" className="relative py-20 sm:py-24 lg:py-32" style={{ background: 'var(--surface-section-alt)' }}>
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#1E293B]/8 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-24 right-8 h-64 w-64 rounded-full bg-gradient-to-br from-[#1865c1]/15 to-transparent blur-3xl"
-              style={{ animation: 'float 20s ease-in-out infinite, pulse 8s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 left-8 h-72 w-72 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 26s ease-in-out infinite, pulse 10s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/3 h-28 w-[140%] rotate-[5deg] bg-[#1865c1] opacity-15"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 18s linear infinite' }}
-            />
-          </div>
-          
-          <motion.div {...sectionReveal} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="mb-4">
-                Use <span className="text-[#1865c1]">Cases</span>
-              </h2>
-              <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Eval fits self-study, tutoring, and school-wide assessment needs.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                { icon: BookOpen, title: "Self-Study & Exam Prep", description: "Build practice sets from your own materials and get targeted recommendations." },
-                { icon: Briefcase, title: "Tutoring & Coaching", description: "Create aligned assessments, track gaps, and deliver focused feedback." },
-                { icon: Code, title: "STEM Courses", description: "Generate technical assessments and diagnose concept-level misconceptions." },
-                { icon: Microscope, title: "Health & Life Sciences", description: "Turn dense material into case-based checks with mastery tracking." },
-                { icon: Languages, title: "Language Proficiency", description: "Create skill checks from readings and practice specific weaknesses." },
-                { icon: FlaskConical, title: "Professional Certification", description: "Build study-ready assessments and monitor readiness over time." },
-              ].map((useCase, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -6, scale: 1.02 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: Math.floor(idx / 3) * 0.1 + (idx % 3) * 0.05, duration: 0.5 }}
-                  className="rounded-2xl p-6 relative overflow-hidden"
-                  style={{
-                    background: 'linear-gradient(180deg, rgba(24, 101, 193, 0.08) 0%, rgba(255, 255, 255, 0.92) 60%)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(24, 101, 193, 0.18)',
-                    boxShadow: '0 12px 32px rgba(24, 101, 193, 0.08)',
-                  }}
-                >
-                  <div
-                    className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
-                    style={{
-                      background: 'rgba(24, 101, 193, 0.12)',
-                      animation: 'float 9s ease-in-out infinite',
-                      animationDelay: `${idx * 0.45}s`,
-                    }}
-                  >
-                    <useCase.icon size={20} className="text-[#1865c1]" />
+        <section id="use-cases" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal}>
+            <div className="relative overflow-hidden rounded-[36px] border border-[var(--eval-border)] bg-white/70 px-6 py-12 shadow-[0_30px_90px_-70px_var(--eval-glow)] sm:px-10">
+              <div className="absolute -top-24 right-10 h-56 w-56 rounded-full bg-[var(--eval-accent)] opacity-10 blur-3xl" />
+              <div className="absolute -bottom-28 left-6 h-64 w-64 rounded-full bg-[var(--eval-accent-2)] opacity-10 blur-3xl" />
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.25em] text-[var(--eval-muted)]">Use cases</p>
+                    <h2 className="mt-3 text-3xl font-semibold text-[var(--eval-ink)]">Assessment workflows for every learning team</h2>
                   </div>
-                  <h4 className="mb-3">{useCase.title}</h4>
-                  <p className="text-sm text-[#64748B] leading-relaxed">{useCase.description}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
-        </section>
-
-        {/* 6. Case Studies / Example Workflows */}
-        <section className="relative py-20 sm:py-24 lg:py-32">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-24 left-10 h-64 w-64 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 19s ease-in-out infinite, pulse 9s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 right-8 h-72 w-72 rounded-full bg-gradient-to-tr from-[#2f7ad8]/10 to-transparent blur-3xl"
-              style={{ animation: 'float 25s ease-in-out infinite, pulse 11s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/2 h-28 w-[140%] rotate-[-5deg] bg-[#1865c1] opacity-14"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 19s linear infinite' }}
-            />
-          </div>
-          <motion.div {...sectionReveal} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="mb-4">
-                Example <span className="text-[#1865c1]">Workflows</span>
-              </h2>
-              <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                See how Eval moves learners from content to mastery.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  title: "From material to assessment",
-                  steps: ["Upload course materials", "AI generates aligned questions", "Review and edit", "Share with learners"],
-                },
-                {
-                  title: "Practice to mastery",
-                  steps: ["Students practice quizzes", "Eval flags weak concepts", "Targeted remediation", "Track improvement"],
-                },
-                {
-                  title: "Reports for schools",
-                  steps: ["Assign quizzes to classes", "Monitor mastery trends", "Export reports", "Plan interventions"],
-                },
-              ].map((workflow, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1, duration: 0.5 }}
-                  className="rounded-2xl p-8 relative overflow-hidden"
-                  style={{
-                    background: 'linear-gradient(180deg, rgba(24, 101, 193, 0.08) 0%, rgba(255, 255, 255, 0.92) 60%)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(24, 101, 193, 0.18)',
-                    boxShadow: '0 12px 36px rgba(24, 101, 193, 0.08)',
-                  }}
-                >
-                  <h3 className="mb-6">{workflow.title}</h3>
-                  <ol className="space-y-4">
-                    {workflow.steps.map((step, stepIdx) => (
-                      <li key={stepIdx} className="flex items-start gap-3">
-                        <div
-                          className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold"
-                          style={{
-                            background: 'rgba(24, 101, 193, 0.14)',
-                            color: '#1865c1',
-                            animation: 'pulse 6s ease-in-out infinite',
-                            animationDelay: `${stepIdx * 0.5}s`,
-                          }}
-                        >
-                          {stepIdx + 1}
+                  <button
+                    className="rounded-full border border-[var(--eval-border)] bg-white px-5 py-2 text-sm font-semibold text-[var(--eval-ink)] shadow-sm transition hover:border-[var(--eval-accent)] hover:text-[var(--eval-accent)]"
+                    onClick={() => setSalesOpen(true)}
+                  >
+                    Talk to sales
+                  </button>
+                </div>
+                <div className="mt-10 grid gap-6 md:grid-cols-3">
+                  {audiences.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.title}
+                        className="group rounded-3xl border border-[var(--eval-border)] bg-white/90 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                      >
+                        <div className="h-12 w-12 rounded-2xl bg-[var(--eval-accent-soft)] flex items-center justify-center text-[var(--eval-accent)]">
+                          <Icon size={24} />
                         </div>
-                        <span className="text-[#64748B] leading-relaxed pt-0.5">{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </motion.div>
-              ))}
+                        <h3 className="mt-4 text-xl font-semibold text-[var(--eval-ink)]">{item.title}</h3>
+                        <p className="mt-3 text-sm text-[var(--eval-muted)]">{item.body}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </motion.div>
         </section>
 
-        {/* 7. Pricing */}
-        <section id="pricing" className="relative py-20 sm:py-24 lg:py-32" style={{ background: 'var(--surface-section-alt)' }}>
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#1E293B]/8 to-transparent" />
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <SectionEdgeOrbs />
-            <div
-              className="absolute -top-24 left-8 h-64 w-64 rounded-full bg-gradient-to-br from-[#1865c1]/15 to-transparent blur-3xl"
-              style={{ animation: 'float 20s ease-in-out infinite, pulse 8s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -bottom-28 right-10 h-72 w-72 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 26s ease-in-out infinite, pulse 10s ease-in-out infinite' }}
-            />
-            <div
-              className="absolute -left-1/3 top-1/3 h-28 w-[140%] rotate-[7deg] bg-[#1865c1] opacity-15"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 18s linear infinite' }}
-            />
-          </div>
-          
-          <motion.div {...sectionReveal} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="mb-4">
-                <span className="text-[#1865c1]">Pricing</span>
-              </h2>
-              <p className="text-lg text-[#64748B] leading-relaxed max-w-2xl mx-auto">
-                Three plans for learners and schools, from free practice to institution-wide assessment.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <section id="pricing" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal}>
+            <div className="relative overflow-hidden rounded-[36px] border border-[var(--eval-border)] bg-white/80 px-6 py-12 shadow-[0_30px_90px_-70px_var(--eval-glow)] sm:px-10">
+              <div className="absolute -top-20 left-12 h-48 w-48 rounded-full bg-[var(--eval-accent-2)] opacity-10 blur-3xl" />
+              <div className="absolute -bottom-28 right-4 h-64 w-64 rounded-full bg-[var(--eval-accent)] opacity-10 blur-3xl" />
+              <div className="relative z-10 text-center">
+                <p className="text-xs uppercase tracking-[0.25em] text-[var(--eval-muted)]">Pricing</p>
+                <h2 className="mt-3 text-3xl font-semibold text-[var(--eval-ink)]">Plans that scale with your assessment needs</h2>
+              </div>
+              <div className="relative z-10 mt-12 grid gap-6 md:grid-cols-3">
               {[
                 {
                   name: "Free",
                   price: "$0",
-                  description: "For individual practice and exploration",
-                  features: [
-                    "Practice quizzes",
-                    "Basic reports",
-                    "Limited quiz generation",
-                    "Limited support access",
-                    "Limited EvalBot access",
-                  ],
-                  cta: "Start free",
-                  variant: "primary" as const,
-                  onClick: () => navigate("/signup"),
+                  description: "Practice quizzes, light analytics",
+                  features: ["AI quiz generation", "Basic reports", "Student practice"],
+                  action: () => navigate("/signup"),
                 },
                 {
                   name: "Pro",
                   price: "$5 / month",
-                  description: "Advanced learning with full evaluation tools",
-                  features: [
-                    "Everything in Free",
-                    "Full quiz studio",
-                    "Advanced analytics",
-                    "Full EvalBot access",
-                    "Priority support",
-                  ],
-                  cta: "Start Pro",
-                  variant: "primary" as const,
-                  onClick: openProModal,
+                  description: "Full studio + adaptive engine",
+                  features: ["Adaptive evaluation", "Rubrics and feedback", "Advanced insights"],
+                  action: () => setProOpen(true),
                 },
                 {
                   name: "School",
                   price: "Custom",
-                  description: "Evaluation system for schools and universities",
-                  features: [
-                    "Everything in Pro",
-                    "School admin console",
-                    "Assigned tests & reports",
-                    "Teacher & student dashboards",
-                    "Dedicated onboarding",
-                  ],
-                  cta: "Talk to sales",
-                  variant: "secondary" as const,
-                  onClick: openSalesModal,
+                  description: "Institution dashboards and governance",
+                  features: ["Admin controls", "Integrity toolkit", "Dedicated onboarding"],
+                  action: () => setSalesOpen(true),
                 },
-              ].map((plan, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1, duration: 0.5 }}
-                  className={`rounded-2xl p-8 flex flex-col relative ${plan.popular ? 'lg:-mt-2 lg:mb-2' : ''}`}
-                  style={{
-                    background: plan.popular ? 'linear-gradient(180deg, rgba(24, 101, 193, 0.12) 0%, rgba(255, 255, 255, 0.95) 55%)' : 'linear-gradient(180deg, rgba(24, 101, 193, 0.08) 0%, rgba(255, 255, 255, 0.92) 55%)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    border: plan.popular ? '2px solid rgba(24, 101, 193, 0.28)' : '1px solid rgba(24, 101, 193, 0.18)',
-                    boxShadow: plan.popular ? '0 16px 48px rgba(24, 101, 193, 0.18)' : '0 12px 32px rgba(24, 101, 193, 0.08)',
-                  }}
-                >
-                  <div className="mb-6">
-                    <p className="text-sm text-[#94A3B8] uppercase tracking-wide font-medium mb-4">{plan.name}</p>
-                    <p className="text-4xl font-bold mb-3" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                      {plan.price}
-                    </p>
-                    <p className="text-sm text-[#64748B] leading-relaxed">{plan.description}</p>
+              ].map((plan, idx) => {
+                const isFeatured = idx === 1;
+                return (
+                  <div
+                    key={plan.name}
+                    className={`relative rounded-3xl border bg-white/95 p-6 shadow-sm transition duration-300 ${
+                      isFeatured
+                        ? "border-[var(--eval-accent)] shadow-lg shadow-[var(--eval-glow)] md:-translate-y-2"
+                        : "border-[var(--eval-border)] hover:-translate-y-1 hover:shadow-lg"
+                    }`}
+                  >
+                    {isFeatured ? (
+                      <span className="absolute -top-3 left-6 rounded-full bg-[var(--eval-accent-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--eval-accent)]">
+                        Most popular
+                      </span>
+                    ) : null}
+                    <p className="text-xs uppercase tracking-[0.2em] text-[var(--eval-muted)]">{plan.name}</p>
+                    <p className="mt-3 text-3xl font-semibold text-[var(--eval-ink)]">{plan.price}</p>
+                    <p className="mt-2 text-sm text-[var(--eval-muted)]">{plan.description}</p>
+                    <ul className="mt-5 space-y-2 text-sm text-[var(--eval-muted)]">
+                      {plan.features.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2">
+                          <Check size={16} className="text-[var(--eval-accent)] mt-1" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      className={`mt-6 w-full rounded-full px-4 py-2 text-sm font-semibold text-white ${
+                        isFeatured
+                          ? "bg-gradient-to-r from-[var(--eval-accent)] to-[var(--eval-accent-2)] shadow-lg shadow-[var(--eval-glow)]"
+                          : "bg-[var(--eval-accent)]"
+                      }`}
+                      onClick={plan.action}
+                    >
+                      Choose {plan.name}
+                    </button>
                   </div>
-                  <ul className="space-y-3.5 text-sm text-[#475569] mb-8 flex-grow">
-                    {plan.features.map((feature, featureIdx) => (
-                      <li key={featureIdx} className="flex items-start gap-2.5">
-                        <Check size={16} className="text-[#1865c1] mt-0.5 flex-shrink-0" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button variant={plan.variant} className="w-full" onClick={plan.onClick}>
-                    {plan.cta}
-                  </Button>
-                </motion.div>
-              ))}
+                );
+              })}
+              </div>
             </div>
           </motion.div>
         </section>
 
-        {/* 8. Contact Section */}
-        <section id="contact" className="relative py-0">
-          {/* Contact form */}
-          <div className="relative overflow-hidden" style={{ background: 'var(--surface-page-bg)', paddingTop: '60px', paddingBottom: '80px' }}>
-            <SectionEdgeOrbs />
-            <div
-              className="pointer-events-none absolute -top-24 left-0 h-72 w-72 rounded-full bg-[#1865c1] opacity-8 blur-3xl"
-              style={{ animation: 'float 22s ease-in-out infinite, pulse 10s ease-in-out infinite' }}
-            />
-            <div
-              className="pointer-events-none absolute -left-1/3 top-16 h-24 w-[140%] rotate-[-6deg] bg-[#1865c1] opacity-13"
-              style={{ backgroundSize: '200% 100%', animation: 'shimmer 18s linear infinite' }}
-            />
-            <motion.div {...sectionReveal} className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-              <div className="relative border-2 border-black/80 px-6 sm:px-10 lg:px-14 py-12">
-                <div
-                  className="pointer-events-none absolute -top-32 right-12 h-64 w-64 rounded-full bg-[#1865c1]/10 blur-3xl"
-                  style={{ animation: 'float 20s ease-in-out infinite, pulse 9s ease-in-out infinite' }}
-                />
-                {/* Header */}
-                <div className="text-center mb-10">
-                  <h2 className="text-3xl font-bold mb-4">
-                    <span className="text-[#1865c1]">Contact us!</span>
-                  </h2>
-                  <div className="flex justify-center">
-                    <ChevronDown size={24} className="text-[#1865c1]" />
-                  </div>
+        <section id="contact" className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-20">
+          <motion.div {...sectionReveal}>
+            <div className="rounded-3xl border border-[var(--eval-border)] bg-white/90 p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-2xl font-semibold text-[var(--eval-ink)]">Ready to run smarter evaluations?</h2>
+                  <p className="mt-2 text-sm text-[var(--eval-muted)]">Let us tailor Eval to your program goals.</p>
                 </div>
-
-                {/* Contact Form */}
-                <div className="w-full">
-                  <iframe
-                    data-tally-src="https://tally.so/embed/kdG1qJ?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
-                    src="https://tally.so/embed/kdG1qJ?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
-                    loading="lazy"
-                    width="100%"
-                    height="552"
-                    title="Contact us"
-                    className="w-full"
-                    style={{ border: 0 }}
-                  />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* 9. Footer */}
-        <footer className="relative" style={{ background: '#000000', color: '#FFFFFF' }}>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 sm:py-24 lg:py-32">
-            <div className="grid md:grid-cols-4 gap-16 lg:gap-20 mb-16">
-              {/* Logo */}
-              <div className="md:col-span-1">
-                <div className="flex items-center mb-10">
-                  <img src="/logo.svg" alt="Eval logo" className="h-8 w-auto" />
-                </div>
-                <p className="text-sm text-white/70 leading-relaxed">
-                  AI-powered assessment workflows with governance, integrity, and analytics for modern education.
-                </p>
-              </div>
-
-              {/* Product */}
-              <div>
-                <p className="text-sm text-white uppercase tracking-wide font-semibold mb-6">Product</p>
-                <div className="space-y-4 text-base">
-                  <button onClick={() => onNavClick("modules")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    Modules
-                  </button>
-                  <button onClick={() => onNavClick("use-cases")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    Use Cases
-                  </button>
-                  <button onClick={() => onNavClick("pricing")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    Pricing
-                  </button>
-                </div>
-              </div>
-
-              {/* Company */}
-              <div>
-                <p className="text-sm text-white uppercase tracking-wide font-semibold mb-6">Company</p>
-                <div className="space-y-4 text-base">
-                  <button onClick={() => scrollToSection("top")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    Home
-                  </button>
-                  <button onClick={() => onNavClick("what-is-Eval")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    About
-                  </button>
-                  <button onClick={() => onNavClick("contact")} className="block text-left text-white hover:text-white/80 transition-colors">
-                    Contact
+                <div className="flex gap-3">
+                  <button
+                    className="rounded-full border border-[var(--eval-border)] bg-white px-5 py-2 text-sm font-semibold text-[var(--eval-ink)]"
+                    onClick={() => setSalesOpen(true)}
+                  >
+                    Contact sales
                   </button>
                   <button
-                    onClick={() => navigate("/privacy")}
-                    className="block text-left text-white hover:text-white/80 transition-colors"
+                    className="rounded-full bg-[var(--eval-accent)] px-5 py-2 text-sm font-semibold text-white"
+                    onClick={() => navigate("/signup")}
                   >
-                    Privacy
+                    Start free
                   </button>
-                  <button
-                    onClick={() => navigate("/terms")}
-                    className="block text-left text-white hover:text-white/80 transition-colors"
-                  >
-                    Terms & Conditions
-                  </button>
-                </div>
-              </div>
-
-              {/* Resources */}
-              <div>
-                <p className="text-sm text-white uppercase tracking-wide font-semibold mb-6">Resources</p>
-                <div className="space-y-4 text-base mb-8">
-                  <button
-                    onClick={() => navigate("/docs")}
-                    className="block text-left text-white hover:text-white/80 transition-colors"
-                  >
-                    Documentation
-                  </button>
-                </div>
-                <div className="flex items-center gap-4">
-                  <a
-                    href="https://www.linkedin.com/company/Eval-model/"
-                    className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
-                    style={{ background: '#1865c1' }}
-                    aria-label="LinkedIn"
-                  >
-                    <Linkedin size={20} className="text-white" />
-                  </a>
-                  <a
-                    href="#"
-                    className="w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
-                    style={{ background: '#1865c1' }}
-                    aria-label="GitHub"
-                  >
-                    <Github size={20} className="text-white" />
-                  </a>
                 </div>
               </div>
             </div>
+          </motion.div>
+        </section>
 
-            {/* Bottom */}
-            <div className="pt-8 flex flex-col sm:flex-row items-center justify-end gap-4">
-              <p className="text-sm text-white/60">© {new Date().getFullYear()}. All rights reserved.</p>
+        <footer className="mt-10 border-t border-[var(--eval-border)] bg-white/70">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+            <div className="grid gap-10 md:grid-cols-4">
+              <div className="space-y-4">
+                <img src="/logo.svg" alt="Eval" className="h-8 w-auto" />
+                <p className="text-sm text-[var(--eval-muted)]">
+                  Eval AI turns learning material into rigorous assessments, adaptive practice, and audit-ready mastery insights.
+                </p>
+              </div>
+              <div className="space-y-3 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--eval-muted)]">Platform</p>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("platform")}>
+                  Capabilities
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("workflow")}>
+                  Workflow
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("integrity")}>
+                  Integrity
+                </button>
+              </div>
+              <div className="space-y-3 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--eval-muted)]">Solutions</p>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("use-cases")}>
+                  Schools & universities
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("pricing")}>
+                  Pricing
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => navigate("/docs")}>
+                  Documentation
+                </button>
+              </div>
+              <div className="space-y-3 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--eval-muted)]">Company</p>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => scrollToSection("contact")}>
+                  Contact
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => navigate("/privacy")}>
+                  Privacy
+                </button>
+                <button className="block text-left text-[var(--eval-ink)] hover:text-[var(--eval-accent)]" onClick={() => navigate("/terms")}>
+                  Terms
+                </button>
+              </div>
+            </div>
+            <div className="mt-12 flex flex-col gap-4 border-t border-[var(--eval-border)] pt-6 text-xs text-[var(--eval-muted)] sm:flex-row sm:items-center sm:justify-between">
+              <span>© {new Date().getFullYear()} EFAIX Eval. All rights reserved.</span>
+              <div className="flex gap-3">
+                <button
+                  className="rounded-full border border-[var(--eval-border)] bg-white px-4 py-2 text-xs font-semibold text-[var(--eval-ink)]"
+                  onClick={() => navigate("/signup")}
+                >
+                  Start free
+                </button>
+                <button
+                  className="rounded-full bg-[var(--eval-accent)] px-4 py-2 text-xs font-semibold text-white"
+                  onClick={() => setSalesOpen(true)}
+                >
+                  Talk to sales
+                </button>
+              </div>
             </div>
           </div>
         </footer>
@@ -1102,7 +620,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
 
       <Modal
         isOpen={proOpen}
-        onClose={closeProModal}
+        onClose={() => setProOpen(false)}
         title="Start Pro"
         description="Payment integration is coming soon. Create your Pro account now."
         size="sm"
@@ -1111,7 +629,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
           <Button
             variant="primary"
             onClick={() => {
-              closeProModal();
+              setProOpen(false);
               navigate("/signup-pro");
             }}
           >
@@ -1122,7 +640,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
 
       <Modal
         isOpen={salesOpen}
-        onClose={closeSalesModal}
+        onClose={() => setSalesOpen(false)}
         title="Contact us about School plan"
         description="Tell us about your institution and we will follow up quickly."
         size="lg"

@@ -181,8 +181,8 @@ The floating help button is available on all authenticated pages for quick acces
 ### Backend
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `Eval_SUPPORT_EMAIL` | Email address to send tickets to | (none - logs only) |
-| `Eval_SUPPORT_SALT` | Salt for hashing user IDs | `Eval-support-salt` |
+| `EVAL_SUPPORT_EMAIL` | Email address to send tickets to | (none - logs only) |
+| `EVAL_SUPPORT_SALT` | Salt for hashing user IDs | `Eval-support-salt` |
 
 ### Frontend
 | Variable | Description | Default |

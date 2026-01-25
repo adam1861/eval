@@ -63,7 +63,7 @@ def _build_demo_quiz(text: str, title: str, question_limit: int) -> dict:
     # Deterministic, low-effort quiz builder for demo mode (no API key).
     sentences = [s.strip() for s in text.replace("\n", " ").split(".") if s.strip()]
     if not sentences:
-        sentences = ["Eval Academy content recap."]
+        sentences = ["Eval content recap."]
 
     max_q = max(1, min(question_limit, 5))
     questions = []
@@ -136,7 +136,7 @@ def main() -> None:
     if args.demo or not args.api_key:
         text = _read_source_text(job_root, source_names)
         if not text:
-            text = "Eval Academy content summary."
+            text = "Eval content summary."
         quiz = _build_demo_quiz(text, title=f"Quiz: {sources[0].stem}", question_limit=args.question_limit)
         _write_json(quiz_json_path, quiz)
         # Generate PDF from the same JSON

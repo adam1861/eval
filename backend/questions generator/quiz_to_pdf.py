@@ -20,9 +20,9 @@ def _import_pdf_branding():
     if str(backend_dir) not in sys.path:
         sys.path.insert(0, str(backend_dir))
     try:
-        from server.pdf_branding import draw_EVAL_header, header_spacer_height  # type: ignore
+        from server.pdf_branding import draw_Eval_header, header_spacer_height  # type: ignore
 
-        return draw_EVAL_header, header_spacer_height
+        return draw_Eval_header, header_spacer_height
     except Exception:
         # Fallback branding: minimal header with Eval text.
         def _header_spacer_height() -> float:
@@ -73,7 +73,7 @@ def create_pdf_quiz(json_path, pdf_path, limit=None):
         print(f"Error: Could not decode JSON from '{json_path}'")
         return
 
-    draw_EVAL_header, header_spacer_height = _import_pdf_branding()
+    draw_Eval_header, header_spacer_height = _import_pdf_branding()
 
     doc = SimpleDocTemplate(
         pdf_path,
@@ -304,8 +304,8 @@ def create_pdf_quiz(json_path, pdf_path, limit=None):
     try:
         doc.build(
             story,
-            onFirstPage=lambda c, d: draw_EVAL_header(c, d, title=header_title, subtitle=header_subtitle),
-            onLaterPages=lambda c, d: draw_EVAL_header(c, d, title=header_title, subtitle=header_subtitle),
+            onFirstPage=lambda c, d: draw_Eval_header(c, d, title=header_title, subtitle=header_subtitle),
+            onLaterPages=lambda c, d: draw_Eval_header(c, d, title=header_title, subtitle=header_subtitle),
         )
         print(f"Successfully generated PDF quiz: {pdf_path}")
     except Exception as e:

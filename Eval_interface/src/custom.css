@@ -1,21 +1,80 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Sora:wght@400;500;600;700&display=swap");
 
 :root {
-  --eval-font: "Space Grotesk", "Segoe UI", sans-serif;
-  --eval-blue: #1f5ed7;
-  --eval-blue-soft: #e3edff;
-  --eval-slate: #0f172a;
-  --eval-slate-muted: #475569;
-  --eval-surface: #f7f9fc;
-  --eval-surface-strong: #eef2fb;
-  --eval-line: #1f5ed7;
-  --eval-line-top: #7c3aed;
-  --eval-badge: #ff5a5f;
+  --eval-font: "Sora", sans-serif;
+  --eval-font-mono: "IBM Plex Mono", monospace;
+  --eval-ink: #0b1324;
+  --eval-muted: #51607a;
+  --eval-bg: #eef2f9;
+  --eval-panel: #ffffff;
+  --eval-panel-strong: #f4f7ff;
+  --eval-accent: #0f6fff;
+  --eval-accent-2: #00c2ff;
+  --eval-accent-soft: #e3efff;
+  --eval-border: #d8e2f3;
+  --eval-ring: #a9c6ff;
+  --eval-badge: #ff5a8a;
+  --eval-glow: rgba(15, 111, 255, 0.18);
 }
 
 .eval-shell {
   font-family: var(--eval-font);
-  color: var(--eval-slate);
+  color: var(--eval-ink);
+  background: var(--eval-bg);
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(15, 111, 255, 0.15), transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, rgba(0, 194, 255, 0.16), transparent 60%);
+}
+
+.eval-header {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 226, 243, 0.8);
+  border-radius: 28px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.eval-nav {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(216, 226, 243, 0.6);
+  border-radius: 999px;
+  padding: 6px;
+}
+
+.eval-nav-button {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--eval-muted);
+  transition: all 180ms ease;
+}
+
+.eval-nav-button:hover {
+  background: rgba(15, 111, 255, 0.1);
+  color: var(--eval-accent);
+}
+
+.eval-nav-button.is-active {
+  background: linear-gradient(135deg, var(--eval-accent), var(--eval-accent-2));
+  color: white;
+  box-shadow: 0 14px 30px rgba(15, 111, 255, 0.25);
+}
+
+.eval-avatar {
+  background: linear-gradient(135deg, var(--eval-accent), var(--eval-accent-2));
+  color: white;
+}
+
+.eval-menu {
+  border: 1px solid rgba(216, 226, 243, 0.9);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+  border-radius: 20px;
+}
+
+.eval-pill {
+  background: rgba(15, 111, 255, 0.12);
+  color: var(--eval-accent);
 }
 .no-scrollbar {
   -ms-overflow-style: none; /* IE and Edge */

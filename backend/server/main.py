@@ -78,7 +78,7 @@ def _format_uptime(seconds: float) -> str:
 def _cors_origins() -> List[str]:
     # Allow operators to extend origins via env var without accidentally
     # overriding the defaults needed for Render + custom domains.
-    raw = str(os.environ.get("Eval_CORS_ORIGINS") or "").strip()
+    raw = str(os.environ.get("EVAL_CORS_ORIGINS") or "").strip()
     defaults = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
@@ -244,7 +244,7 @@ SESSION_COOKIE = "Eval_session"
 # Dashboard endpoints read recent responses for mastery/streak. Keep this bounded
 # to keep first-load latency low on Supabase.
 def _student_dashboard_response_limit() -> int:
-    raw = str(os.environ.get("Eval_STUDENT_DASHBOARD_RESPONSE_LIMIT") or "").strip()
+    raw = str(os.environ.get("EVAL_STUDENT_DASHBOARD_RESPONSE_LIMIT") or "").strip()
     try:
         n = int(raw) if raw else 800
     except Exception:
@@ -293,10 +293,10 @@ def _auth_admin_lookup_user_by_email(email: str) -> Optional[Dict[str, Any]]:
 
 def _superadmin_email_allowlist() -> set[str]:
     values = []
-    raw = str(os.environ.get("Eval_SUPERADMIN_EMAILS") or "").strip()
+    raw = str(os.environ.get("EVAL_SUPERADMIN_EMAILS") or "").strip()
     if raw:
         values.extend([v.strip().lower() for v in raw.split(",") if v.strip()])
-    single = str(os.environ.get("Eval_SUPERADMIN_EMAIL") or "").strip().lower()
+    single = str(os.environ.get("EVAL_SUPERADMIN_EMAIL") or "").strip().lower()
     if single:
         values.append(single)
     return set(values)
@@ -369,14 +369,14 @@ def _try_local_superadmin_login(email: str, password: str, response: Response) -
     return {"user": _public_user(user), "access_token": token}
 
 def _bootstrap_superadmin() -> None:
-    if _env_bool("Eval_SUPERADMIN_BOOTSTRAP", default=True) is False:
+    if _env_bool("EVAL_SUPERADMIN_BOOTSTRAP", default=True) is False:
         return
-    email = str(os.environ.get("Eval_SUPERADMIN_EMAIL") or "").strip().lower()
-    password = str(os.environ.get("Eval_SUPERADMIN_PASSWORD") or "")
+    email = str(os.environ.get("EVAL_SUPERADMIN_EMAIL") or "").strip().lower()
+    password = str(os.environ.get("EVAL_SUPERADMIN_PASSWORD") or "")
     if not email or not password:
         logging.getLogger("Eval.auth").warning("Superadmin bootstrap skipped (missing email/password)")
         return
-    full_name = str(os.environ.get("Eval_SUPERADMIN_NAME") or "Eval Superadmin").strip() or "Eval Superadmin"
+    full_name = str(os.environ.get("EVAL_SUPERADMIN_NAME") or "Eval Superadmin").strip() or "Eval Superadmin"
     # Superadmin is plan-agnostic; keep a harmless default for storage.
     plan_level = "free"
 
@@ -452,11 +452,11 @@ def _bootstrap_superadmin() -> None:
 def _maybe_start_embedded_worker() -> None:
     """
     Render free plan does not support `type: worker` services.
-    When Eval_EMBED_WORKER=1, start the job consumer in background threads inside this web process.
+    When EVAL_EMBED_WORKER=1, start the job consumer in background threads inside this web process.
     """
-    if not _env_bool("Eval_EMBED_WORKER", default=False):
+    if not _env_bool("EVAL_EMBED_WORKER", default=False):
         return
-    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("EVAL_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if not use_worker:
         return
     if not hasattr(STORE, "claim_generation_job"):
@@ -479,14 +479,14 @@ def _bootstrap_superadmin_on_startup() -> None:
 
 
 def _cookie_samesite() -> str:
-    raw = str(os.environ.get("Eval_COOKIE_SAMESITE") or "lax").strip().lower()
+    raw = str(os.environ.get("EVAL_COOKIE_SAMESITE") or "lax").strip().lower()
     if raw not in {"lax", "strict", "none"}:
         return "lax"
     return raw
 
 
 def _cookie_domain() -> Optional[str]:
-    value = str(os.environ.get("Eval_COOKIE_DOMAIN") or "").strip()
+    value = str(os.environ.get("EVAL_COOKIE_DOMAIN") or "").strip()
     return value or None
 
 
@@ -496,7 +496,7 @@ def _set_session_cookie(response: Response, token: str) -> None:
         token,
         httponly=True,
         samesite=_cookie_samesite(),
-        secure=_env_bool("Eval_COOKIE_SECURE", default=False),
+        secure=_env_bool("EVAL_COOKIE_SECURE", default=False),
         domain=_cookie_domain(),
         path="/",
     )
@@ -913,7 +913,7 @@ def system_meta():
         "environment": cfg.get("environment") or {"name": "local"},
         "model_meta": cfg.get("model_meta") or {"mode": "pipeline"},
         "cerebras_api_key_configured": bool(str(os.environ.get("CEREBRAS_API_KEY") or "").strip()),
-        "worker_mode": _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
+        "worker_mode": _env_bool("EVAL_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
         "storage_backend": getattr(STORE, "backend_kind", "json"),
         "supabase_configured": bool(str(os.environ.get("SUPABASE_URL") or "").strip())
         and bool(str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
@@ -934,7 +934,7 @@ def api_health():
         "supabase_configured": bool(str(os.environ.get("SUPABASE_URL") or "").strip())
         and bool(str(os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()),
         "cerebras_api_key_configured": bool(str(os.environ.get("CEREBRAS_API_KEY") or "").strip()),
-        "worker_mode": _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
+        "worker_mode": _env_bool("EVAL_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase")),
     }
 
 
@@ -1414,7 +1414,7 @@ ALLOWED_PHOTO_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 # Mapping of file extensions to MIME types for profile photos.
 EXT_TO_MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 # Signed URL TTL for profile photos (in seconds). Chosen to avoid frequent refreshes.
-PROFILE_PHOTO_SIGNED_URL_SECONDS = int(os.environ.get("Eval_PROFILE_PHOTO_SIGNED_URL_SECONDS") or "604800")  # 7 days
+PROFILE_PHOTO_SIGNED_URL_SECONDS = int(os.environ.get("EVAL_PROFILE_PHOTO_SIGNED_URL_SECONDS") or "604800")  # 7 days
 
 
 @APP.post("/api/auth/me/photo")
@@ -3014,7 +3014,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
     # because it would need to be stored/replayed across processes. Require server env key.
     api_key = str(body.get("apiKey") or body.get("api_key") or "").strip()
     server_api_key = str(os.environ.get("CEREBRAS_API_KEY") or "").strip()
-    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("EVAL_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if use_worker and not server_api_key:
         raise HTTPException(status_code=400, detail="Server is missing CEREBRAS_API_KEY (required for background worker mode)")
     if not use_worker and not api_key and not server_api_key:
@@ -3113,7 +3113,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
     # (For older flows, these refs may be the only durable link to the original course materials.)
     source_uris: List[str] = []
     source_names: List[str] = []
-    bucket_default = str(os.environ.get("Eval_STORAGE_BUCKET") or "Eval-artifacts").strip()
+    bucket_default = str(os.environ.get("EVAL_STORAGE_BUCKET") or "Eval-artifacts").strip()
     for item in files_list:
         if not isinstance(item, dict):
             continue
@@ -3173,7 +3173,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
                     return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 return "application/octet-stream"
 
-            max_bytes = int(float(os.environ.get("Eval_MAX_UPLOAD_BYTES") or 10_000_000))
+            max_bytes = int(float(os.environ.get("EVAL_MAX_UPLOAD_BYTES") or 10_000_000))
             candidates: List[Dict[str, str]] = []
             for item in files_list:
                 if not isinstance(item, dict):
@@ -3252,7 +3252,7 @@ def create_test(body: Dict[str, Any], background: BackgroundTasks, session: Opti
             )
         except Exception as exc:
             logging.getLogger("Eval").error("Failed to enqueue generation job", exc_info=exc)
-            if _env_bool("Eval_WORKER_FALLBACK", default=True):
+            if _env_bool("EVAL_WORKER_FALLBACK", default=True):
                 try:
                     submit_generation_job(
                         job_id=job_id,
@@ -3286,10 +3286,10 @@ async def upload_course_files(
     if STORAGE is None:
         raise HTTPException(status_code=500, detail="Storage not configured")
 
-    max_files = int(os.environ.get("Eval_MAX_UPLOAD_FILES") or 10)
+    max_files = int(os.environ.get("EVAL_MAX_UPLOAD_FILES") or 10)
     if len(files) > max_files:
         raise HTTPException(status_code=400, detail=f"Maximum {max_files} files allowed")
-    max_bytes = int(float(os.environ.get("Eval_MAX_UPLOAD_BYTES") or 10_000_000))
+    max_bytes = int(float(os.environ.get("EVAL_MAX_UPLOAD_BYTES") or 10_000_000))
 
     owner_id = str(user.get("id") or "").strip()
     if not owner_id:
@@ -4089,7 +4089,7 @@ def rerun_test(
 
     api_key = str(body.get("apiKey") or body.get("api_key") or "").strip()
     server_api_key = str(os.environ.get("CEREBRAS_API_KEY") or "").strip()
-    use_worker = _env_bool("Eval_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
+    use_worker = _env_bool("EVAL_USE_WORKER", default=(getattr(STORE, "backend_kind", "") == "supabase"))
     if use_worker and not server_api_key:
         raise HTTPException(status_code=400, detail="Server is missing CEREBRAS_API_KEY (required for background worker mode)")
     if not use_worker and not api_key and not server_api_key:
@@ -6755,8 +6755,8 @@ def admin_overview(session: Optional[str] = Depends(_session_token)):
 # ---------------------------------------------------------------------------
 
 CHATBOT_SESSIONS: Dict[str, Dict[str, Any]] = {}
-_CHATBOT_TTL_SECONDS = int(os.environ.get("Eval_CHATBOT_TTL_SECONDS") or 6 * 60 * 60)  # 6 hours
-_CHATBOT_BASE_DIR = Path(str(os.environ.get("Eval_CHATBOT_DIR") or "/tmp/Eval_chatbot")).resolve()
+_CHATBOT_TTL_SECONDS = int(os.environ.get("EVAL_CHATBOT_TTL_SECONDS") or 6 * 60 * 60)  # 6 hours
+_CHATBOT_BASE_DIR = Path(str(os.environ.get("EVAL_CHATBOT_DIR") or "/tmp/Eval_chatbot")).resolve()
 try:
     _CHATBOT_BASE_DIR.mkdir(parents=True, exist_ok=True)
 except Exception:

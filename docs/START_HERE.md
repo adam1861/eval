@@ -16,10 +16,10 @@ SUPABASE_URL=...
 SUPABASE_PUBLISHABLE_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
 CEREBRAS_API_KEY=...   # optional
-Eval_STORAGE_BUCKET=Eval-artifacts
-Eval_CORS_ORIGINS=http://localhost:3001,http://127.0.0.1:3001
-Eval_COOKIE_SECURE=false
-Eval_COOKIE_SAMESITE=lax
+EVAL_STORAGE_BUCKET=Eval-artifacts
+EVAL_CORS_ORIGINS=http://localhost:3001,http://127.0.0.1:3001
+EVAL_COOKIE_SECURE=false
+EVAL_COOKIE_SAMESITE=lax
 ```
 
 ## 3) Backend (FastAPI)
