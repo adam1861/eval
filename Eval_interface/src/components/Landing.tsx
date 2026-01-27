@@ -76,49 +76,43 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
         <div className="absolute -bottom-40 left-0 h-64 w-64 rounded-full bg-[var(--eval-accent-2)] opacity-15 blur-3xl" />
       </div>
 
-      <main id="top" className="relative pt-12 space-y-16 eval-shell">
+      <header className="academy-header">
+        <div className="academy-header-inner">
+          <button type="button" onClick={() => scrollToSection("top")} className="academy-logo">
+            <img src="/full_logo.svg" alt="Eval" className="h-[50px] w-auto" />
+          </button>
+          <nav className="academy-nav" aria-label="Primary">
+            {[
+              { label: "Features", id: "platform" },
+              { label: "Workflow", id: "workflow" },
+              { label: "Integrity", id: "integrity" },
+              { label: "Pricing", id: "pricing" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="academy-nav-button"
+                onClick={() => scrollToSection(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div className="academy-actions">
+            <button type="button" className="academy-action" onClick={() => navigate("/login")}>
+              Sign in
+            </button>
+            <button type="button" className="academy-action academy-primary" onClick={() => setSalesOpen(true)}>
+              Request a Demo
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="relative pt-8 space-y-16 eval-shell">
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div {...sectionReveal} className="eval-hero-frame eval-hero-pattern">
-            <div className="eval-hero-top">
-              <button type="button" onClick={() => scrollToSection("top")} className="flex items-center">
-                <img src="/full_logo.svg" alt="EFAIX" className="h-10 w-auto" />
-              </button>
-
-              <nav className="hidden md:flex eval-hero-nav">
-                {[
-                  { label: "Features", id: "platform" },
-                  { label: "Workflow", id: "workflow" },
-                  { label: "Integrity", id: "integrity" },
-                  { label: "Pricing", id: "pricing" },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="eval-nav-button"
-                    onClick={() => scrollToSection(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </nav>
-
-              <div className="eval-hero-actions-right flex items-center gap-3">
-                <button
-                  className="eval-hero-cta eval-hero-cta-ghost"
-                  onClick={() => navigate("/login")}
-                >
-                  Sign in
-                </button>
-                <button
-                  className="eval-hero-cta eval-hero-cta-primary"
-                  onClick={() => setSalesOpen(true)}
-                >
-                  Request a Demo
-                  <ArrowRight size={16} />
-                </button>
-              </div>
-            </div>
-
             <div className="eval-hero-content">
               <h1 className="eval-hero-title">
                 <span className="eval-hero-lead">Think, plan, and track</span>
@@ -203,6 +197,277 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
             </div>
           </motion.div>
         </section>
+
+        <section id="platform" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div {...sectionReveal} className="eval-section-frame eval-section-pattern">
+            <div className="eval-section-header">
+              <div>
+                <span className="eval-kicker">Platform</span>
+                <h2 className="eval-section-title">
+                  Everything you need to design, deliver, and analyze assessments.
+                </h2>
+                <p className="eval-section-subtitle">
+                  Eval unifies content ingestion, adaptive generation, integrity checks, and mastery reporting
+                  so teams can move from raw material to reliable outcomes in one place.
+                </p>
+              </div>
+              <div className="eval-stat-row">
+                <div className="eval-stat">
+                  <p className="eval-stat-label">Content to quiz</p>
+                  <p className="eval-stat-value">3x faster</p>
+                </div>
+                <div className="eval-stat">
+                  <p className="eval-stat-label">Mastery insights</p>
+                  <p className="eval-stat-value">Realtime</p>
+                </div>
+                <div className="eval-stat">
+                  <p className="eval-stat-label">Integrity alerts</p>
+                  <p className="eval-stat-value">Auto-scored</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="eval-section-grid">
+              <div className="eval-feature-card">
+                <h3>Adaptive Eval Studio</h3>
+                <p>
+                  Transform slides, notes, or docs into aligned assessments with adaptive difficulty and
+                  fast editing controls.
+                </p>
+                <ul className="eval-feature-list">
+                  <li>
+                    <span className="eval-bullet" />
+                    Adaptive quizzes and practice
+                  </li>
+                  <li>
+                    <span className="eval-bullet" />
+                    Rubrics, feedback, and grading keys
+                  </li>
+                  <li>
+                    <span className="eval-bullet" />
+                    Multi-format export and distribution
+                  </li>
+                  <li>
+                    <span className="eval-bullet" />
+                    Learner-ready personalization
+                  </li>
+                </ul>
+              </div>
+
+              <div className="eval-surface-card">
+                <div className="eval-surface-header">
+                  <p className="eval-surface-title">Eval Studio Workspace</p>
+                  <span className="eval-chip">Live</span>
+                </div>
+                <div className="eval-surface-grid">
+                  <div className="eval-surface-tile">
+                    <p className="eval-tile-label">Sources connected</p>
+                    <p className="eval-tile-value">24</p>
+                    <p className="eval-tile-meta">PDF • Slides • Notes</p>
+                  </div>
+                  <div className="eval-surface-tile">
+                    <p className="eval-tile-label">Draft quizzes</p>
+                    <p className="eval-tile-value">12</p>
+                    <p className="eval-tile-meta">Awaiting review</p>
+                  </div>
+                  <div className="eval-surface-tile">
+                    <p className="eval-tile-label">Mastery coverage</p>
+                    <p className="eval-tile-value">86%</p>
+                    <p className="eval-tile-meta">Across 5 cohorts</p>
+                  </div>
+                </div>
+                <div className="eval-surface-cta">
+                  <button className="eval-hero-secondary eval-button">Launch Eval Studio</button>
+                  <span className="eval-surface-note">Unified for teachers, admins, and QA leads.</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        <section id="workflow" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div {...sectionReveal} className="eval-section-frame">
+            <div className="eval-section-header">
+              <div>
+                <span className="eval-kicker">Workflow</span>
+                <h2 className="eval-section-title">From content to mastery in four guided steps.</h2>
+                <p className="eval-section-subtitle">
+                  Keep every stakeholder aligned with a clean, repeatable workflow that scales from a single
+                  class to institution-wide programs.
+                </p>
+              </div>
+            </div>
+            <div className="eval-step-grid">
+              {[
+                {
+                  step: "01",
+                  title: "Connect sources",
+                  description: "Pull in PDFs, slides, notes, or LMS content with consistent tagging.",
+                },
+                {
+                  step: "02",
+                  title: "Generate assessments",
+                  description: "Create adaptive quizzes, practice, and rubrics aligned to outcomes.",
+                },
+                {
+                  step: "03",
+                  title: "Deliver + monitor",
+                  description: "Publish to cohorts with pacing controls and integrity signals.",
+                },
+                {
+                  step: "04",
+                  title: "Act on insights",
+                  description: "Surface mastery gaps, remediation prompts, and cohort reporting.",
+                },
+              ].map((item) => (
+                <div key={item.step} className="eval-step-card">
+                  <p className="eval-step-number">{item.step}</p>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </section>
+
+        <section id="integrity" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div {...sectionReveal} className="eval-section-frame eval-section-split">
+            <div className="eval-split-text">
+              <span className="eval-kicker">Integrity</span>
+              <h2 className="eval-section-title">Trust the signal, not just the score.</h2>
+              <p className="eval-section-subtitle">
+                Eval blends behavioral insights, plagiarism checks, and consistency scoring so teams can
+                intervene early and keep outcomes fair.
+              </p>
+              <div className="eval-integrity-list">
+                <div className="eval-integrity-item">
+                  <span className="eval-bullet" />
+                  Live integrity dashboards for admins
+                </div>
+                <div className="eval-integrity-item">
+                  <span className="eval-bullet" />
+                  Consistency and anomaly scoring per learner
+                </div>
+                <div className="eval-integrity-item">
+                  <span className="eval-bullet" />
+                  AI-assisted remediation recommendations
+                </div>
+              </div>
+              <button className="eval-hero-secondary eval-button" onClick={() => setSalesOpen(true)}>
+                Talk to integrity specialists
+              </button>
+            </div>
+            <div className="eval-integrity-card">
+              <p className="eval-float-title">Integrity dashboard</p>
+              <div className="eval-integrity-grid">
+                <div>
+                  <p className="eval-tile-label">Plagiarism</p>
+                  <p className="eval-integrity-score low">Low</p>
+                </div>
+                <div>
+                  <p className="eval-tile-label">Consistency</p>
+                  <p className="eval-integrity-score">92%</p>
+                </div>
+                <div>
+                  <p className="eval-tile-label">Review queue</p>
+                  <p className="eval-integrity-score">14</p>
+                </div>
+              </div>
+              <div className="eval-integrity-notes">
+                <p>Suggested action</p>
+                <strong>Schedule targeted remediation for Cohort B.</strong>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        <section id="pricing" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div {...sectionReveal} className="eval-section-frame">
+            <div className="eval-section-header">
+              <div>
+                <span className="eval-kicker">Pricing</span>
+                <h2 className="eval-section-title">Plans that scale with every learning team.</h2>
+                <p className="eval-section-subtitle">
+                  Start for free, upgrade for advanced evaluation tooling, or deploy institution-wide with
+                  School.
+                </p>
+              </div>
+            </div>
+            <div className="eval-pricing-grid">
+              <div className="eval-price-card">
+                <h3>Free</h3>
+                <p className="eval-price">$0</p>
+                <p className="eval-price-note">For individual practice and exploration</p>
+                <ul>
+                  <li>Practice quizzes</li>
+                  <li>Basic reports</li>
+                  <li>Limited EvalBot access</li>
+                </ul>
+                <button className="eval-hero-secondary eval-button" onClick={() => navigate("/signup")}>
+                  Start free
+                </button>
+              </div>
+
+              <div className="eval-price-card is-highlight">
+                <div className="eval-chip">Popular</div>
+                <h3>Pro</h3>
+                <p className="eval-price">$5 / month</p>
+                <p className="eval-price-note">Advanced learning with full evaluation tools</p>
+                <ul>
+                  <li>Everything in Free</li>
+                  <li>Full quiz studio</li>
+                  <li>Advanced analytics</li>
+                  <li>Priority support</li>
+                </ul>
+                <button className="eval-hero-primary eval-button" onClick={() => navigate("/signup")}>
+                  Start Pro
+                </button>
+              </div>
+
+              <div className="eval-price-card">
+                <h3>School</h3>
+                <p className="eval-price">Custom</p>
+                <p className="eval-price-note">Institution dashboards and governance</p>
+                <ul>
+                  <li>Admin controls</li>
+                  <li>Integrity toolkit</li>
+                  <li>Dedicated onboarding</li>
+                </ul>
+                <button className="eval-hero-secondary eval-button" onClick={() => setSalesOpen(true)}>
+                  Talk to sales
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        <footer className="academy-footer">
+          <div className="academy-footer-inner">
+            <div className="academy-footer-brand">
+              <p className="academy-footer-title">Eval AI</p>
+              <p>Adaptive assessment and mastery insights for modern learning teams.</p>
+              <div className="academy-footer-tags">
+                <span>Adaptive quizzes</span>
+                <span>Integrity checks</span>
+                <span>Mastery insights</span>
+              </div>
+            </div>
+            <div className="academy-footer-column">
+              <p className="academy-footer-kicker">Explore</p>
+              <button type="button" onClick={() => scrollToSection("platform")}>Platform</button>
+              <button type="button" onClick={() => scrollToSection("workflow")}>Workflow</button>
+              <button type="button" onClick={() => scrollToSection("integrity")}>Integrity</button>
+              <button type="button" onClick={() => scrollToSection("pricing")}>Pricing</button>
+            </div>
+            <div className="academy-footer-column">
+              <p className="academy-footer-kicker">Get started</p>
+              <button type="button" onClick={() => navigate("/login")}>Sign in</button>
+              <button type="button" onClick={() => navigate("/signup")}>Start free</button>
+              <button type="button" onClick={() => setSalesOpen(true)}>Request a demo</button>
+              <button type="button" onClick={() => scrollToSection("top")}>Back to top</button>
+            </div>
+          </div>
+        </footer>
       </main>
 
       <Modal
