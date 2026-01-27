@@ -70,7 +70,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-40 right-0 h-56 w-56 rounded-full bg-[var(--eval-accent)] opacity-12 blur-3xl" />
         <div className="absolute -bottom-40 left-0 h-64 w-64 rounded-full bg-[var(--eval-accent-2)] opacity-15 blur-3xl" />
