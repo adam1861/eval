@@ -371,7 +371,6 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
       try {
         const started = performance.now();
         res = await fetch(resolved, {
-          credentials: "include",
           headers: {
             "Content-Type": "application/json",
             ...authHeaders(),

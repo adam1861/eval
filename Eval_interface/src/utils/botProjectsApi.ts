@@ -216,7 +216,6 @@ export async function uploadBotProjectFile(
 
   const response = await fetch(apiUrl(`/api/bot/projects/${projectId}/files`), {
     method: "POST",
-    credentials: "include",
     headers,
     body: formData,
   });

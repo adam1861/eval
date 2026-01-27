@@ -18,14 +18,14 @@ Short, up‑to‑date setup and operations docs for Eval.
 - Create storage bucket: `Eval-artifacts`
 - Key docs: `docs/SUPABASE_STORAGE_SETUP.md`
 
-## Render deploy (summary)
-- Uses `render.yaml` in repo root
-- Services:
-  - Backend: `eval-backend`
-  - Frontend: `eval-frontend`
+## Deploy (summary)
+- Backend (Render): uses `render.yaml` in repo root
+- Frontend (Vercel): deploy `Eval_interface/` as a static Vite app
+  - Uses `Eval_interface/vercel.json` for SPA rewrites + output dir
 
 ## Reference
 - `docs/START_HERE.md` — first‑time setup checklist
+- `docs/VERCEL.md` — Vercel frontend deploy checklist
 - `docs/SUPABASE_STORAGE_SETUP.md` — bucket + storage policies
 - `docs/EVALUATION_METRICS.md` — answer evaluation details
 - `docs/SUPPORT_SERVICE.md` — support ticket flows

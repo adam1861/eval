@@ -70,7 +70,6 @@ export function ProfilePhotoManager({ currentPhotoUrl, userName, onPhotoChange }
       const token = localStorage.getItem("Eval.access_token") || "";
       const response = await fetch(apiUrl("/api/auth/me/photo"), {
         method: "POST",
-        credentials: "include",
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
       });

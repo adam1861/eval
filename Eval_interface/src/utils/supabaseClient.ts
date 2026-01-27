@@ -48,7 +48,6 @@ export async function uploadCourseFiles(files: File[], userId: string): Promise<
   const token = localStorage.getItem("Eval.access_token") || "";
   const response = await fetch(apiUrl("/api/uploads/course-files"), {
     method: "POST",
-    credentials: "include",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });

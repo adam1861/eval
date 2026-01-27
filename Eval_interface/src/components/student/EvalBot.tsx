@@ -309,7 +309,6 @@ export function EvalBot({
 
         const response = await fetch(apiUrl("/api/chatbot/upload"), {
           method: "POST",
-          credentials: "include",
           headers,
           body: formData,
         });

@@ -29,7 +29,13 @@ From `Eval_interface`:
 
 Vite runs on `http://localhost:3000` and proxies `/api` to `http://localhost:8001`.
 
-## Production / Static hosting
+## Production / Static hosting (Vercel)
 When deploying the frontend as a static site (no Vite dev proxy), set:
-- `VITE_API_BASE_URL=https://Eval-backend.onrender.com`
+- `VITE_API_BASE_URL=https://api.eval.efaix.com`
+- `VITE_SUPABASE_URL=...`
+- `VITE_SUPABASE_PUBLISHABLE_KEY=...`
+- `VITE_STORAGE_BUCKET=Eval-artifacts`
+
+If using a custom domain like `https://eval.efaix.com`, ensure the backend
+`EVAL_CORS_ORIGINS` includes it.
   

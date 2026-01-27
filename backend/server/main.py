@@ -86,6 +86,8 @@ def _cors_origins() -> List[str]:
         "https://www.eval.com",
         "https://Eval.academy",
         "https://www.Eval.academy",
+        "https://eval.efaix.com",
+        "https://www.eval.efaix.com",
         "https://Eval-frontend.onrender.com",
     ]
     if not raw:

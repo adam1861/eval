@@ -43,3 +43,21 @@ App: `http://localhost:3001`
 ## 5) Quick check
 - Visit `/login`, sign in, and generate a quiz.
 - If using Supabase, confirm tables are populating.
+
+## 6) Production deploy (Render backend + Vercel frontend)
+Backend (Render):
+- Deploy `backend/` using `render.yaml`
+- Set env:
+  - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+  - `EVAL_STORAGE_BUCKET=Eval-artifacts`
+  - `EVAL_CORS_ORIGINS=https://eval.efaix.com,https://www.eval.efaix.com`
+  - `EVAL_COOKIE_SECURE=true`
+  - `EVAL_COOKIE_SAMESITE=lax`
+
+Frontend (Vercel):
+- Deploy `Eval_interface/` with output dir `build`
+- Set env:
+  - `VITE_API_BASE_URL=https://api.eval.efaix.com`
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_PUBLISHABLE_KEY`
+  - `VITE_STORAGE_BUCKET=Eval-artifacts`

@@ -20,11 +20,11 @@ services:
       - key: EVAL_STORAGE_BUCKET
         value: Eval-artifacts
       - key: EVAL_CORS_ORIGINS
-        value: https://eval-frontend.onrender.com,https://eval.academy,https://www.eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
+        value: https://eval.efaix.com,https://www.eval.efaix.com,https://eval.academy,https://www.eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
       - key: EVAL_COOKIE_SECURE
         value: "true"
       - key: EVAL_COOKIE_SAMESITE
-        value: none
+        value: lax
       - key: EVAL_GENERATION_MAX_WORKERS
         value: "1"
       - key: EVAL_GENERATION_QUEUE_LIMIT
@@ -41,29 +41,3 @@ services:
         value: "1"
       - key: EVAL_ENABLE_EARLY_EXIT
         value: "1"
-
-  - type: web
-    name: EVAL-frontend
-    runtime: static
-    rootDir: Eval_interface
-    buildCommand: npm install --include=dev && npm run build
-    staticPublishPath: build
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: NODE_VERSION
-        value: "20.11.0"
-      - key: NODE_ENV
-        value: production
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=1024
-      - key: VITE_API_BASE_URL
-        value: https://eval-backend.onrender.com
-      - key: VITE_SUPABASE_URL
-        sync: false
-      - key: VITE_SUPABASE_PUBLISHABLE_KEY
-        sync: false
-      - key: VITE_STORAGE_BUCKET
-        value: Eval-artifacts
