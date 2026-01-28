@@ -135,6 +135,17 @@ function cachedPhotoUrl(): string | null {
   }
 }
 
+function clearAuthCache(): void {
+  try {
+    localStorage.removeItem("Eval.access_token");
+    localStorage.removeItem("Eval.user_role");
+    localStorage.removeItem("Eval.user_full_name");
+    localStorage.removeItem("Eval.user_photo_url");
+    localStorage.removeItem("Eval.user_plan_level");
+    localStorage.removeItem("Eval.user_school_id");
+  } catch {}
+}
+
 function normalizeSupabaseSignedUrl(url: string): string {
   const raw = String(url || "").trim();
   if (!raw) return "";
@@ -276,7 +287,16 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
           // Prefetch critical dashboard data immediately after hydration
           prefetchCriticalDataForRole(hydrated.role, hydrated.planLevel);
           return hydrated;
-        } catch {
+        } catch (err: any) {
+          if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+            clearAuthCache();
+            setUser(null);
+            try {
+              const supabase = getSupabase();
+              void supabase.auth.signOut().catch(() => {});
+            } catch {}
+            return null;
+          }
           return null;
         }
       };
@@ -298,7 +318,10 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
       return applyBackendUser(data.user);
     } catch (err: any) {
       if (err instanceof ApiError) {
-        if (err.status === 401 || err.status === 403) setUser(null);
+        if (err.status === 401 || err.status === 403) {
+          clearAuthCache();
+          setUser(null);
+        }
         return null;
       }
     }
@@ -306,12 +329,7 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
   }, [applyBackendUser]);
 
   const logout = useCallback(async () => {
-    localStorage.removeItem("Eval.access_token");
-    localStorage.removeItem("Eval.user_role");
-    localStorage.removeItem("Eval.user_full_name");
-    localStorage.removeItem("Eval.user_photo_url");
-    localStorage.removeItem("Eval.user_plan_level");
-    localStorage.removeItem("Eval.user_school_id");
+    clearAuthCache();
     setUser(null);
 
     // Fire-and-forget to keep UI snappy.
