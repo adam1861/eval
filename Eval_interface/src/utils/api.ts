@@ -298,7 +298,7 @@ export async function openFileFromApi(path: string): Promise<void> {
 
 export async function prefetchApi(path: string): Promise<void> {
   try {
-    await api(path, { method: "GET" });
+    await api(path, { method: "GET", skipAuthRedirect: true });
   } catch {
     // best-effort
   }
@@ -365,7 +365,9 @@ export function prefetchCriticalDataForRole(role: "admin" | "teacher" | "student
   });
 }
 
-export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
+type ApiOptions = RequestInit & { skipAuthRedirect?: boolean };
+
+export async function api<T = any>(path: string, options: ApiOptions = {}): Promise<T> {
   const method = String(options.method || "GET").toUpperCase();
   const retryable = method === "GET" || method === "HEAD";
   const maxRetries = retryable ? 2 : 0;
@@ -433,7 +435,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
           const message = timeoutAborted ? "Request timed out" : "Request canceled";
           throw new ApiError(message, status, null);
         }
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        if (!options.skipAuthRedirect && err instanceof ApiError && (err.status === 401 || err.status === 403)) {
           handleAuthFailure(err.status);
         }
         if (retryable && attempt < maxRetries) {
@@ -449,7 +451,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
     if (!res) throw new ApiError(lastErr?.message || "Network error", 0, null);
 
     if (!res.ok) {
-      handleAuthFailure(res.status);
+      if (!options.skipAuthRedirect) handleAuthFailure(res.status);
       const contentType = res.headers.get("content-type") || "";
       if (contentType.includes("application/json")) {
         const body = await res.json().catch(() => null);
