@@ -370,7 +370,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      className="eval-menu absolute right-0 mt-3 w-72 bg-white overflow-hidden z-50"
+                      className="eval-menu absolute right-0 mt-3 w-72 bg-white overflow-hidden z-[100] pointer-events-auto"
                     >
                       <div className="px-4 py-3 flex items-center justify-between gap-3">
                         <div>
