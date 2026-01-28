@@ -72,7 +72,7 @@ class SupabaseRestError(RuntimeError):
     pass
 
 
-_EVAL_IDENTIFIER_RE = re.compile(r"\bEVAL_[A-Za-z0-9_]+\b")
+_EVAL_IDENTIFIER_RE = re.compile(r"\beval_[A-Za-z0-9_]+\b", re.IGNORECASE)
 
 
 def _normalize_eval_identifiers(text: str) -> str:
