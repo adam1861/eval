@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CreditCard, Headphones, LogOut, Settings, User } from "lucide-react";
@@ -22,6 +23,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const isSchoolPlan = planLevel === "school";
   const location = useLocation();
 
@@ -34,10 +38,12 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   useEffect(() => {
     if (!menuOpen) return;
     const handlePointer = (event: MouseEvent) => {
-      if (!menuRef.current) return;
-      if (!menuRef.current.contains(event.target as Node)) {
-        setMenuOpen(false);
-      }
+      const target = event.target as Node;
+      const trigger = triggerRef.current;
+      const panel = menuPanelRef.current;
+      if (trigger && trigger.contains(target)) return;
+      if (panel && panel.contains(target)) return;
+      setMenuOpen(false);
     };
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
@@ -48,6 +54,16 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       window.removeEventListener("mousedown", handlePointer);
       window.removeEventListener("keydown", handleKey);
     };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const right = Math.max(12, window.innerWidth - rect.right);
+    const top = rect.bottom + 12;
+    setMenuPos({ top, right });
   }, [menuOpen]);
 
   const prefetchMap: Record<ShellProps["role"], Record<string, string[]>> = {
@@ -339,6 +355,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                 <button
                   type="button"
                   onClick={() => setMenuOpen((open) => !open)}
+                  ref={triggerRef}
                   className="flex items-center gap-2 rounded-full bg-white/80 pr-2 pl-1.5 py-1 border border-white/60 shadow-sm hover:border-[var(--eval-border)] transition-colors"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
@@ -364,57 +381,62 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                   <ChevronDown size={18} className="text-[#111827]" />
                 </button>
 
-                <AnimatePresence>
-                  {menuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      className="eval-menu absolute right-0 mt-3 w-72 bg-white overflow-hidden z-[100] pointer-events-auto"
-                    >
-                      <div className="px-4 py-3 flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-[#0f172a]">{userName}</p>
-                        </div>
-                        <span className="px-3 py-1 rounded-xl text-xs font-semibold text-white bg-[var(--eval-badge)]">
-                          {role === "superadmin" ? "Superadmin" : role.charAt(0).toUpperCase() + role.slice(1)}
-                        </span>
-                      </div>
-                      <div className="h-px bg-[#e2e8f0]" />
-                      <div className="py-2">
-                        {menuItems.map((item) => {
-                          const Icon = item.icon;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => {
-                                setMenuOpen(false);
-                                handleMenuAction(item.id);
-                              }}
-                              className="w-full flex items-center gap-3 px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#f1f5ff] transition-colors"
-                            >
-                              <Icon size={18} />
-                              {item.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="h-px bg-[#e2e8f0]" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          handleMenuAction("logout");
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--eval-badge)] hover:bg-[#fff1f1] transition-colors"
-                      >
-                        <LogOut size={18} />
-                        Log out
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {typeof document !== "undefined" && menuOpen && menuPos
+                  ? createPortal(
+                      <AnimatePresence>
+                        <motion.div
+                          ref={menuPanelRef}
+                          initial={{ opacity: 0, y: -8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          className="eval-menu fixed w-72 bg-white overflow-hidden z-[9999] pointer-events-auto"
+                          style={{ top: menuPos.top, right: menuPos.right }}
+                        >
+                          <div className="px-4 py-3 flex items-center justify-between gap-3">
+                            <div>
+                              <p className="text-sm font-semibold text-[#0f172a]">{userName}</p>
+                            </div>
+                            <span className="px-3 py-1 rounded-xl text-xs font-semibold text-white bg-[var(--eval-badge)]">
+                              {role === "superadmin" ? "Superadmin" : role.charAt(0).toUpperCase() + role.slice(1)}
+                            </span>
+                          </div>
+                          <div className="h-px bg-[#e2e8f0]" />
+                          <div className="py-2">
+                            {menuItems.map((item) => {
+                              const Icon = item.icon;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setMenuOpen(false);
+                                    handleMenuAction(item.id);
+                                  }}
+                                  className="w-full flex items-center gap-3 px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#f1f5ff] transition-colors"
+                                >
+                                  <Icon size={18} />
+                                  {item.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="h-px bg-[#e2e8f0]" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              handleMenuAction("logout");
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--eval-badge)] hover:bg-[#fff1f1] transition-colors"
+                          >
+                            <LogOut size={18} />
+                            Log out
+                          </button>
+                        </motion.div>
+                      </AnimatePresence>,
+                      document.body
+                    )
+                  : null}
               </div>
             </div>
           </div>
