@@ -2,8 +2,8 @@ import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./guards";
 import { LoadingSpinner } from "../components/LoadingSkeleton";
+import { LandingPage } from "../pages/LandingPage";
 
-const LandingPage = lazy(() => import("../pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import("../pages/SignupPage").then((m) => ({ default: m.SignupPage })));
 const SignupProPage = lazy(() => import("../pages/SignupProPage").then((m) => ({ default: m.SignupProPage })));
