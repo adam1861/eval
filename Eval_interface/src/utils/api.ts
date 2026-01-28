@@ -23,6 +23,28 @@ const INFLIGHT = new Map<string, Promise<any>>();
 const CACHE_STORAGE_KEY = "Eval.apiCache.v1";
 let cachePersistTimer: number | null = null;
 
+function clearAuthCache(): void {
+  try {
+    localStorage.removeItem("Eval.access_token");
+    localStorage.removeItem("Eval.user_role");
+    localStorage.removeItem("Eval.user_full_name");
+    localStorage.removeItem("Eval.user_photo_url");
+    localStorage.removeItem("Eval.user_plan_level");
+    localStorage.removeItem("Eval.user_school_id");
+  } catch {}
+}
+
+function handleAuthFailure(status: number): void {
+  if (status !== 401 && status !== 403) return;
+  clearAuthCache();
+  try {
+    const path = window.location.pathname || "";
+    if (!path.startsWith("/login") && !path.startsWith("/signup")) {
+      window.location.assign("/login");
+    }
+  } catch {}
+}
+
 function parseCacheKey(key: string): { method: string; url: string; token: string } | null {
   const sep = " :: ";
   const sepIdx = key.indexOf(sep);
@@ -411,6 +433,9 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
           const message = timeoutAborted ? "Request timed out" : "Request canceled";
           throw new ApiError(message, status, null);
         }
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          handleAuthFailure(err.status);
+        }
         if (retryable && attempt < maxRetries) {
           await sleep(400 * (2 ** attempt));
           continue;
@@ -424,6 +449,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
     if (!res) throw new ApiError(lastErr?.message || "Network error", 0, null);
 
     if (!res.ok) {
+      handleAuthFailure(res.status);
       const contentType = res.headers.get("content-type") || "";
       if (contentType.includes("application/json")) {
         const body = await res.json().catch(() => null);
