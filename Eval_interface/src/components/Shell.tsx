@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Link } from "react-router-dom";
 import { ChevronDown, CreditCard, Headphones, LogOut, Settings, User } from "lucide-react";
 import { prefetchApi } from "../utils/api";
 import { PlanLevel } from "../auth/AuthContext";
@@ -386,17 +385,18 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                         {menuItems.map((item) => {
                           const Icon = item.icon;
                           return (
-                            <Link
+                            <button
                               key={item.id}
+                              type="button"
                               onClick={() => {
                                 setMenuOpen(false);
+                                handleMenuAction(item.id);
                               }}
-                              to={`/${role}/${item.id}`}
                               className="w-full flex items-center gap-3 px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#f1f5ff] transition-colors"
                             >
                               <Icon size={18} />
                               {item.label}
-                            </Link>
+                            </button>
                           );
                         })}
                       </div>
