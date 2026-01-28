@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed top-4 right-4 z-50 space-y-2">
+      <div className="fixed top-4 right-4 z-50 space-y-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onClose={() => removeToast(toast.id)} />
@@ -66,7 +66,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
       initial={{ opacity: 0, x: 100 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 100 }}
-      className="glass rounded-xl p-4 shadow-lg min-w-[320px] flex items-center gap-3"
+      className="glass rounded-xl p-4 shadow-lg min-w-[320px] flex items-center gap-3 pointer-events-auto"
       style={{ boxShadow: `0 8px 32px 0 ${color}20` }}
     >
       <Icon size={20} style={{ color }} />
