@@ -80,15 +80,8 @@ def _cors_origins() -> List[str]:
     # overriding the defaults needed for Render + custom domains.
     raw = str(os.environ.get("EVAL_CORS_ORIGINS") or "").strip()
     defaults = [
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "https://eval.com",
-        "https://www.eval.com",
-        "https://Eval.academy",
-        "https://www.Eval.academy",
         "https://eval.efaix.com",
         "https://www.eval.efaix.com",
-        "https://Eval-frontend.onrender.com",
     ]
     if not raw:
         return defaults
@@ -1302,7 +1295,7 @@ def google_oauth_url(request: Request, redirect_to: Optional[str] = Query(defaul
             detail="Supabase auth not configured (set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env)",
         )
     origin = str(request.headers.get("origin") or "").strip()
-    target = redirect_to or origin or "http://localhost:3000/"
+    target = redirect_to or origin or os.environ.get("EVAL_PUBLIC_URL", "https://eval.efaix.com/")
     if not target.endswith("/"):
         target = target + "/"
     verifier = AUTH.new_code_verifier() if hasattr(AUTH, "new_code_verifier") else secrets.token_urlsafe(64)

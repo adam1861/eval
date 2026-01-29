@@ -27,6 +27,7 @@ interface Question {
 
 export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingProps) {
   const { showToast } = useToast();
+  const allowDebug = import.meta.env.VITE_SHOW_DEBUG === "true";
   const [questions, setQuestions] = useState<Question[]>([]);
   const [current, setCurrent] = useState<Question | null>(null);
   const [asked, setAsked] = useState<string[]>([]);
@@ -64,7 +65,9 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
       method: "POST",
       body: JSON.stringify({ test_id: testId }),
     });
-    setDebugPayload({ mode: "practice-start", data });
+    if (allowDebug) {
+      setDebugPayload({ mode: "practice-start", data });
+    }
     const serverStartedAt = data?.startedAt || data?.started_at;
     const parsedStartedAt = serverStartedAt ? Date.parse(String(serverStartedAt)) : NaN;
     const startedAtMs = Number.isNaN(parsedStartedAt) ? Date.now() : parsedStartedAt;
@@ -234,7 +237,9 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
             method: "POST",
             body: JSON.stringify({ test_id: testId }),
           });
-          setDebugPayload({ mode: "practice-submit", data: res });
+          if (allowDebug) {
+            setDebugPayload({ mode: "practice-submit", data: res });
+          }
           setScore(res?.score ?? 0);
           if (res?.limit != null) setTotal(res.limit);
         } else {
@@ -243,7 +248,9 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
             method: "POST",
             body: JSON.stringify({ assignment_id: assignmentId }),
           });
-          setDebugPayload({ mode: "assigned-submit", data: res });
+          if (allowDebug) {
+            setDebugPayload({ mode: "assigned-submit", data: res });
+          }
           setScore(res?.score ?? 0);
           if (res?.limit != null) setTotal(res.limit);
         }
@@ -417,7 +424,9 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
           time_taken_seconds: timeTakenSeconds,
         }),
       });
-      setDebugPayload({ mode: "practice-answer", data: res });
+      if (allowDebug) {
+        setDebugPayload({ mode: "practice-answer", data: res });
+      }
       if (res?.expired) {
         setFeedback(null);
         setReviewMode(false);
@@ -668,7 +677,7 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
       <div className="min-h-screen flex flex-col gap-4 p-6 bg-[#F5F7FB]">
         <div className="relative" style={{ minHeight: 76, paddingTop: 8 }}>
           <div className="absolute right-0 top-0 flex items-center gap-2" style={{ zIndex: 10 }}>
-            {debugPayload && (
+            {allowDebug && debugPayload && (
               <Button
                 variant="tertiary"
                 size="sm"
@@ -911,7 +920,7 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
     <div className="min-h-screen flex flex-col gap-4 p-6 bg-[#F5F7FB]">
       <div className="relative" style={{ minHeight: 76, paddingTop: 8 }}>
         <div className="absolute right-0 top-0 flex items-center gap-2" style={{ zIndex: 10 }}>
-          {debugPayload && (
+          {allowDebug && debugPayload && (
             <Button
               variant="tertiary"
               size="sm"
@@ -1109,7 +1118,7 @@ export function QuizTaking({ mode, assignmentId, testId, onExit }: QuizTakingPro
         </div>
       </div>
 
-      {showDebug && debugPayload && (
+      {showDebug && allowDebug && debugPayload && (
         <div className="rounded-xl bg-[#0f172a] text-white/80 p-3 text-xs">
           <div className="mb-2 font-semibold">Debug payload</div>
           <pre className="whitespace-pre-wrap break-words">{JSON.stringify(debugPayload, null, 2)}</pre>

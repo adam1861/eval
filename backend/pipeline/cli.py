@@ -108,7 +108,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mcq-ratio", type=int, default=None)
     parser.add_argument("--question-review-max", type=int, default=None)
     parser.add_argument("--topics", default="", help="Comma-separated goal topics for structure focus.")
-    parser.add_argument("--demo", action="store_true", help="Run without LLM calls and generate a demo quiz.")
+    parser.add_argument("--demo", action="store_true", help="Run without LLM calls (requires ALLOW_DEMO=true).")
     parser.add_argument("--quiet", action="store_true", help="Suppress pipeline logs and emit only JSON.")
     return parser.parse_args()
 
@@ -133,7 +133,11 @@ def main() -> None:
     if args.topics:
         env["EVAL_GOALS_TOPICS"] = args.topics
 
-    if args.demo or not args.api_key:
+    allow_demo = str(os.environ.get("ALLOW_DEMO") or "").lower() in {"1", "true", "yes"}
+    if args.demo and not allow_demo:
+        raise SystemExit("Demo mode is disabled. Set ALLOW_DEMO=true to enable it.")
+
+    if args.demo:
         text = _read_source_text(job_root, source_names)
         if not text:
             text = "Eval content summary."
@@ -162,6 +166,9 @@ def main() -> None:
         payload = {"status": "demo", "quiz_json": str(quiz_json_path), "quiz_pdf": pdf_path}
         print(f"__EVAL_JSON__{json.dumps(payload)}")
         return
+
+    if not args.api_key:
+        raise SystemExit("Missing API key. Set CEREBRAS_API_KEY or pass --api-key.")
 
     from pipeline.graph import run_pipeline_graph
     from pipeline.state import create_pipeline_state

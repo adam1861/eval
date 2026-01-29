@@ -463,7 +463,7 @@ export default function Landing({ initialSalesOpen = false }: LandingProps) {
               <p className="academy-footer-kicker">Get started</p>
               <button type="button" onClick={() => navigate("/login")}>Sign in</button>
               <button type="button" onClick={() => navigate("/signup")}>Start free</button>
-              <button type="button" onClick={() => setSalesOpen(true)}>Request a demo</button>
+              <button type="button" onClick={() => setSalesOpen(true)}>Contact sales</button>
               <button type="button" onClick={() => scrollToSection("top")}>Back to top</button>
             </div>
           </div>

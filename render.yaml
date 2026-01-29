@@ -20,7 +20,9 @@ services:
       - key: EVAL_STORAGE_BUCKET
         value: Eval-artifacts
       - key: EVAL_CORS_ORIGINS
-        value: https://eval.efaix.com,https://www.eval.efaix.com,https://eval.academy,https://www.eval.academy,https://eval.com,https://www.eval.com,http://localhost:3000,http://127.0.0.1:3000
+        value: https://eval.efaix.com,https://www.eval.efaix.com
+      - key: EVAL_PUBLIC_URL
+        value: https://eval-backend-ei9a.onrender.com
       - key: EVAL_COOKIE_SECURE
         value: "true"
       - key: EVAL_COOKIE_SAMESITE

@@ -17,7 +17,7 @@ SUPABASE_PUBLISHABLE_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
 CEREBRAS_API_KEY=...   # optional
 EVAL_STORAGE_BUCKET=Eval-artifacts
-EVAL_CORS_ORIGINS=http://localhost:3001,http://127.0.0.1:3001
+EVAL_CORS_ORIGINS=https://eval.efaix.com,https://www.eval.efaix.com
 EVAL_COOKIE_SECURE=false
 EVAL_COOKIE_SAMESITE=lax
 ```
@@ -57,7 +57,7 @@ Backend (Render):
 Frontend (Vercel):
 - Deploy `Eval_interface/` with output dir `build`
 - Set env:
-  - `VITE_API_BASE_URL=https://api.eval.efaix.com`
+  - `VITE_API_BASE_URL=https://eval-backend-ei9a.onrender.com`
   - `VITE_SUPABASE_URL`
   - `VITE_SUPABASE_PUBLISHABLE_KEY`
   - `VITE_STORAGE_BUCKET=Eval-artifacts`

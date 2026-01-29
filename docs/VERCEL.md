@@ -1,7 +1,7 @@
 # Eval Frontend on Vercel (eval.efaix.com)
 
 This checklist deploys the Eval frontend (`Eval_interface/`) to Vercel and connects it
-to the Render backend on a custom domain (recommended: `https://api.eval.efaix.com`).
+to the Render backend at `https://eval-backend-ei9a.onrender.com`.
 
 ## 1) Vercel project setup
 - Create a new Vercel project from the Eval repo.
@@ -13,14 +13,14 @@ to the Render backend on a custom domain (recommended: `https://api.eval.efaix.c
 
 ## 2) Frontend environment variables (Vercel)
 Set these in Vercel → Project Settings → Environment Variables:
-- `VITE_API_BASE_URL=https://api.eval.efaix.com`
+- `VITE_API_BASE_URL=https://eval-backend-ei9a.onrender.com`
 - `VITE_SUPABASE_URL=...`
 - `VITE_SUPABASE_PUBLISHABLE_KEY=...`
 - `VITE_STORAGE_BUCKET=Eval-artifacts`
 
 ## 3) Backend domain (Render)
 Add a custom domain for the Render backend service:
-- Suggested: `api.eval.efaix.com`
+- Backend: `eval-backend-ei9a.onrender.com`
 - Ensure DNS is pointing to the Render service per Render instructions.
 
 ## 4) Backend CORS + cookies (Render)
@@ -32,7 +32,7 @@ Set these env vars on the Render backend service:
 ## 5) Verify
 - Visit `https://eval.efaix.com`
 - Log in and generate a quiz
-- Confirm API calls go to `https://api.eval.efaix.com`
+- Confirm API calls go to `https://eval-backend-ei9a.onrender.com`
 
 ## Notes
 - The frontend uses `Authorization: Bearer <token>` for auth, not cookies.
