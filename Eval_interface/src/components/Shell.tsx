@@ -81,7 +81,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       "support-tickets": ["/api/support/tickets", "/api/support/stats"],
       users: ["/api/users", "/api/classes", "/api/audit?limit=6"],
       schools: ["/api/schools", "/api/users", "/api/classes"],
-      tests: ["/api/tests", "/api/classes"],
       settings: ["/api/config", "/api/system/meta"],
     },
     teacher: {
@@ -198,7 +197,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       if (segment === "support-tickets") return "support-tickets";
       if (segment === "users") return "users";
       if (segment === "schools") return "schools";
-      if (segment === "tests") return "tests";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
       return "dashboard";
@@ -309,7 +307,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "support", label: "Support", icon: Headphones },
     ];
     if (role === "superadmin") {
-      return base.filter((item) => item.id !== "support");
+      return base.filter((item) => item.id !== "support" && item.id !== "subscription");
     }
     return base;
   }, [role]);

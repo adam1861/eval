@@ -3,7 +3,6 @@ import {
   Users,
   GraduationCap,
   FileText,
-  TrendingUp,
   Activity,
   Shield,
   DollarSign,
@@ -112,17 +111,12 @@ export function SuperadminDashboard() {
 
   const totals = overview?.totals || {};
   const system = overview?.system || {};
-  const revenue = overview?.revenue || {};
-  const plans = overview?.plans || {};
   const analytics = overview?.analytics || {};
   const features = overview?.features || [];
   const security = overview?.security || { recent_audit: [] };
   const config = overview?.config || {};
 
-  const formatCurrency = (value?: number | null) => {
-    if (value === null || value === undefined) return "—";
-    return `$${Number(value).toLocaleString()}`;
-  };
+
   const formatPercent = (value?: number | null) => {
     if (value === null || value === undefined) return "—";
     return `${Math.round(Number(value) * 100)}%`;
@@ -190,37 +184,6 @@ export function SuperadminDashboard() {
     },
   ];
 
-  const revenueStats = [
-    {
-      icon: DollarSign,
-      label: "Monthly Recurring Revenue",
-      value: loading ? "..." : formatCurrency(revenue.mrr),
-      trend: { value: "MRR", positive: true },
-      iconColor: "#22C55E",
-    },
-    {
-      icon: TrendingUp,
-      label: "Annual Recurring Revenue",
-      value: loading ? "..." : formatCurrency(revenue.arr),
-      trend: { value: "ARR", positive: true },
-      iconColor: "#1865c1",
-    },
-    {
-      icon: Users,
-      label: "Active Subscriptions",
-      value: loading ? "..." : String(revenue.active_subs ?? totals.active_subscriptions ?? 0),
-      trend: { value: "Paying customers", positive: true },
-      iconColor: "#F97316",
-    },
-    {
-      icon: TrendingUp,
-      label: "Upgrades This Month",
-      value: loading ? "..." : String(revenue.upgrades_this_month ?? 0),
-      trend: { value: "Plan upgrades", positive: true },
-      iconColor: "#22C55E",
-    },
-  ];
-
   const securityStats = [
     {
       icon: Lock,
@@ -256,7 +219,6 @@ export function SuperadminDashboard() {
     { id: "overview", label: "Global Overview" },
     { id: "features", label: "Product & Features" },
     { id: "analytics", label: "Analytics & Reporting" },
-    { id: "billing", label: "Billing & Subscriptions" },
     { id: "security", label: "Security & Compliance" },
     { id: "config", label: "System Configuration" },
   ];
@@ -488,56 +450,6 @@ export function SuperadminDashboard() {
         </motion.div>
       )}
 
-      {/* Billing & Subscriptions Tab */}
-      {activeTab === "billing" && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-6"
-        >
-          <div>
-            <h2 className="text-lg font-semibold mb-4">Revenue Metrics</h2>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {loading
-                ? Array.from({ length: 4 }).map((_, i) => <SkeletonStatCard key={i} />)
-                : revenueStats.map((stat, i) => <StatCard key={i} {...stat} />)}
-            </div>
-          </div>
-
-          <Card>
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-lg font-semibold">Subscription Management</h2>
-                <p className="text-sm text-[#9CA3AF] mt-1">
-                  Manage plans, invoices, and payment processing
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-lg">
-                <div>
-                  <h3 className="font-medium">School Plan</h3>
-                  <p className="text-sm text-[#9CA3AF]">{plans.school ?? 0} active schools</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-semibold">{plans.school ?? 0}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#F8FAFC] rounded-lg">
-                <div>
-                  <h3 className="font-medium">Pro Users</h3>
-                  <p className="text-sm text-[#9CA3AF]">Individual subscriptions</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-semibold">{plans.pro_users ?? 0}</p>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-      )}
 
       {/* Security & Compliance Tab */}
       {activeTab === "security" && (

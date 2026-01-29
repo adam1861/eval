@@ -8,7 +8,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "support-tickets") return "support-tickets";
   if (segment === "users") return "users";
   if (segment === "schools") return "schools";
-  if (segment === "profile" || segment === "subscription") return "";
+  if (segment === "profile") return "";
   if (segment === "settings") return "";
   return "dashboard";
 }
@@ -27,7 +27,6 @@ export function SuperadminLayout() {
     else if (nav === "support-tickets") navigate("/superadmin/support-tickets");
     else if (nav === "profile") navigate("/superadmin/profile");
     else if (nav === "settings") navigate("/superadmin/settings");
-    else if (nav === "subscription") navigate("/superadmin/subscription");
     else navigate(`/superadmin/${nav}`);
   };
 
