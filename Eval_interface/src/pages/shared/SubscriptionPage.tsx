@@ -14,7 +14,7 @@ export function SubscriptionPage() {
   const supportAction = () => {
     if (role === "admin") navigate("/admin/support");
     else if (role === "teacher") navigate("/teacher/support");
-    else if (role === "superadmin") navigate("/superadmin/support");
+    else if (role === "superadmin") navigate("/superadmin/support-tickets");
     else navigate("/student/support");
   };
 
