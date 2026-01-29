@@ -270,7 +270,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "support-tickets", label: "Support Tickets" },
       { id: "users", label: "Users" },
       { id: "schools", label: "Schools" },
-      { id: "tests", label: "Tests" },
       { id: "settings", label: "Settings" },
     ],
     teacher: [
@@ -302,12 +301,18 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan]);
 
-  const menuItems = [
-    { id: "profile", label: "Profile", icon: User },
-    { id: "settings", label: "Settings", icon: Settings },
-    { id: "subscription", label: "Subscription", icon: CreditCard },
-    { id: "support", label: "Support", icon: Headphones },
-  ];
+  const menuItems = useMemo(() => {
+    const base = [
+      { id: "profile", label: "Profile", icon: User },
+      { id: "settings", label: "Settings", icon: Settings },
+      { id: "subscription", label: "Subscription", icon: CreditCard },
+      { id: "support", label: "Support", icon: Headphones },
+    ];
+    if (role === "superadmin") {
+      return base.filter((item) => item.id !== "support");
+    }
+    return base;
+  }, [role]);
 
   const handleMenuAction = (action: string) => {
     if (action === "logout") {

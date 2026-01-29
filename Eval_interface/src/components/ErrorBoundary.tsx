@@ -71,7 +71,7 @@ export class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, 
 
     // Try to navigate to the correct role support page.
     const role = this._detectRole();
-    const dest = role === "superadmin" ? "/superadmin/support" : `/${role}/support`;
+    const dest = role === "superadmin" ? "/superadmin/support-tickets" : `/${role}/support`;
     window.location.href = dest + "?" + errorParams.toString();
   };
 
