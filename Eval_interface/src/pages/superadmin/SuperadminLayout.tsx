@@ -8,7 +8,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "support-tickets") return "support-tickets";
   if (segment === "users") return "users";
   if (segment === "schools") return "schools";
-  if (segment === "profile" || segment === "subscription") return "";
+  if (segment === "profile") return "";
   if (segment === "settings") return "";
   return "dashboard";
 }
