@@ -13,7 +13,7 @@ This comprehensive script includes:
 - **Core Eval tables**: Users, classes, tests, assignments, quiz sessions, responses
 - **Support system tables**: Tickets, responses, activity tracking
 - **Memory agent tables**: Events, concept state, misconceptions, session summaries, preferences
-- **Enums**: All type definitions (user_role, test_kind, test_status, etc.)
+- **Enums**: Namespaced type definitions (eval_user_role, eval_plan_level, eval_test_kind, eval_test_status, etc.)
 - **Functions**: Job claiming, reflection processing, support triggers, data retention utilities
 - **Storage policies**: Course uploads, profile photos, support screenshots (with graceful permission handling)
 - **Cleanup logic**: Automatically removes obsolete tables and legacy login_attempts table
@@ -49,7 +49,7 @@ This consolidated script includes:
 **Apply in**: Supabase SQL Editor with postgres role
 
 **What it does**:
-- Enables Row Level Security on all Eval tables
+- Enables Row Level Security on all Eval tables only
 - Revokes direct access from `anon` and `authenticated` roles
 - Creates policies for support system (user + superadmin access)
 - Removes policies on obsolete tables/buckets
@@ -92,6 +92,7 @@ All scripts are:
 - ✅ Runnable as postgres role
 - ✅ Include exception handling for permission issues
 - ✅ Include cleanup of obsolete tables/policies
+- ✅ Safe to run in a shared Supabase project (types/functions are namespaced)
 
 ## Course Organization Feature
 
@@ -190,16 +191,14 @@ ORDER BY table_name;
 -- Check enums were created
 SELECT typname 
 FROM pg_type 
-WHERE typname LIKE '%_status' 
-   OR typname LIKE 'user_role'
-   OR typname LIKE 'support_%'
+WHERE typname LIKE 'eval_%'
 ORDER BY typname;
 
 -- Check functions were created
 SELECT routine_name 
 FROM information_schema.routines 
 WHERE routine_schema = 'public' 
-  AND routine_name LIKE 'Eval_%'
+  AND routine_name LIKE 'eval_%'
 ORDER BY routine_name;
 ```
 
@@ -210,14 +209,14 @@ After running `RLS.sql`, verify RLS is enabled:
 SELECT tablename, rowsecurity 
 FROM pg_tables 
 WHERE schemaname = 'public' 
-  AND tablename LIKE 'Eval_%'
+  AND tablename LIKE 'eval_%'
 ORDER BY tablename;
 
 -- Check policies were created
 SELECT schemaname, tablename, policyname 
 FROM pg_policies 
 WHERE schemaname = 'public' 
-  AND tablename LIKE 'Eval_%'
+  AND tablename LIKE 'eval_%'
 ORDER BY tablename, policyname;
 ```
 
