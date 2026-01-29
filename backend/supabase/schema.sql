@@ -82,57 +82,57 @@ end $$;
 
 -- User role enum (includes superadmin for support system)
 do $$ begin
-  create type public.user_role as enum ('admin','teacher','student','superadmin');
+  create type public.eval_user_role as enum ('admin','teacher','student','superadmin');
 exception when duplicate_object then null; end $$;
 
 -- Ensure superadmin exists if enum was created earlier without it
 do $$ begin
-  alter type public.user_role add value if not exists 'superadmin';
+  alter type public.eval_user_role add value if not exists 'superadmin';
 exception when others then null; end $$;
 
 -- Plan level enum (subscription tier)
 do $$ begin
-  create type public.plan_level as enum ('free','pro','school');
+  create type public.eval_plan_level as enum ('free','pro','school');
 exception when duplicate_object then null; end $$;
 
 -- Test kind enum
 do $$ begin
-  create type public.test_kind as enum ('practice','class_test','assignment','exam','practice_rerun');
+  create type public.eval_test_kind as enum ('practice','class_test','assignment','exam','practice_rerun');
 exception when duplicate_object then null; end $$;
 
 -- Test status enum
 do $$ begin
-  create type public.test_status as enum ('processing','pending_review','ready','approved','failed','cancelled','pending');
+  create type public.eval_test_status as enum ('processing','pending_review','ready','approved','failed','cancelled','pending');
 exception when duplicate_object then null; end $$;
 
 -- Assignment status enum
 do $$ begin
-  create type public.assignment_status as enum ('not_started','in_progress','completed','late');
+  create type public.eval_assignment_status as enum ('not_started','in_progress','completed','late');
 exception when duplicate_object then null; end $$;
 
 -- Quiz session kind enum
 do $$ begin
-  create type public.quiz_session_kind as enum ('practice','assigned');
+  create type public.eval_quiz_session_kind as enum ('practice','assigned');
 exception when duplicate_object then null; end $$;
 
 -- Quiz session status enum
 do $$ begin
-  create type public.quiz_session_status as enum ('in_progress','completed','expired');
+  create type public.eval_quiz_session_status as enum ('in_progress','completed','expired');
 exception when duplicate_object then null; end $$;
 
 -- Job status enum
 do $$ begin
-  create type public.job_status as enum ('queued','running','done','failed');
+  create type public.eval_job_status as enum ('queued','running','done','failed');
 exception when duplicate_object then null; end $$;
 
 -- Test request status enum
 do $$ begin
-  create type public.test_request_status as enum ('open','approved','rejected','closed');
+  create type public.eval_test_request_status as enum ('open','approved','rejected','closed');
 exception when duplicate_object then null; end $$;
 
 -- Support ticket category enum
 do $$ begin
-  create type public.support_ticket_category as enum (
+  create type public.eval_support_ticket_category as enum (
     'bug',
     'account',
     'quiz_generation',
@@ -144,12 +144,12 @@ exception when duplicate_object then null; end $$;
 
 -- Support ticket severity enum
 do $$ begin
-  create type public.support_ticket_severity as enum ('low','medium','high');
+  create type public.eval_support_ticket_severity as enum ('low','medium','high');
 exception when duplicate_object then null; end $$;
 
 -- Support ticket status enum
 do $$ begin
-  create type public.support_ticket_status as enum (
+  create type public.eval_support_ticket_status as enum (
     'open',
     'in_progress',
     'waiting_user',
@@ -160,15 +160,15 @@ exception when duplicate_object then null; end $$;
 
 -- Support ticket period enum (for renewal frequency)
 do $$ begin
-  create type public.support_ticket_period as enum ('daily', 'weekly', 'monthly');
+  create type public.eval_support_ticket_period as enum ('daily', 'weekly', 'monthly');
 exception when duplicate_object then null; end $$;
 
 -- Keep enums forwards-compatible (safe to run even if values already exist)
 do $$ begin
-  alter type public.test_kind add value if not exists 'class_test';
+  alter type public.eval_test_kind add value if not exists 'class_test';
 exception when others then null; end $$;
 do $$ begin
-  alter type public.test_status add value if not exists 'pending_review';
+  alter type public.eval_test_status add value if not exists 'pending_review';
 exception when others then null; end $$;
 
 -- ============================================================================
@@ -196,7 +196,7 @@ create table if not exists public.Eval_config (
   diff_mult_medium numeric not null default 1,
   diff_mult_hard numeric not null default 1.3,
   support_ticket_limit integer not null default 10,
-  support_ticket_period public.support_ticket_period not null default 'daily',
+  support_ticket_period public.eval_support_ticket_period not null default 'daily',
   ticket_reset_tracking jsonb not null default '{}'::jsonb
 );
 
@@ -205,7 +205,7 @@ create table if not exists public.Eval_schools (
   id uuid primary key,
   name text not null,
   status text not null default 'active',
-  plan_level public.plan_level not null default 'school',
+  plan_level public.eval_plan_level not null default 'school',
   admin_id uuid unique,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -215,7 +215,7 @@ create index if not exists Eval_schools_name_idx on public.Eval_schools(name);
 -- Ensure admin_id column exists (for existing tables)
 do $$ begin
   alter table public.Eval_schools add column if not exists admin_id uuid unique;
-  alter table public.Eval_schools add column if not exists plan_level public.plan_level not null default 'school';
+  alter table public.Eval_schools add column if not exists plan_level public.eval_plan_level not null default 'school';
 exception when others then null; end $$;
 
 -- School settings (per-school controls)
@@ -232,8 +232,8 @@ create table if not exists public.Eval_users (
   full_name text not null,
   email text not null unique,
   password_hash text not null,
-  role public.user_role not null,
-  plan_level public.plan_level not null default 'free',
+  role public.eval_user_role not null,
+  plan_level public.eval_plan_level not null default 'free',
   school text not null default '',
   school_id uuid references public.Eval_schools(id) on delete set null,
   country text not null default '',
@@ -252,7 +252,7 @@ create table if not exists public.Eval_users (
 do $$ begin
   alter table public.Eval_users add column if not exists photo_url text;
   alter table public.Eval_users add column if not exists course_name text;
-  alter table public.Eval_users add column if not exists plan_level public.plan_level not null default 'free';
+  alter table public.Eval_users add column if not exists plan_level public.eval_plan_level not null default 'free';
   alter table public.Eval_users add column if not exists school_id uuid references public.Eval_schools(id) on delete set null;
   alter table public.Eval_users add column if not exists practice_daily_count integer not null default 0;
   alter table public.Eval_users add column if not exists practice_daily_reset date;
@@ -334,8 +334,8 @@ create table if not exists public.Eval_tests (
   id uuid primary key,
   job_id text not null,
   title text not null,
-  kind public.test_kind not null,
-  status public.test_status not null,
+  kind public.eval_test_kind not null,
+  status public.eval_test_status not null,
   question_limit integer not null,
   duration_minutes integer,
   question_type text not null default 'mcq',
@@ -402,7 +402,7 @@ create table if not exists public.Eval_assignments (
   test_id uuid not null references public.Eval_tests(id) on delete cascade,
   class_id uuid not null references public.Eval_classes(id) on delete cascade,
   student_id uuid not null references public.Eval_users(id) on delete cascade,
-  status public.assignment_status not null,
+  status public.eval_assignment_status not null,
   due_date date,
   created_at timestamptz not null default now(),
   progress integer not null default 0,
@@ -426,8 +426,8 @@ create table if not exists public.Eval_quiz_sessions (
   id uuid primary key,
   test_id uuid not null references public.Eval_tests(id) on delete cascade,
   user_id uuid not null references public.Eval_users(id) on delete cascade,
-  kind public.quiz_session_kind not null,
-  status public.quiz_session_status not null,
+  kind public.eval_quiz_session_kind not null,
+  status public.eval_quiz_session_status not null,
   assignment_id uuid references public.Eval_assignments(id) on delete set null,
   started_at timestamptz not null default now(),
   completed_at timestamptz,
@@ -445,8 +445,8 @@ create table if not exists public.Eval_quiz_sessions (
 
 -- Ensure columns exist (for older schemas created before new fields were added)
 do $$ begin
-  alter table public.Eval_quiz_sessions add column if not exists kind public.quiz_session_kind;
-  alter table public.Eval_quiz_sessions add column if not exists status public.quiz_session_status;
+  alter table public.Eval_quiz_sessions add column if not exists kind public.eval_quiz_session_kind;
+  alter table public.Eval_quiz_sessions add column if not exists status public.eval_quiz_session_status;
   alter table public.Eval_quiz_sessions add column if not exists assignment_id uuid references public.Eval_assignments(id) on delete set null;
   alter table public.Eval_quiz_sessions add column if not exists started_at timestamptz not null default now();
   alter table public.Eval_quiz_sessions add column if not exists completed_at timestamptz;
@@ -516,7 +516,7 @@ create table if not exists public.Eval_test_requests (
   id uuid primary key,
   student_id uuid not null references public.Eval_users(id) on delete cascade,
   message text not null default '',
-  status public.test_request_status not null default 'open',
+  status public.eval_test_request_status not null default 'open',
   created_at timestamptz not null default now()
 );
 create index if not exists Eval_test_requests_student_idx on public.Eval_test_requests(student_id);
@@ -532,7 +532,7 @@ create table if not exists public.Eval_generation_jobs (
   test_id uuid not null references public.Eval_tests(id) on delete cascade,
   job_id text not null,
   owner_id uuid not null references public.Eval_users(id) on delete cascade,
-  status public.job_status not null default 'queued',
+  status public.eval_job_status not null default 'queued',
   attempts integer not null default 0,
   max_attempts integer not null default 3,
   created_at timestamptz not null default now(),
@@ -542,7 +542,7 @@ create table if not exists public.Eval_generation_jobs (
   error text,
 
   -- Pipeline parameters
-  kind public.test_kind not null default 'practice',
+  kind public.eval_test_kind not null default 'practice',
   model text not null default 'qwen-3-32b',
   include_difficulty boolean not null default true,
   quiz_language text,
@@ -579,9 +579,9 @@ create index if not exists Eval_generation_job_files_job_idx on public.Eval_gene
 create table if not exists public.Eval_support_tickets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.Eval_users(id) on delete cascade,
-  category public.support_ticket_category not null,
-  severity public.support_ticket_severity not null,
-  status public.support_ticket_status not null default 'open',
+  category public.eval_support_ticket_category not null,
+  severity public.eval_support_ticket_severity not null,
+  status public.eval_support_ticket_status not null default 'open',
   summary text not null,
   steps text,
   expected_behavior text,
@@ -926,7 +926,7 @@ end;
 $$;
 
 -- Function: Update course timestamp
-create or replace function public.update_course_timestamp()
+create or replace function public.eval_update_course_timestamp()
 returns trigger as $$
 begin
   new.updated_at = now();
@@ -935,7 +935,7 @@ end;
 $$ language plpgsql;
 
 -- Function: Update support ticket timestamp
-create or replace function public.update_support_ticket_timestamp()
+create or replace function public.eval_update_support_ticket_timestamp()
 returns trigger as $$
 begin
   new.updated_at = now();
@@ -944,7 +944,7 @@ end;
 $$ language plpgsql;
 
 -- Function: Log support ticket status changes
-create or replace function public.log_support_ticket_status_change()
+create or replace function public.eval_log_support_ticket_status_change()
 returns trigger as $$
 begin
   if old.status is distinct from new.status then
@@ -963,7 +963,7 @@ end;
 $$ language plpgsql;
 
 -- Function: Update bot project timestamp
-create or replace function public.update_bot_project_timestamp()
+create or replace function public.eval_update_bot_project_timestamp()
 returns trigger as $$
 begin
   new.updated_at = now();
@@ -972,7 +972,7 @@ end;
 $$ language plpgsql;
 
 -- Function: Update conversation timestamp and message count
-create or replace function public.update_bot_conversation_on_message()
+create or replace function public.eval_update_bot_conversation_on_message()
 returns trigger as $$
 begin
   update public.Eval_bot_conversations
@@ -994,39 +994,39 @@ $$ language plpgsql;
 -- ============================================================================
 
 -- Trigger: Update course timestamp
-drop trigger if exists update_course_timestamp on public.Eval_courses;
-create trigger update_course_timestamp
+drop trigger if exists eval_update_course_timestamp on public.Eval_courses;
+create trigger eval_update_course_timestamp
   before update on public.Eval_courses
   for each row
-  execute function public.update_course_timestamp();
+  execute function public.eval_update_course_timestamp();
 
 -- Trigger: Update support ticket timestamp
-drop trigger if exists update_support_ticket_timestamp on public.Eval_support_tickets;
-create trigger update_support_ticket_timestamp
+drop trigger if exists eval_update_support_ticket_timestamp on public.Eval_support_tickets;
+create trigger eval_update_support_ticket_timestamp
   before update on public.Eval_support_tickets
   for each row
-  execute function public.update_support_ticket_timestamp();
+  execute function public.eval_update_support_ticket_timestamp();
 
 -- Trigger: Log support ticket status changes
-drop trigger if exists log_support_ticket_status_change on public.Eval_support_tickets;
-create trigger log_support_ticket_status_change
+drop trigger if exists eval_log_support_ticket_status_change on public.Eval_support_tickets;
+create trigger eval_log_support_ticket_status_change
   after update on public.Eval_support_tickets
   for each row
-  execute function public.log_support_ticket_status_change();
+  execute function public.eval_log_support_ticket_status_change();
 
 -- Trigger: Update bot project timestamp
-drop trigger if exists update_bot_project_timestamp on public.Eval_bot_projects;
-create trigger update_bot_project_timestamp
+drop trigger if exists eval_update_bot_project_timestamp on public.Eval_bot_projects;
+create trigger eval_update_bot_project_timestamp
   before update on public.Eval_bot_projects
   for each row
-  execute function public.update_bot_project_timestamp();
+  execute function public.eval_update_bot_project_timestamp();
 
 -- Trigger: Update conversation on new message
-drop trigger if exists update_bot_conversation_on_message on public.Eval_bot_messages;
-create trigger update_bot_conversation_on_message
+drop trigger if exists eval_update_bot_conversation_on_message on public.Eval_bot_messages;
+create trigger eval_update_bot_conversation_on_message
   after insert on public.Eval_bot_messages
   for each row
-  execute function public.update_bot_conversation_on_message();
+  execute function public.eval_update_bot_conversation_on_message();
 
 -- ============================================================================
 -- STORAGE BUCKETS & POLICIES
@@ -1166,7 +1166,7 @@ begin
 
     -- Support screenshot policies
     begin
-      create policy "support_screenshot_upload"
+      create policy "Eval_support_screenshot_upload"
       on storage.objects
       for insert
       to authenticated
@@ -1184,7 +1184,7 @@ begin
     end;
 
     begin
-      create policy "support_screenshot_read_own"
+      create policy "Eval_support_screenshot_read_own"
       on storage.objects
       for select
       to authenticated
@@ -1202,7 +1202,7 @@ begin
     end;
 
     begin
-      create policy "support_screenshot_read_superadmin"
+      create policy "Eval_support_screenshot_read_superadmin"
       on storage.objects
       for select
       to authenticated
@@ -1223,7 +1223,7 @@ begin
     end;
 
     begin
-      create policy "support_screenshot_delete"
+      create policy "Eval_support_screenshot_delete"
       on storage.objects
       for delete
       to authenticated

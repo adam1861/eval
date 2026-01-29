@@ -313,10 +313,10 @@ begin
           'Eval_profile_photo_insert',
           'Eval_profile_photo_select',
           'Eval_profile_photo_delete',
-          'support_screenshot_upload',
-          'support_screenshot_read_own',
-          'support_screenshot_read_superadmin',
-          'support_screenshot_delete'
+          'Eval_support_screenshot_upload',
+          'Eval_support_screenshot_read_own',
+          'Eval_support_screenshot_read_superadmin',
+          'Eval_support_screenshot_delete'
         )
     loop
       begin
