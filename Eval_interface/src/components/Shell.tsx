@@ -309,7 +309,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "support", label: "Support", icon: Headphones },
     ];
     if (role === "superadmin") {
-      return base.filter((item) => item.id !== "support");
+      return base.filter((item) => item.id !== "support" && item.id !== "subscription");
     }
     return base;
   }, [role]);

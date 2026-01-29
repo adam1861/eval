@@ -117,7 +117,6 @@ export function AppRouter() {
               <Route path="classes" element={<Navigate to="/superadmin/schools" replace />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="*" element={<Navigate to="/superadmin/dashboard" replace />} />
             </Route>
           </Route>
