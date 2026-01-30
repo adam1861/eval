@@ -1,6 +1,6 @@
 # Pipeline Optimizations - Implementation Guide
 
-This document describes the optimizations implemented for the Eval LangGraph pipeline.
+This document describes the optimizations implemented for the EFAIX LangGraph pipeline.
 
 ## Implemented Optimizations
 
@@ -18,7 +18,7 @@ This document describes the optimizations implemented for the Eval LangGraph pip
 
 **Configuration**:
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "1"  # Enable (default: enabled)
+EFAIX_ENABLE_CHECKPOINTS: "1"  # Enable (default: enabled)
 ```
 
 **Usage** (automatic):
@@ -52,9 +52,9 @@ resumed_state = resume_from_checkpoint(job_dir)
 
 **Configuration**:
 ```yaml
-EVAL_PIPELINE_CACHE: "1"  # Enable caching
-EVAL_PIPELINE_CACHE_DIR: "/path/to/cache"  # Optional custom cache location
-EVAL_PIPELINE_REMOTE_CACHE: "1"  # Enable Supabase remote cache
+EFAIX_PIPELINE_CACHE: "1"  # Enable caching
+EFAIX_PIPELINE_CACHE_DIR: "/path/to/cache"  # Optional custom cache location
+EFAIX_PIPELINE_REMOTE_CACHE: "1"  # Enable Supabase remote cache
 ```
 
 **Benefits**:
@@ -103,7 +103,7 @@ if state.questions_missing == 0 and not state.review_notes:
 
 **Configuration**:
 ```yaml
-EVAL_ENABLE_EARLY_EXIT: "1"  # Enable early exit optimization
+EFAIX_ENABLE_EARLY_EXIT: "1"  # Enable early exit optimization
 ```
 
 **Benefits**:
@@ -232,51 +232,51 @@ print(f"Resumed from checkpoint: {metrics.checkpoint_resumed}")
 **Default Settings (Optimized for Speed)**:
 These settings are now enabled by default in the pipeline:
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "1"         # Save progress
-EVAL_PIPELINE_CACHE: "1"              # Cache LLM responses
-EVAL_ENABLE_EARLY_EXIT: "1"           # Skip unnecessary review steps
-EVAL_QUESTIONS_BATCH_SIZE: "70"       # Questions per batch (increased from 50)
-EVAL_QUESTIONS_DELAY: "0.01"          # Delay between batches (reduced from 0.02)
-EVAL_DIFFICULTY_BATCH_SIZE: "80"      # Difficulty rating batch size (increased from 60)
-EVAL_DIFFICULTY_DELAY: "0.01"         # Delay between batches (reduced from 0.02)
-EVAL_TRANSLATE_BATCH_SIZE: "30"       # Translation batch size (increased from 20)
+EFAIX_ENABLE_CHECKPOINTS: "1"         # Save progress
+EFAIX_PIPELINE_CACHE: "1"              # Cache LLM responses
+EFAIX_ENABLE_EARLY_EXIT: "1"           # Skip unnecessary review steps
+EFAIX_QUESTIONS_BATCH_SIZE: "70"       # Questions per batch (increased from 50)
+EFAIX_QUESTIONS_DELAY: "0.01"          # Delay between batches (reduced from 0.02)
+EFAIX_DIFFICULTY_BATCH_SIZE: "80"      # Difficulty rating batch size (increased from 60)
+EFAIX_DIFFICULTY_DELAY: "0.01"         # Delay between batches (reduced from 0.02)
+EFAIX_TRANSLATE_BATCH_SIZE: "30"       # Translation batch size (increased from 20)
 DEFAULT_REVIEW_MAX: "2"                 # Review attempts (reduced from 4)
 ```
 
 **Development (Fast Iteration)**:
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "1"     # Save progress
-EVAL_PIPELINE_CACHE: "1"          # Cache everything
-EVAL_ENABLE_EARLY_EXIT: "1"       # Skip unnecessary steps
-EVAL_GENERATION_MAX_WORKERS: "1"  # Single worker for debugging
+EFAIX_ENABLE_CHECKPOINTS: "1"     # Save progress
+EFAIX_PIPELINE_CACHE: "1"          # Cache everything
+EFAIX_ENABLE_EARLY_EXIT: "1"       # Skip unnecessary steps
+EFAIX_GENERATION_MAX_WORKERS: "1"  # Single worker for debugging
 ```
 
 **Production (Render Free Tier)**:
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "1"
-EVAL_PIPELINE_CACHE: "1"
-EVAL_ENABLE_EARLY_EXIT: "1"
-EVAL_GENERATION_MAX_WORKERS: "2"   # Increased from 1
-EVAL_GENERATION_QUEUE_LIMIT: "5"   # Increased from 3
+EFAIX_ENABLE_CHECKPOINTS: "1"
+EFAIX_PIPELINE_CACHE: "1"
+EFAIX_ENABLE_EARLY_EXIT: "1"
+EFAIX_GENERATION_MAX_WORKERS: "2"   # Increased from 1
+EFAIX_GENERATION_QUEUE_LIMIT: "5"   # Increased from 3
 ```
 
 **Production (Paid Tier)**:
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "1"
-EVAL_PIPELINE_CACHE: "1"
-EVAL_PIPELINE_REMOTE_CACHE: "1"    # Enable Supabase cache
-EVAL_ENABLE_EARLY_EXIT: "1"
-EVAL_GENERATION_MAX_WORKERS: "4"
-EVAL_GENERATION_QUEUE_LIMIT: "10"
+EFAIX_ENABLE_CHECKPOINTS: "1"
+EFAIX_PIPELINE_CACHE: "1"
+EFAIX_PIPELINE_REMOTE_CACHE: "1"    # Enable Supabase cache
+EFAIX_ENABLE_EARLY_EXIT: "1"
+EFAIX_GENERATION_MAX_WORKERS: "4"
+EFAIX_GENERATION_QUEUE_LIMIT: "10"
 ```
 
 ### Disabling Optimizations
 
 To disable any optimization (e.g., for debugging):
 ```yaml
-EVAL_ENABLE_CHECKPOINTS: "0"  # Disable checkpointing
-EVAL_PIPELINE_CACHE: "0"      # Disable caching
-EVAL_ENABLE_EARLY_EXIT: "0"   # Disable early exits
+EFAIX_ENABLE_CHECKPOINTS: "0"  # Disable checkpointing
+EFAIX_PIPELINE_CACHE: "0"      # Disable caching
+EFAIX_ENABLE_EARLY_EXIT: "0"   # Disable early exits
 ```
 
 ---
@@ -332,7 +332,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Pipeline restarts from beginning after failure
 
 **Solution**:
-1. Check `EVAL_ENABLE_CHECKPOINTS` is set to "1"
+1. Check `EFAIX_ENABLE_CHECKPOINTS` is set to "1"
 2. Verify job directory is writable
 3. Check for `.checkpoint_*.json` files in job directory
 4. Look for checkpoint errors in logs
@@ -342,7 +342,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Cache misses on identical inputs
 
 **Solution**:
-1. Verify `EVAL_PIPELINE_CACHE` is "1"
+1. Verify `EFAIX_PIPELINE_CACHE` is "1"
 2. Check cache directory exists and is writable
 3. Ensure inputs are truly identical (model, prompt version, content)
 4. Look at `cache_hit_rate()` metric
@@ -353,7 +353,7 @@ Total duration: 30-45 seconds (75-85% faster)
 **Symptom**: Skipping validation that should run
 
 **Solution**:
-1. Disable early exit: `EVAL_ENABLE_EARLY_EXIT: "0"`
+1. Disable early exit: `EFAIX_ENABLE_EARLY_EXIT: "0"`
 2. Adjust quality thresholds in routing functions
 3. Monitor `early_exits` metric
 
@@ -401,4 +401,4 @@ For issues or questions:
 
 **Last Updated**: January 25, 2026
 **Version**: 1.0
-**Author**: Eval
+**Author**: EFAIX

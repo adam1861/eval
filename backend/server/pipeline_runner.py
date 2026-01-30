@@ -387,11 +387,12 @@ def compute_quality(quiz: Any) -> Dict[str, Any]:
 
 
 def _parse_cli_payload(stdout: str) -> Dict[str, Any]:
-    marker = "__EVAL_JSON__"
+    markers = ("__EVAL_JSON__", "__EFAIX_JSON__")
     lines = [line.strip() for line in stdout.splitlines() if line.strip()]
     for line in lines:
-        if line.startswith(marker):
-            return json.loads(line[len(marker) :])
+        for marker in markers:
+            if line.startswith(marker):
+                return json.loads(line[len(marker) :])
     for line in reversed(lines):
         try:
             return json.loads(line)
@@ -541,6 +542,38 @@ def run_generation_job(
         if "EVAL_STRUCTURE_MAX_INPUT_CHARS" not in env:
             scaled = max(30_000, min(160_000, int(raw_bank) * 1200))
             env["EVAL_STRUCTURE_MAX_INPUT_CHARS"] = str(scaled)
+
+        # Mirror Eval env vars to EFAIX_* for the academy pipeline.
+        def _mirror_env(src: str, dest: str) -> None:
+            if src in env and dest not in env:
+                env[dest] = env[src]
+
+        mirror_pairs = [
+            ("EVAL_PIPELINE_CACHE", "EFAIX_PIPELINE_CACHE"),
+            ("EVAL_PIPELINE_CACHE_DIR", "EFAIX_PIPELINE_CACHE_DIR"),
+            ("EVAL_PIPELINE_REMOTE_CACHE", "EFAIX_PIPELINE_REMOTE_CACHE"),
+            ("EVAL_PIPELINE_REMOTE_CACHE_UPLOAD", "EFAIX_PIPELINE_REMOTE_CACHE_UPLOAD"),
+            ("EVAL_PIPELINE_REMOTE_CACHE_MAX_BYTES", "EFAIX_PIPELINE_REMOTE_CACHE_MAX_BYTES"),
+            ("EVAL_PIPELINE_REMOTE_CACHE_PREFIX", "EFAIX_PIPELINE_REMOTE_CACHE_PREFIX"),
+            ("EVAL_RENDER_PDF", "EFAIX_RENDER_PDF"),
+            ("EVAL_ENABLE_EARLY_EXIT", "EFAIX_ENABLE_EARLY_EXIT"),
+            ("EVAL_REWRITE_MODE", "EFAIX_REWRITE_MODE"),
+            ("EVAL_QUESTIONS_BATCH_SIZE", "EFAIX_QUESTIONS_BATCH_SIZE"),
+            ("EVAL_QUESTIONS_DELAY", "EFAIX_QUESTIONS_DELAY"),
+            ("EVAL_DIFFICULTY_BATCH_SIZE", "EFAIX_DIFFICULTY_BATCH_SIZE"),
+            ("EVAL_DIFFICULTY_DELAY", "EFAIX_DIFFICULTY_DELAY"),
+            ("EVAL_TRANSLATE_BATCH_SIZE", "EFAIX_TRANSLATE_BATCH_SIZE"),
+            ("EVAL_STRUCTURE_MAX_INPUT_CHARS", "EFAIX_STRUCTURE_MAX_INPUT_CHARS"),
+            ("EVAL_STRUCTURE_MAX_CHUNKS", "EFAIX_STRUCTURE_MAX_CHUNKS"),
+            ("EVAL_GOALS_TOPICS", "EFAIX_GOALS_TOPICS"),
+            ("EVAL_PIPELINE_STORE_LOGS", "EFAIX_PIPELINE_STORE_LOGS"),
+            ("EVAL_USE_WORKER", "EFAIX_USE_WORKER"),
+            ("EVAL_GENERATION_MAX_WORKERS", "EFAIX_GENERATION_MAX_WORKERS"),
+            ("EVAL_GENERATION_QUEUE_LIMIT", "EFAIX_GENERATION_QUEUE_LIMIT"),
+            ("EVAL_STORAGE_BUCKET", "EFAIX_STORAGE_BUCKET"),
+        ]
+        for src, dest in mirror_pairs:
+            _mirror_env(src, dest)
 
         result_state: Dict[str, Any] = {"metrics": {"status": "success"}, "language": None}
         if use_seed:

@@ -74,9 +74,9 @@ def generate_questions(state: PipelineState, log_fn: Optional[Callable[[str], No
         "--api-key",
         state.api_key,
         "--batch-size",
-        str(_env_int(state.env, "EVAL_QUESTIONS_BATCH_SIZE", 70, min_value=1, max_value=100)),
+        str(_env_int(state.env, "EFAIX_QUESTIONS_BATCH_SIZE", 70, min_value=1, max_value=100)),
         "--delay",
-        str(_env_float(state.env, "EVAL_QUESTIONS_DELAY", 0.01, min_value=0.0, max_value=2.0)),
+        str(_env_float(state.env, "EFAIX_QUESTIONS_DELAY", 0.01, min_value=0.0, max_value=2.0)),
     ]
     question_type = str(state.question_type or "mcq").strip().lower() or "mcq"
     cmd.extend(["--question-type", question_type])

@@ -26,10 +26,6 @@ def _load_module(path: Path, name: str) -> ModuleType:
 
 
 def _ensure_legacy_path() -> None:
-    # The legacy scripts live in either:
-    # - backend/questions_generator (preferred) or
-    # - backend/questions generator (older name with a space)
-    # PIPELINE_DIR resolves to whichever exists.
     legacy_dir = str(PIPELINE_DIR)
     if legacy_dir not in sys.path:
         sys.path.insert(0, legacy_dir)

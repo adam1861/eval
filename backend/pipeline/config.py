@@ -10,15 +10,7 @@ if not PIPELINE_DIR.exists():
 
 PYTHON_EXE = sys.executable
 
-
 def _resolve_script(filename: str) -> Path:
-    """
-    Resolve a legacy generator script path in a cross-platform way.
-
-    Render runs on Linux (case-sensitive). Some historical repos had scripts with
-    mixed-case extensions (e.g. *.Py). To avoid "Missing pipeline scripts"
-    failures, we resolve by case-insensitive filename match when needed.
-    """
     path = PIPELINE_DIR / filename
     if path.exists():
         return path
@@ -58,9 +50,9 @@ DEFAULT_REPAIR_MAX = 2
 # Review/regeneration attempts. Keeping this higher reduces user-facing "missing questions"
 # failures when the reviewer removes a few hard-invalid questions.
 DEFAULT_REVIEW_MAX = 4
-CACHE_ENV_FLAG = "EVAL_PIPELINE_CACHE"
-CHECKPOINT_ENV_FLAG = "EVAL_ENABLE_CHECKPOINTS"
-EARLY_EXIT_ENV_FLAG = "EVAL_ENABLE_EARLY_EXIT"
+CACHE_ENV_FLAG = "EFAIX_PIPELINE_CACHE"
+CHECKPOINT_ENV_FLAG = "EFAIX_ENABLE_CHECKPOINTS"
+EARLY_EXIT_ENV_FLAG = "EFAIX_ENABLE_EARLY_EXIT"
 PROMPT_VERSIONS = {
     "extract_text": "v1",
     "rewrite_text": "v1",

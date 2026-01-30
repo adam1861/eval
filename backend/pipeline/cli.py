@@ -63,7 +63,7 @@ def _build_demo_quiz(text: str, title: str, question_limit: int) -> dict:
     # Deterministic, low-effort quiz builder for demo mode (no API key).
     sentences = [s.strip() for s in text.replace("\n", " ").split(".") if s.strip()]
     if not sentences:
-        sentences = ["Eval content recap."]
+        sentences = ["EFAIX Academy content recap."]
 
     max_q = max(1, min(question_limit, 5))
     questions = []
@@ -94,7 +94,7 @@ def _write_json(path: Path, payload: dict) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run the Eval quiz pipeline in one command.")
+    parser = argparse.ArgumentParser(description="Run the EFAIX quiz pipeline in one command.")
     parser.add_argument("--source", required=True, help="Source file or directory (pdf/docx/pptx/txt).")
     parser.add_argument("--job-dir", help="Job output directory (defaults to Model/jobs/<timestamp>).")
     parser.add_argument("--output-dir", help="Directory for quiz.json and quiz.pdf (defaults to job dir).")
@@ -108,7 +108,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mcq-ratio", type=int, default=None)
     parser.add_argument("--question-review-max", type=int, default=None)
     parser.add_argument("--topics", default="", help="Comma-separated goal topics for structure focus.")
-    parser.add_argument("--demo", action="store_true", help="Run without LLM calls (requires ALLOW_DEMO=true).")
+    parser.add_argument("--demo", action="store_true", help="Run without LLM calls and generate a demo quiz.")
     parser.add_argument("--quiet", action="store_true", help="Suppress pipeline logs and emit only JSON.")
     return parser.parse_args()
 
@@ -131,16 +131,12 @@ def main() -> None:
 
     env = dict(os.environ)
     if args.topics:
-        env["EVAL_GOALS_TOPICS"] = args.topics
+        env["EFAIX_GOALS_TOPICS"] = args.topics
 
-    allow_demo = str(os.environ.get("ALLOW_DEMO") or "").lower() in {"1", "true", "yes"}
-    if args.demo and not allow_demo:
-        raise SystemExit("Demo mode is disabled. Set ALLOW_DEMO=true to enable it.")
-
-    if args.demo:
+    if args.demo or not args.api_key:
         text = _read_source_text(job_root, source_names)
         if not text:
-            text = "Eval content summary."
+            text = "EFAIX Academy content summary."
         quiz = _build_demo_quiz(text, title=f"Quiz: {sources[0].stem}", question_limit=args.question_limit)
         _write_json(quiz_json_path, quiz)
         # Generate PDF from the same JSON
@@ -164,11 +160,8 @@ def main() -> None:
         except Exception as exc:
             print(f"PDF generation skipped: {exc}")
         payload = {"status": "demo", "quiz_json": str(quiz_json_path), "quiz_pdf": pdf_path}
-        print(f"__EVAL_JSON__{json.dumps(payload)}")
+        print(f"__EFAIX_JSON__{json.dumps(payload)}")
         return
-
-    if not args.api_key:
-        raise SystemExit("Missing API key. Set CEREBRAS_API_KEY or pass --api-key.")
 
     from pipeline.graph import run_pipeline_graph
     from pipeline.state import create_pipeline_state
@@ -210,7 +203,7 @@ def main() -> None:
         "quiz_pdf": str(quiz_pdf_path) if Path(quiz_pdf_path).exists() else None,
         "job_dir": str(job_root),
     }
-    print(f"__EVAL_JSON__{json.dumps(payload)}")
+    print(f"__EFAIX_JSON__{json.dumps(payload)}")
 
 
 if __name__ == "__main__":
