@@ -305,7 +305,8 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       allowed.add("reports");
       allowed.add("progress");
     }
-    if (planLevel === "pro") allowed.add("evalbot");
+    // EvalBot is available for individual plans (free/pro), not for school plans.
+    if (!isSchoolPlan) allowed.add("evalbot");
     return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan]);
 
