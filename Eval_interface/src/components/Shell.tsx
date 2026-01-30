@@ -78,6 +78,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       classes: ["/api/classes", "/api/classes/health"],
       tests: ["/api/tests", "/api/classes"],
       reports: ["/api/classes", "/api/assignments/results"],
+      evalbot: ["/api/bot/projects?limit=1&offset=0", "/api/system/meta"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -92,6 +93,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       studio: ["/api/config", "/api/system/meta"],
       tests: ["/api/tests/my-tests"],
       reports: ["/api/classes", "/api/assignments/results"],
+      evalbot: ["/api/bot/projects?limit=1&offset=0", "/api/system/meta"],
       settings: ["/api/config", "/api/system/meta"],
       support: ["/api/support/health", "/api/system/meta"],
     },
@@ -185,6 +187,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       if (segment === "studio") return "studio";
       if (segment === "tests") return "tests";
       if (segment === "reports") return "reports";
+      if (segment === "Evalbot") return "evalbot";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
       return "dashboard";
@@ -195,6 +198,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       if (segment === "classes") return "classes";
       if (segment === "tests") return "tests";
       if (segment === "reports") return "reports";
+      if (segment === "Evalbot") return "evalbot";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
       return "dashboard";
@@ -267,6 +271,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "classes", label: "Classes" },
       { id: "tests", label: "Tests" },
       { id: "reports", label: "Reports" },
+      { id: "evalbot", label: "EvalBot" },
       { id: "support", label: "Support" },
     ],
     superadmin: [
@@ -280,6 +285,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "studio", label: "Quiz Studio" },
       { id: "tests", label: "My Tests" },
       { id: "reports", label: "Reports" },
+      { id: "evalbot", label: "EvalBot" },
       { id: "support", label: "Support" },
     ],
     student: [

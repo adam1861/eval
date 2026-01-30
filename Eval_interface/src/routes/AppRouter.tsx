@@ -55,7 +55,7 @@ const StudentQuizAssignedPage = lazy(() =>
 const StudentQuizPracticePage = lazy(() =>
   import("../pages/student/QuizPracticePage").then((m) => ({ default: m.StudentQuizPracticePage })),
 );
-const EvalBotPage = lazy(() => import("../pages/student/EvalBotPage").then((m) => ({ default: m.EvalBotPage })));
+const EvalBotPage = lazy(() => import("../pages/shared/EvalBotPage").then((m) => ({ default: m.EvalBotPage })));
 const WeaknessPage = lazy(() => import("../pages/student/WeaknessPage").then((m) => ({ default: m.WeaknessPage })));
 
 const ReportsPage = lazy(() => import("../pages/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
@@ -97,6 +97,7 @@ export function AppRouter() {
               <Route path="tests" element={<AdminTestsPage />} />
               <Route path="reports" element={<AdminReportsIndexPage />} />
               <Route path="reports/:classId" element={<AdminReportsClassPage />} />
+              <Route path="Evalbot" element={<EvalBotPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="subscription" element={<SubscriptionPage />} />
@@ -124,6 +125,7 @@ export function AppRouter() {
               <Route path="tests" element={<TeacherTestsPage />} />
               <Route path="reports" element={<TeacherReportsIndexPage />} />
               <Route path="reports/:classId" element={<TeacherReportsClassPage />} />
+              <Route path="Evalbot" element={<EvalBotPage />} />
               <Route path="profile" element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="subscription" element={<SubscriptionPage />} />

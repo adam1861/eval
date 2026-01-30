@@ -8,6 +8,7 @@ function activeNavFromPath(pathname: string): string {
   if (segment === "classes") return "classes";
   if (segment === "tests") return "tests";
   if (segment === "reports") return "reports";
+  if (segment === "Evalbot") return "evalbot";
   if (segment === "profile" || segment === "subscription") return "";
   if (segment === "settings" || segment === "support") return "";
   return "dashboard";
@@ -29,6 +30,7 @@ export function AdminLayout() {
     else if (nav === "settings") navigate("/admin/settings");
     else if (nav === "support") navigate("/admin/support");
     else if (nav === "subscription") navigate("/admin/subscription");
+    else if (nav === "evalbot") navigate("/admin/Evalbot");
     else navigate(`/admin/${nav}`);
   };
 
