@@ -20,7 +20,7 @@ export function StudentQuizAssignedPage() {
           description="Assigned tests are available only on School plan."
           primaryAction={{
             label: "Go to Practice",
-            onClick: () => navigate("/student/practice/courses"),
+            onClick: () => navigate("/student/tests"),
           }}
         />
         <Card>

@@ -6,7 +6,7 @@ export function StudentPracticePage() {
   return (
     <Practice
       onStartPractice={(testId) =>
-        navigate(`/student/quiz/practice/${testId}`, { state: { from: "/student/practice/courses" } })
+        navigate(`/student/quiz/practice/${testId}`, { state: { from: "/student/tests" } })
       }
     />
   );

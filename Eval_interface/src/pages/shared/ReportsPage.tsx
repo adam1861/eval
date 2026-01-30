@@ -17,7 +17,7 @@ export function ReportsPage() {
           description="Upgrade to Pro to access full analytics and insights."
           primaryAction={{
             label: "Go to Practice",
-            onClick: () => navigate("/student/practice/courses"),
+            onClick: () => navigate("/student/tests"),
           }}
         />
         <Card>

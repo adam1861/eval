@@ -169,10 +169,10 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     const sub = segs[2] || "";
 
     if (role === "student") {
-      if (segment === "assigned-tests") return isSchoolPlan ? "tests" : "courses";
-      if (segment === "tests") return isSchoolPlan ? "tests" : "courses";
-      if (segment === "practice") return "courses";
-      if (segment === "quiz") return isSchoolPlan ? "tests" : "courses";
+      if (segment === "assigned-tests") return "tests";
+      if (segment === "tests") return "tests";
+      if (segment === "practice") return sub === "courses" ? "courses" : "tests";
+      if (segment === "quiz") return "tests";
       if (segment === "reports") return "reports";
       if (segment === "Evalbot") return "evalbot";
       if (segment === "weaknesses") return "progress";
@@ -300,11 +300,10 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     }
 
     // Students: keep navigation plan-aware.
-    // - Free: dashboard + courses
-    // - Pro: dashboard + courses + reports + progress + evalbot
+    // - Free: dashboard + courses + tests
+    // - Pro: dashboard + courses + tests + reports + progress + evalbot
     // - School: dashboard + courses + tests + reports + progress
-    const allowed = new Set<string>(["dashboard", "courses"]);
-    if (isSchoolPlan) allowed.add("tests");
+    const allowed = new Set<string>(["dashboard", "courses", "tests"]);
     if (planLevel === "pro" || isSchoolPlan) {
       allowed.add("reports");
       allowed.add("progress");

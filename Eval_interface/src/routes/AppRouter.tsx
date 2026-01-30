@@ -140,8 +140,8 @@ export function AppRouter() {
             <Route element={<StudentLayout />}>
               <Route path="dashboard" element={<StudentDashboardPage />} />
               <Route path="tests" element={<StudentTestsPage />} />
-              <Route path="assigned-tests" element={<Navigate to="/student/practice/courses" replace />} />
-              <Route path="practice" element={<Navigate to="/student/practice/courses" replace />} />
+              <Route path="assigned-tests" element={<Navigate to="/student/tests" replace />} />
+              <Route path="practice" element={<Navigate to="/student/tests" replace />} />
               <Route path="practice/courses" element={<StudentCoursesPage />} />
               <Route path="practice/courses/:courseId" element={<StudentCourseDetailPage />} />
               <Route path="reports" element={<ReportsPage />} />

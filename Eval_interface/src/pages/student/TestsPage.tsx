@@ -1,4 +1,4 @@
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { Practice } from "../../components/student/Practice";
 import { AssignedTests } from "../../components/student/AssignedTests";
@@ -9,11 +9,6 @@ export function StudentTestsPage() {
   const { user } = useAuth();
   const planLevel = user?.planLevel || "free";
   const isSchoolPlan = planLevel === "school";
-
-  // /student/tests is only available for School plan. Free/Pro should use Courses.
-  if (!isSchoolPlan) {
-    return <Navigate to="/student/practice/courses" replace />;
-  }
 
   return (
     <div className="space-y-12">
