@@ -10,15 +10,37 @@ if not PIPELINE_DIR.exists():
 
 PYTHON_EXE = sys.executable
 
+
+def _resolve_script(filename: str) -> Path:
+    """
+    Resolve a legacy generator script path in a cross-platform way.
+
+    Render runs on Linux (case-sensitive). Some historical repos had scripts with
+    mixed-case extensions (e.g. *.Py). To avoid "Missing pipeline scripts"
+    failures, we resolve by case-insensitive filename match when needed.
+    """
+    path = PIPELINE_DIR / filename
+    if path.exists():
+        return path
+    try:
+        target = filename.lower()
+        for candidate in PIPELINE_DIR.iterdir():
+            if candidate.name.lower() == target:
+                return candidate
+    except Exception:
+        pass
+    return path
+
+
 SCRIPT_PATHS = {
-    "files_to_text": PIPELINE_DIR / "files_to_text.py",
-    "text_rewriter": PIPELINE_DIR / "text_rewriter.py",
-    "text_to_chunks": PIPELINE_DIR / "text_to_chunks.py",
-    "chunks_to_structure": PIPELINE_DIR / "chunks_to_structure.py",
-    "structure_to_questions": PIPELINE_DIR / "structure_to_questions.py",
-    "difficulty_assessor": PIPELINE_DIR / "difficulty_assessor.py",
-    "translator": PIPELINE_DIR / "translator.py",
-    "quiz_to_pdf": PIPELINE_DIR / "quiz_to_pdf.py",
+    "files_to_text": _resolve_script("files_to_text.py"),
+    "text_rewriter": _resolve_script("text_rewriter.py"),
+    "text_to_chunks": _resolve_script("text_to_chunks.py"),
+    "chunks_to_structure": _resolve_script("chunks_to_structure.py"),
+    "structure_to_questions": _resolve_script("structure_to_questions.py"),
+    "difficulty_assessor": _resolve_script("difficulty_assessor.py"),
+    "translator": _resolve_script("translator.py"),
+    "quiz_to_pdf": _resolve_script("quiz_to_pdf.py"),
 }
 
 
