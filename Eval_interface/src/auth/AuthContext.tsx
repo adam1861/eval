@@ -146,6 +146,26 @@ function clearAuthCache(): void {
   } catch {}
 }
 
+function clearSupabaseAuthCache(): void {
+  const dropMatching = (storage: Storage, pattern: RegExp) => {
+    try {
+      // Iterate backwards since we're deleting keys.
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (!key) continue;
+        if (pattern.test(key)) storage.removeItem(key);
+      }
+    } catch {}
+  };
+
+  // Supabase JS v2 stores the session under a key like:
+  //   sb-<project-ref>-auth-token
+  // If this persists, the app will "log back in" on refresh, making logout
+  // feel broken.
+  dropMatching(localStorage, /^sb-.*-auth-token$/i);
+  dropMatching(sessionStorage, /^sb-.*-auth-token$/i);
+}
+
 function normalizeSupabaseSignedUrl(url: string): string {
   const raw = String(url || "").trim();
   if (!raw) return "";
@@ -329,19 +349,23 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
   }, [applyBackendUser]);
 
   const logout = useCallback(async () => {
-    // Try to invalidate server session before clearing local token.
-    try {
-      await api("/api/auth/logout", { method: "POST", credentials: "include" });
-    } catch {}
-
-    try {
-      const supabase = getSupabase();
-      await supabase.auth.signOut();
-    } catch {}
-
+    // Make logout "feel" instant and reliable:
+    // 1) clear all local auth state immediately
+    // 2) best-effort cleanup on Supabase + backend (non-blocking)
     clearAuthCache();
+    clearSupabaseAuthCache();
     clearApiCache();
     setUser(null);
+
+    // Best-effort Supabase local sign-out (avoid depending on network).
+    try {
+      const supabase = getSupabase();
+      void supabase.auth.signOut({ scope: "local" } as any).catch(() => {});
+    } catch {}
+
+    // Best-effort backend session invalidation. Use keepalive so it can complete
+    // even if the browser navigates away immediately after logout.
+    void api("/api/auth/logout", { method: "POST", credentials: "include", keepalive: true }).catch(() => {});
   }, []);
 
   useEffect(() => {

@@ -40,9 +40,9 @@ export function StudentLayout() {
   };
 
   const onLogout = () => {
-    void logout().finally(() => {
-      window.location.assign("/login");
-    });
+    // Redirect immediately; logout clears local auth synchronously.
+    void logout();
+    window.location.assign("/login");
   };
 
   return (
