@@ -299,14 +299,14 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     // Students: keep navigation plan-aware.
     // - Free: dashboard + courses + tests
     // - Pro: dashboard + courses + tests + reports + progress + evalbot
-    // - School: dashboard + courses + tests + reports + progress
+    // - School: dashboard + courses + tests + reports + progress + evalbot
     const allowed = new Set<string>(["dashboard", "courses", "tests"]);
     if (planLevel === "pro" || isSchoolPlan) {
       allowed.add("reports");
       allowed.add("progress");
     }
-    // EvalBot is available for individual plans (free/pro), not for school plans.
-    if (!isSchoolPlan) allowed.add("evalbot");
+    // EvalBot is available for all student plans (free/pro/school).
+    allowed.add("evalbot");
     return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan]);
 
