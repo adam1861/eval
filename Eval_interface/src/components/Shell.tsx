@@ -112,6 +112,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       dashboard: prefetchMap.student.dashboard,
       courses: prefetchMap.student.courses,
       tests: prefetchMap.student.tests,
+      reports: prefetchMap.student.reports,
       settings: prefetchMap.student.settings,
       support: prefetchMap.student.support,
     };
@@ -297,16 +298,11 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     }
 
     // Students: keep navigation plan-aware.
-    // - Free: dashboard + courses + tests
+    // - Free: dashboard + courses + tests + reports + evalbot
     // - Pro: dashboard + courses + tests + reports + progress + evalbot
     // - School: dashboard + courses + tests + reports + progress + evalbot
-    const allowed = new Set<string>(["dashboard", "courses", "tests"]);
-    if (planLevel === "pro" || isSchoolPlan) {
-      allowed.add("reports");
-      allowed.add("progress");
-    }
-    // EvalBot is available for all student plans (free/pro/school).
-    allowed.add("evalbot");
+    const allowed = new Set<string>(["dashboard", "courses", "tests", "reports", "evalbot"]);
+    if (planLevel === "pro" || isSchoolPlan) allowed.add("progress");
     return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan]);
 
