@@ -169,11 +169,13 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     const sub = segs[2] || "";
 
     if (role === "student") {
-      if (segment === "assigned-tests") return "tests";
-      if (segment === "practice") return sub === "courses" ? "courses" : "tests";
-      if (segment === "quiz") return "tests";
+      if (segment === "assigned-tests") return isSchoolPlan ? "tests" : "courses";
+      if (segment === "tests") return isSchoolPlan ? "tests" : "courses";
+      if (segment === "practice") return "courses";
+      if (segment === "quiz") return isSchoolPlan ? "tests" : "courses";
       if (segment === "reports") return "reports";
-      if (segment === "weaknesses" || segment === "Evalbot") return "progress";
+      if (segment === "Evalbot") return "evalbot";
+      if (segment === "weaknesses") return "progress";
       if (segment === "profile" || segment === "subscription") return "";
       if (segment === "settings" || segment === "support") return "";
       return "dashboard";
@@ -287,6 +289,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "courses", label: "Courses" },
       { id: "tests", label: "Tests" },
       { id: "reports", label: "Reports" },
+      { id: "evalbot", label: "EvalBot" },
       { id: "progress", label: "My progress" },
     ],
   };
@@ -296,11 +299,17 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       return navItems[role].filter((item) => !MENU_ONLY_IDS.has(item.id));
     }
 
-    const allowed = new Set<string>(["dashboard", "courses", "tests"]);
+    // Students: keep navigation plan-aware.
+    // - Free: dashboard + courses
+    // - Pro: dashboard + courses + reports + progress + evalbot
+    // - School: dashboard + courses + tests + reports + progress
+    const allowed = new Set<string>(["dashboard", "courses"]);
+    if (isSchoolPlan) allowed.add("tests");
     if (planLevel === "pro" || isSchoolPlan) {
       allowed.add("reports");
       allowed.add("progress");
     }
+    if (planLevel === "pro") allowed.add("evalbot");
     return navItems.student.filter((item) => allowed.has(item.id));
   }, [navItems, planLevel, role, isSchoolPlan]);
 
