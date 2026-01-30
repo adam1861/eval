@@ -3302,7 +3302,15 @@ async def upload_course_files(
             raise HTTPException(status_code=413, detail="Uploaded file is too large")
         safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename)
         key = f"{prefix}/{safe_name}"
-        sb_uri = STORAGE.upload_bytes(key=key, data=content, content_type=content_type)
+        try:
+            sb_uri = STORAGE.upload_bytes(key=key, data=content, content_type=content_type)
+        except SupabaseStorageError as exc:
+            logging.getLogger("Eval").error("Course file upload failed (Supabase Storage)", exc_info=exc)
+            bucket_name = getattr(getattr(STORAGE, "_cfg", None), "bucket", "Eval-artifacts")
+            raise HTTPException(
+                status_code=503,
+                detail=f"File storage is unavailable. Ensure Supabase Storage bucket '{bucket_name}' exists.",
+            )
         bucket, obj_key = parse_sb_uri(sb_uri)
         uploaded.append(
             {

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+import threading
 from typing import Optional, Tuple
 
 import requests
@@ -37,6 +38,8 @@ class SupabaseStorageClient:
     def __init__(self, cfg: SupabaseStorageConfig):
         self._cfg = cfg
         self._base = cfg.url.rstrip("/") + "/storage/v1"
+        self._bucket_ready = False
+        self._bucket_lock = threading.Lock()
 
     @classmethod
     def from_env(cls) -> Optional["SupabaseStorageClient"]:
@@ -58,12 +61,86 @@ class SupabaseStorageClient:
             headers["x-upsert"] = "true"
         return headers
 
+    def _bucket_url(self, bucket: str) -> str:
+        return f"{self._base}/bucket/{bucket}"
+
+    def _is_bucket_not_found(self, resp: requests.Response) -> bool:
+        # Supabase sometimes returns:
+        # - 404 for missing buckets
+        # - 400 with a JSON body containing statusCode=404 and message "Bucket not found"
+        if resp.status_code == 404:
+            return True
+        if resp.status_code != 400:
+            return False
+        text = (resp.text or "")[:400]
+        return "Bucket not found" in text
+
+    def ensure_bucket(self) -> None:
+        """
+        Ensure the configured bucket exists.
+
+        We use the service role key, so this can self-heal new deployments where the bucket
+        hasn't been created yet. This prevents quiz generation uploads from failing with
+        "Bucket not found" on Render.
+        """
+        if self._bucket_ready:
+            return
+
+        with self._bucket_lock:
+            if self._bucket_ready:
+                return
+
+            bucket = self._cfg.bucket
+            check = requests.get(self._bucket_url(bucket), headers=self._headers(), timeout=30)
+
+            if check.status_code < 300:
+                self._bucket_ready = True
+                return
+
+            if self._is_bucket_not_found(check):
+                create_url = f"{self._base}/bucket"
+                payload = {
+                    "id": bucket,
+                    "name": bucket,
+                    "public": False,
+                }
+                created = requests.post(
+                    create_url,
+                    headers=self._headers(content_type="application/json"),
+                    json=payload,
+                    timeout=30,
+                )
+                # 409 (already exists) is OK, as are 2xx responses.
+                if created.status_code >= 300 and created.status_code != 409:
+                    raise SupabaseStorageError(
+                        f"Supabase bucket create failed for {bucket}: {created.status_code} {created.text[:400]}"
+                    )
+                self._bucket_ready = True
+                return
+
+            raise SupabaseStorageError(
+                f"Supabase bucket check failed for {bucket}: {check.status_code} {check.text[:400]}"
+            )
+
     def upload_bytes(self, *, key: str, data: bytes, content_type: str) -> str:
+        # Ensure the bucket exists before trying to upload.
+        self.ensure_bucket()
         bucket = self._cfg.bucket
         url = f"{self._base}/object/{bucket}/{key.lstrip('/')}"
         resp = requests.post(url, headers=self._headers(content_type=content_type, upsert=True), data=data, timeout=60)
         if resp.status_code >= 300:
-            raise SupabaseStorageError(f"Supabase upload failed: {resp.status_code} {resp.text[:400]}")
+            # Self-heal if the bucket was deleted or never created.
+            if self._is_bucket_not_found(resp):
+                self._bucket_ready = False
+                self.ensure_bucket()
+                resp = requests.post(
+                    url,
+                    headers=self._headers(content_type=content_type, upsert=True),
+                    data=data,
+                    timeout=60,
+                )
+            if resp.status_code >= 300:
+                raise SupabaseStorageError(f"Supabase upload failed: {resp.status_code} {resp.text[:400]}")
         return sb_uri(bucket, key)
 
     def download_bytes(self, *, bucket: str, key: str) -> bytes:
