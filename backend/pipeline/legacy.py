@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-from pipeline.config import REPO_ROOT, SCRIPT_PATHS
+from pipeline.config import PIPELINE_DIR, SCRIPT_PATHS
 
 _STRUCTURE_MODULE: ModuleType | None = None
 _REVIEWER_MODULE: ModuleType | None = None
@@ -26,7 +26,11 @@ def _load_module(path: Path, name: str) -> ModuleType:
 
 
 def _ensure_legacy_path() -> None:
-    legacy_dir = str(REPO_ROOT / "questions_generator")
+    # The legacy scripts live in either:
+    # - backend/questions_generator (preferred) or
+    # - backend/questions generator (older name with a space)
+    # PIPELINE_DIR resolves to whichever exists.
+    legacy_dir = str(PIPELINE_DIR)
     if legacy_dir not in sys.path:
         sys.path.insert(0, legacy_dir)
 
@@ -45,6 +49,6 @@ def load_reviewer_module() -> ModuleType:
     if _REVIEWER_MODULE is not None:
         return _REVIEWER_MODULE
     _ensure_legacy_path()
-    reviewer_path = REPO_ROOT / "questions_generator" / "reviewer.py"
+    reviewer_path = PIPELINE_DIR / "reviewer.py"
     _REVIEWER_MODULE = _load_module(reviewer_path, "reviewer")
     return _REVIEWER_MODULE
