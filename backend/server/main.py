@@ -903,6 +903,21 @@ def system_meta():
     else:
         store = STORE.load()
         cfg = store.get("config") or {}
+    # Surface pipeline wiring info so production can confirm which quiz engine is running.
+    pipeline_meta: Dict[str, Any] = {"pipeline_variant": "academy", "pipeline_marker": "__EFAIX_JSON__"}
+    try:
+        from pipeline.config import PIPELINE_DIR, validate_script_paths
+
+        missing = validate_script_paths()
+        pipeline_meta.update(
+            {
+                "pipeline_dir": str(PIPELINE_DIR),
+                "pipeline_scripts_ok": len(missing) == 0,
+                "pipeline_scripts_missing": [p.name for p in missing],
+            }
+        )
+    except Exception as exc:
+        pipeline_meta.update({"pipeline_scripts_ok": False, "pipeline_error": str(exc)})
     return {
         "generated_at": iso_utc_now(),
         "environment": cfg.get("environment") or {"name": "local"},
@@ -917,6 +932,7 @@ def system_meta():
             str(os.environ.get("SUPABASE_PUBLISHABLE_KEY") or os.environ.get("SUPABASE_ANON_KEY") or "").strip()
         ),
         "auth_backend": "supabase" if AUTH is not None else "local",
+        "pipeline": pipeline_meta,
     }
 
 
