@@ -84,7 +84,7 @@ export function GenerationFailedCard({
     
     // Navigate to support page based on user role (defaults to 'student' if undefined)
     const role: Role = user?.role || 'student';
-    const supportPath = role === 'superadmin' ? '/superadmin/support-tickets' : `/${role}/support`;
+    const supportPath = role === 'superadmin' ? '/superadmin/dashboard' : `/${role}/support`;
     navigate(supportPath);
   };
 

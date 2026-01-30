@@ -31,7 +31,7 @@ export function RequireRole({ role }: { role: Role }) {
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== role) {
     // Redirect to the user's own dashboard
-    return <Navigate to={`/${user.role}/${user.role === "superadmin" ? "support-tickets" : "dashboard"}`} replace />;
+    return <Navigate to={`/${user.role}/dashboard`} replace />;
   }
   return <Outlet />;
 }

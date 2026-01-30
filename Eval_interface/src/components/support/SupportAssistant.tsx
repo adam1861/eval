@@ -71,7 +71,7 @@ export function SupportAssistant({ compact = false }: SupportAssistantProps) {
   const quickActions = [
     { 
       label: "Dashboard", 
-      to: role === "superadmin" ? "/superadmin/support-tickets" : `/${role}/dashboard`, 
+      to: role === "superadmin" ? "/superadmin/dashboard" : `/${role}/dashboard`, 
       icon: ExternalLink 
     },
   ];

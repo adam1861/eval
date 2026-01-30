@@ -5,7 +5,6 @@ import { useAuth } from "../../auth/AuthContext";
 function activeNavFromPath(pathname: string): string {
   const segment = pathname.split("/").filter(Boolean)[1] || "dashboard";
   if (segment === "dashboard") return "dashboard";
-  if (segment === "support-tickets") return "support-tickets";
   if (segment === "users") return "users";
   if (segment === "schools") return "schools";
   if (segment === "profile") return "";
@@ -24,7 +23,6 @@ export function SuperadminLayout() {
 
   const onNavClick = (nav: string) => {
     if (nav === "dashboard") navigate("/superadmin/dashboard");
-    else if (nav === "support-tickets") navigate("/superadmin/support-tickets");
     else if (nav === "profile") navigate("/superadmin/profile");
     else if (nav === "settings") navigate("/superadmin/settings");
     else navigate(`/superadmin/${nav}`);

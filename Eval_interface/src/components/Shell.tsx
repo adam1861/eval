@@ -83,7 +83,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     },
     superadmin: {
       dashboard: ["/api/superadmin/overview"],
-      "support-tickets": ["/api/support/tickets", "/api/support/stats"],
       users: ["/api/users", "/api/classes", "/api/audit?limit=6"],
       schools: ["/api/schools", "/api/users", "/api/classes"],
       settings: ["/api/config", "/api/system/meta"],
@@ -201,7 +200,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     }
 
     if (role === "superadmin") {
-      if (segment === "support-tickets") return "support-tickets";
       if (segment === "users") return "users";
       if (segment === "schools") return "schools";
       if (segment === "profile" || segment === "subscription") return "";
@@ -272,7 +270,6 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     ],
     superadmin: [
       { id: "dashboard", label: "Dashboard" },
-      { id: "support-tickets", label: "Support Tickets" },
       { id: "users", label: "Users" },
       { id: "schools", label: "Schools" },
       { id: "settings", label: "Settings" },

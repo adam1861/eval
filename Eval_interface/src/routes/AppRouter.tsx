@@ -28,9 +28,6 @@ const SuperadminLayout = lazy(() => import("../pages/superadmin/SuperadminLayout
 const SuperadminDashboardPage = lazy(() =>
   import("../pages/superadmin/DashboardPage").then((m) => ({ default: m.SuperadminDashboardPage })),
 );
-const SupportTicketsPage = lazy(() =>
-  import("../pages/superadmin/SupportTicketsPage").then((m) => ({ default: m.SupportTicketsPage })),
-);
 const SuperadminSchoolsPage = lazy(() => import("../pages/superadmin/SchoolsPage").then((m) => ({ default: m.SuperadminSchoolsPage })));
 
 
@@ -111,7 +108,6 @@ export function AppRouter() {
           <Route path="/superadmin" element={<RequireRole role="superadmin" />}>
             <Route element={<SuperadminLayout />}>
               <Route path="dashboard" element={<SuperadminDashboardPage />} />
-              <Route path="support-tickets" element={<SupportTicketsPage />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="schools" element={<SuperadminSchoolsPage />} />
               <Route path="classes" element={<Navigate to="/superadmin/schools" replace />} />
