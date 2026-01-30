@@ -39,19 +39,24 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
     if (!menuOpen) return;
     const handlePointer = (event: MouseEvent) => {
       const target = event.target as Node;
+      const targetEl = event.target as HTMLElement | null;
       const trigger = triggerRef.current;
       const panel = menuPanelRef.current;
       if (trigger && trigger.contains(target)) return;
+      // The dropdown is rendered in a portal. In some builds, the ref can be
+      // temporarily unavailable, so fall back to a CSS selector check.
       if (panel && panel.contains(target)) return;
+      if (targetEl && targetEl.closest(".eval-menu")) return;
       setMenuOpen(false);
     };
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
-    window.addEventListener("mousedown", handlePointer);
+    // Use click (not mousedown) so in-menu button handlers always fire first.
+    window.addEventListener("click", handlePointer);
     window.addEventListener("keydown", handleKey);
     return () => {
-      window.removeEventListener("mousedown", handlePointer);
+      window.removeEventListener("click", handlePointer);
       window.removeEventListener("keydown", handleKey);
     };
   }, [menuOpen]);
