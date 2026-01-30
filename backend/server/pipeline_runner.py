@@ -612,8 +612,23 @@ def run_generation_job(
                     if STORE_PIPELINE_LOGS:
                         on_update(test_id, {"last_log": f"Supabase Storage upload failed: {exc}"})
 
+        # Prefer persisted (sb://) paths when available; fall back to local paths in non-Supabase setups.
+        quiz_json_uri = None
+        if isinstance(persisted_paths, dict) and persisted_paths.get("quiz_json"):
+            quiz_json_uri = persisted_paths.get("quiz_json")
+        elif quiz_json_path.exists():
+            quiz_json_uri = str(quiz_json_path)
+
+        # If we couldn't produce or persist quiz.json, treat as a failed generation.
+        if not quiz_json_uri:
+            error = "Quiz generation failed: quiz.json missing or upload failed"
+            on_update(test_id, {"status": "failed", "error": error})
+            return {"status": "failed", "error": error}
+
         status = "pending_review" if kind == "class_test" else "ready"
-        final_paths = {"quiz_json": paths["quiz_json"]}
+        final_paths = {}
+        if quiz_json_uri:
+            final_paths["quiz_json"] = quiz_json_uri
         # Only advertise a PDF path if a PDF was actually generated/uploaded.
         pdf_local = Path(paths["quiz_pdf"])
         if pdf_local.exists():

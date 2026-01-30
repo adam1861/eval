@@ -4901,9 +4901,20 @@ def _expected_time_for_difficulty(difficulty: str) -> float:
     return 25.0
 
 
+def _mark_test_missing_quiz(test: Dict[str, Any], reason: str) -> None:
+    test_id = str(test.get("id") or "").strip()
+    if not test_id:
+        return
+    try:
+        _test_update(test_id, {"status": "failed", "error": reason})
+    except Exception:
+        pass
+
+
 def _load_quiz_json(test: Dict[str, Any]) -> Dict[str, Any]:
     path = (test.get("paths") or {}).get("quiz_json")
     if not path:
+        _mark_test_missing_quiz(test, "Quiz JSON not available")
         raise HTTPException(status_code=404, detail="Quiz JSON not available")
     if str(path).startswith("sb://"):
         if STORAGE is None:
@@ -4917,6 +4928,7 @@ def _load_quiz_json(test: Dict[str, Any]) -> Dict[str, Any]:
 
     file_path = Path(str(path))
     if not file_path.exists():
+        _mark_test_missing_quiz(test, "Quiz JSON file missing (regenerate the quiz)")
         raise HTTPException(status_code=404, detail="Quiz JSON file missing (regenerate the quiz)")
     return json.loads(file_path.read_text(encoding="utf-8"))
 
