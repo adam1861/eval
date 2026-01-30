@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { ApiError, api, prefetchCriticalDataForRole } from "../utils/api";
+import { ApiError, api, clearApiCache, prefetchCriticalDataForRole } from "../utils/api";
 import { getSupabase } from "../utils/supabaseClient";
 
 export type Role = "admin" | "teacher" | "student" | "superadmin";
@@ -329,15 +329,19 @@ export function AuthProvider({ children, onOAuthExchanged }: { children: React.R
   }, [applyBackendUser]);
 
   const logout = useCallback(async () => {
-    clearAuthCache();
-    setUser(null);
+    // Try to invalidate server session before clearing local token.
+    try {
+      await api("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {}
 
-    // Fire-and-forget to keep UI snappy.
     try {
       const supabase = getSupabase();
-      void supabase.auth.signOut().catch(() => {});
+      await supabase.auth.signOut();
     } catch {}
-    void api("/api/auth/logout", { method: "POST" }).catch(() => {});
+
+    clearAuthCache();
+    clearApiCache();
+    setUser(null);
   }, []);
 
   useEffect(() => {

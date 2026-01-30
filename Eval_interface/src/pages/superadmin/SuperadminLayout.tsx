@@ -31,8 +31,9 @@ export function SuperadminLayout() {
   };
 
   const onLogout = () => {
-    void logout();
-    navigate("/", { replace: true });
+    void logout().finally(() => {
+      window.location.assign("/login");
+    });
   };
 
   return (
