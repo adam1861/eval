@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { Hero } from "../../components/Hero";
 import { Card } from "../../components/Card";
 import { Button } from "../../components/Button";
@@ -10,6 +10,11 @@ export function SubscriptionPage() {
   const navigate = useNavigate();
   const planLevel = user?.planLevel || "free";
   const role = user?.role || "student";
+
+  // School plan billing is managed centrally; hide/disable subscription management for teachers/students.
+  if (planLevel === "school" && (role === "student" || role === "teacher")) {
+    return <Navigate to={`/${role}/dashboard`} replace />;
+  }
 
   const supportAction = () => {
     if (role === "admin") navigate("/admin/support");

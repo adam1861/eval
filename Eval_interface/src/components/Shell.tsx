@@ -313,11 +313,15 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
       { id: "subscription", label: "Subscription", icon: CreditCard },
       { id: "support", label: "Support", icon: Headphones },
     ];
+    let items = base;
     if (role === "superadmin") {
-      return base.filter((item) => item.id !== "support" && item.id !== "subscription");
+      items = items.filter((item) => item.id !== "support" && item.id !== "subscription");
     }
-    return base;
-  }, [role]);
+    if (isSchoolPlan && (role === "student" || role === "teacher")) {
+      items = items.filter((item) => item.id !== "subscription");
+    }
+    return items;
+  }, [isSchoolPlan, role]);
 
   const handleMenuAction = (action: string) => {
     if (action === "logout") {
