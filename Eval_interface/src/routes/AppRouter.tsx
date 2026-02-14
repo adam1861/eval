@@ -1,71 +1,210 @@
-import { Suspense, lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Suspense, lazy, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireAuth, RequireRole } from "./guards";
 import { LoadingSpinner } from "../components/LoadingSkeleton";
 import { LandingPage } from "../pages/LandingPage";
+import { type Role, useAuth } from "../auth/AuthContext";
 
-const LoginPage = lazy(() => import("../pages/LoginPage").then((m) => ({ default: m.LoginPage })));
-const SignupPage = lazy(() => import("../pages/SignupPage").then((m) => ({ default: m.SignupPage })));
-const SignupProPage = lazy(() => import("../pages/SignupProPage").then((m) => ({ default: m.SignupProPage })));
-const ContactSalesPage = lazy(() => import("../pages/ContactSalesPage").then((m) => ({ default: m.ContactSalesPage })));
-const PrivacyPage = lazy(() => import("../pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
-const TermsPage = lazy(() => import("../pages/TermsPage").then((m) => ({ default: m.TermsPage })));
-const DocumentationPage = lazy(() => import("../pages/DocumentationPage").then((m) => ({ default: m.DocumentationPage })));
+const loadLoginPage = () => import("../pages/LoginPage");
+const LoginPage = lazy(() => loadLoginPage().then((m) => ({ default: m.LoginPage })));
+const loadSignupPage = () => import("../pages/SignupPage");
+const SignupPage = lazy(() => loadSignupPage().then((m) => ({ default: m.SignupPage })));
+const loadSignupProPage = () => import("../pages/SignupProPage");
+const SignupProPage = lazy(() => loadSignupProPage().then((m) => ({ default: m.SignupProPage })));
+const loadContactSalesPage = () => import("../pages/ContactSalesPage");
+const ContactSalesPage = lazy(() => loadContactSalesPage().then((m) => ({ default: m.ContactSalesPage })));
+const loadPrivacyPage = () => import("../pages/PrivacyPage");
+const PrivacyPage = lazy(() => loadPrivacyPage().then((m) => ({ default: m.PrivacyPage })));
+const loadTermsPage = () => import("../pages/TermsPage");
+const TermsPage = lazy(() => loadTermsPage().then((m) => ({ default: m.TermsPage })));
+const loadDocumentationPage = () => import("../pages/DocumentationPage");
+const DocumentationPage = lazy(() => loadDocumentationPage().then((m) => ({ default: m.DocumentationPage })));
 
-const AdminLayout = lazy(() => import("../pages/admin/AdminLayout").then((m) => ({ default: m.AdminLayout })));
-const AdminDashboardPage = lazy(() => import("../pages/admin/DashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
-const AdminUsersPage = lazy(() => import("../pages/admin/UsersPage").then((m) => ({ default: m.AdminUsersPage })));
-const AdminClassesPage = lazy(() => import("../pages/admin/ClassesPage").then((m) => ({ default: m.AdminClassesPage })));
-const AdminTestsPage = lazy(() => import("../pages/admin/TestsPage").then((m) => ({ default: m.AdminTestsPage })));
+const loadAdminLayout = () => import("../pages/admin/AdminLayout");
+const AdminLayout = lazy(() => loadAdminLayout().then((m) => ({ default: m.AdminLayout })));
+const loadAdminDashboardPage = () => import("../pages/admin/DashboardPage");
+const AdminDashboardPage = lazy(() => loadAdminDashboardPage().then((m) => ({ default: m.AdminDashboardPage })));
+const loadAdminUsersPage = () => import("../pages/admin/UsersPage");
+const AdminUsersPage = lazy(() => loadAdminUsersPage().then((m) => ({ default: m.AdminUsersPage })));
+const loadAdminClassesPage = () => import("../pages/admin/ClassesPage");
+const AdminClassesPage = lazy(() => loadAdminClassesPage().then((m) => ({ default: m.AdminClassesPage })));
+const loadAdminTestsPage = () => import("../pages/admin/TestsPage");
+const AdminTestsPage = lazy(() => loadAdminTestsPage().then((m) => ({ default: m.AdminTestsPage })));
+const loadAdminReportsPage = () => import("../pages/admin/ReportsPage");
 const AdminReportsIndexPage = lazy(() =>
-  import("../pages/admin/ReportsPage").then((m) => ({ default: m.AdminReportsIndexPage })),
+  loadAdminReportsPage().then((m) => ({ default: m.AdminReportsIndexPage })),
 );
 const AdminReportsClassPage = lazy(() =>
-  import("../pages/admin/ReportsPage").then((m) => ({ default: m.AdminReportsClassPage })),
+  loadAdminReportsPage().then((m) => ({ default: m.AdminReportsClassPage })),
 );
 
-const SuperadminLayout = lazy(() => import("../pages/superadmin/SuperadminLayout").then((m) => ({ default: m.SuperadminLayout })));
+const loadSuperadminLayout = () => import("../pages/superadmin/SuperadminLayout");
+const SuperadminLayout = lazy(() => loadSuperadminLayout().then((m) => ({ default: m.SuperadminLayout })));
+const loadSuperadminDashboardPage = () => import("../pages/superadmin/DashboardPage");
 const SuperadminDashboardPage = lazy(() =>
-  import("../pages/superadmin/DashboardPage").then((m) => ({ default: m.SuperadminDashboardPage })),
+  loadSuperadminDashboardPage().then((m) => ({ default: m.SuperadminDashboardPage })),
 );
+const loadSupportTicketsPage = () => import("../pages/superadmin/SupportTicketsPage");
 const SupportTicketsPage = lazy(() =>
-  import("../pages/superadmin/SupportTicketsPage").then((m) => ({ default: m.SupportTicketsPage })),
+  loadSupportTicketsPage().then((m) => ({ default: m.SupportTicketsPage })),
 );
-const SuperadminSchoolsPage = lazy(() => import("../pages/superadmin/SchoolsPage").then((m) => ({ default: m.SuperadminSchoolsPage })));
+const loadSuperadminSchoolsPage = () => import("../pages/superadmin/SchoolsPage");
+const SuperadminSchoolsPage = lazy(() => loadSuperadminSchoolsPage().then((m) => ({ default: m.SuperadminSchoolsPage })));
 
 
-const TeacherLayout = lazy(() => import("../pages/teacher/TeacherLayout").then((m) => ({ default: m.TeacherLayout })));
-const TeacherDashboardPage = lazy(() => import("../pages/teacher/DashboardPage").then((m) => ({ default: m.TeacherDashboardPage })));
-const TeacherStudioPage = lazy(() => import("../pages/teacher/StudioPage").then((m) => ({ default: m.TeacherStudioPage })));
-const TeacherTestsPage = lazy(() => import("../pages/teacher/TestsPage").then((m) => ({ default: m.TeacherTestsPage })));
+const loadTeacherLayout = () => import("../pages/teacher/TeacherLayout");
+const TeacherLayout = lazy(() => loadTeacherLayout().then((m) => ({ default: m.TeacherLayout })));
+const loadTeacherDashboardPage = () => import("../pages/teacher/DashboardPage");
+const TeacherDashboardPage = lazy(() => loadTeacherDashboardPage().then((m) => ({ default: m.TeacherDashboardPage })));
+const loadTeacherStudioPage = () => import("../pages/teacher/StudioPage");
+const TeacherStudioPage = lazy(() => loadTeacherStudioPage().then((m) => ({ default: m.TeacherStudioPage })));
+const loadTeacherTestsPage = () => import("../pages/teacher/TestsPage");
+const TeacherTestsPage = lazy(() => loadTeacherTestsPage().then((m) => ({ default: m.TeacherTestsPage })));
+const loadTeacherReportsPage = () => import("../pages/teacher/ReportsPage");
 const TeacherReportsIndexPage = lazy(() =>
-  import("../pages/teacher/ReportsPage").then((m) => ({ default: m.TeacherReportsIndexPage })),
+  loadTeacherReportsPage().then((m) => ({ default: m.TeacherReportsIndexPage })),
 );
 const TeacherReportsClassPage = lazy(() =>
-  import("../pages/teacher/ReportsPage").then((m) => ({ default: m.TeacherReportsClassPage })),
+  loadTeacherReportsPage().then((m) => ({ default: m.TeacherReportsClassPage })),
 );
 
-const StudentLayout = lazy(() => import("../pages/student/StudentLayout").then((m) => ({ default: m.StudentLayout })));
-const StudentDashboardPage = lazy(() => import("../pages/student/DashboardPage").then((m) => ({ default: m.StudentDashboardPage })));
-const StudentTestsPage = lazy(() => import("../pages/student/TestsPage").then((m) => ({ default: m.StudentTestsPage })));
-const StudentCoursesPage = lazy(() => import("../pages/student/CoursesPage").then((m) => ({ default: m.StudentCoursesPage })));
+const loadStudentLayout = () => import("../pages/student/StudentLayout");
+const StudentLayout = lazy(() => loadStudentLayout().then((m) => ({ default: m.StudentLayout })));
+const loadStudentDashboardPage = () => import("../pages/student/DashboardPage");
+const StudentDashboardPage = lazy(() => loadStudentDashboardPage().then((m) => ({ default: m.StudentDashboardPage })));
+const loadStudentTestsPage = () => import("../pages/student/TestsPage");
+const StudentTestsPage = lazy(() => loadStudentTestsPage().then((m) => ({ default: m.StudentTestsPage })));
+const loadStudentCoursesPage = () => import("../pages/student/CoursesPage");
+const StudentCoursesPage = lazy(() => loadStudentCoursesPage().then((m) => ({ default: m.StudentCoursesPage })));
+const loadStudentCourseDetailPage = () => import("../pages/student/CourseDetailPage");
 const StudentCourseDetailPage = lazy(() =>
-  import("../pages/student/CourseDetailPage").then((m) => ({ default: m.StudentCourseDetailPage })),
+  loadStudentCourseDetailPage().then((m) => ({ default: m.StudentCourseDetailPage })),
 );
+const loadStudentQuizAssignedPage = () => import("../pages/student/QuizAssignedPage");
 const StudentQuizAssignedPage = lazy(() =>
-  import("../pages/student/QuizAssignedPage").then((m) => ({ default: m.StudentQuizAssignedPage })),
+  loadStudentQuizAssignedPage().then((m) => ({ default: m.StudentQuizAssignedPage })),
 );
+const loadStudentQuizPracticePage = () => import("../pages/student/QuizPracticePage");
 const StudentQuizPracticePage = lazy(() =>
-  import("../pages/student/QuizPracticePage").then((m) => ({ default: m.StudentQuizPracticePage })),
+  loadStudentQuizPracticePage().then((m) => ({ default: m.StudentQuizPracticePage })),
 );
-const EvalBotPage = lazy(() => import("../pages/student/EvalBotPage").then((m) => ({ default: m.EvalBotPage })));
-const WeaknessPage = lazy(() => import("../pages/student/WeaknessPage").then((m) => ({ default: m.WeaknessPage })));
+const loadEvalBotPage = () => import("../pages/student/EvalBotPage");
+const EvalBotPage = lazy(() => loadEvalBotPage().then((m) => ({ default: m.EvalBotPage })));
+const loadWeaknessPage = () => import("../pages/student/WeaknessPage");
+const WeaknessPage = lazy(() => loadWeaknessPage().then((m) => ({ default: m.WeaknessPage })));
 
-const ReportsPage = lazy(() => import("../pages/shared/ReportsPage").then((m) => ({ default: m.ReportsPage })));
-const SettingsPage = lazy(() => import("../pages/shared/SettingsPage").then((m) => ({ default: m.SettingsPage })));
-const SupportPage = lazy(() => import("../pages/shared/SupportPage").then((m) => ({ default: m.SupportPage })));
-const ProfilePage = lazy(() => import("../pages/shared/ProfilePage").then((m) => ({ default: m.ProfilePage })));
-const SubscriptionPage = lazy(() => import("../pages/shared/SubscriptionPage").then((m) => ({ default: m.SubscriptionPage })));
+const loadReportsPage = () => import("../pages/shared/ReportsPage");
+const ReportsPage = lazy(() => loadReportsPage().then((m) => ({ default: m.ReportsPage })));
+const loadSettingsPage = () => import("../pages/shared/SettingsPage");
+const SettingsPage = lazy(() => loadSettingsPage().then((m) => ({ default: m.SettingsPage })));
+const loadSupportPage = () => import("../pages/shared/SupportPage");
+const SupportPage = lazy(() => loadSupportPage().then((m) => ({ default: m.SupportPage })));
+const loadProfilePage = () => import("../pages/shared/ProfilePage");
+const ProfilePage = lazy(() => loadProfilePage().then((m) => ({ default: m.ProfilePage })));
+const loadSubscriptionPage = () => import("../pages/shared/SubscriptionPage");
+const SubscriptionPage = lazy(() => loadSubscriptionPage().then((m) => ({ default: m.SubscriptionPage })));
+
+type PreloadTask = { key: string; run: () => Promise<unknown> };
+const PRELOADED = new Set<string>();
+
+const SHARED_PROTECTED_TASKS: PreloadTask[] = [
+  { key: "shared:profile", run: loadProfilePage },
+  { key: "shared:settings", run: loadSettingsPage },
+  { key: "shared:support", run: loadSupportPage },
+  { key: "shared:subscription", run: loadSubscriptionPage },
+];
+
+const ROLE_TASKS: Record<Role, PreloadTask[]> = {
+  admin: [
+    { key: "admin:layout", run: loadAdminLayout },
+    { key: "admin:dashboard", run: loadAdminDashboardPage },
+    { key: "admin:users", run: loadAdminUsersPage },
+    { key: "admin:classes", run: loadAdminClassesPage },
+    { key: "admin:tests", run: loadAdminTestsPage },
+    { key: "admin:reports", run: loadAdminReportsPage },
+    ...SHARED_PROTECTED_TASKS,
+  ],
+  superadmin: [
+    { key: "superadmin:layout", run: loadSuperadminLayout },
+    { key: "superadmin:dashboard", run: loadSuperadminDashboardPage },
+    { key: "superadmin:support-tickets", run: loadSupportTicketsPage },
+    { key: "superadmin:schools", run: loadSuperadminSchoolsPage },
+    { key: "admin:users", run: loadAdminUsersPage },
+    { key: "admin:tests", run: loadAdminTestsPage },
+    ...SHARED_PROTECTED_TASKS,
+  ],
+  teacher: [
+    { key: "teacher:layout", run: loadTeacherLayout },
+    { key: "teacher:dashboard", run: loadTeacherDashboardPage },
+    { key: "teacher:studio", run: loadTeacherStudioPage },
+    { key: "teacher:tests", run: loadTeacherTestsPage },
+    { key: "teacher:reports", run: loadTeacherReportsPage },
+    ...SHARED_PROTECTED_TASKS,
+  ],
+  student: [
+    { key: "student:layout", run: loadStudentLayout },
+    { key: "student:dashboard", run: loadStudentDashboardPage },
+    { key: "student:tests", run: loadStudentTestsPage },
+    { key: "student:courses", run: loadStudentCoursesPage },
+    { key: "student:course-detail", run: loadStudentCourseDetailPage },
+    { key: "student:quiz-assigned", run: loadStudentQuizAssignedPage },
+    { key: "student:quiz-practice", run: loadStudentQuizPracticePage },
+    { key: "student:evalbot", run: loadEvalBotPage },
+    { key: "student:weakness", run: loadWeaknessPage },
+    ...SHARED_PROTECTED_TASKS,
+  ],
+};
+
+const PUBLIC_TASKS: PreloadTask[] = [
+  { key: "public:login", run: loadLoginPage },
+  { key: "public:signup", run: loadSignupPage },
+  { key: "public:signup-pro", run: loadSignupProPage },
+  { key: "public:sales", run: loadContactSalesPage },
+  { key: "public:privacy", run: loadPrivacyPage },
+  { key: "public:terms", run: loadTermsPage },
+  { key: "public:docs", run: loadDocumentationPage },
+];
+
+function runPreloadTasks(tasks: PreloadTask[]) {
+  let cancelled = false;
+  const pending = tasks.filter((task) => !PRELOADED.has(task.key));
+  if (!pending.length) return () => {};
+
+  const schedule = (cb: () => void) => {
+    const win = window as any;
+    if (typeof win.requestIdleCallback === "function") return win.requestIdleCallback(cb, { timeout: 1500 });
+    return window.setTimeout(cb, 120);
+  };
+
+  const cancelSchedule = (id: any) => {
+    const win = window as any;
+    if (typeof win.cancelIdleCallback === "function") {
+      win.cancelIdleCallback(id);
+      return;
+    }
+    window.clearTimeout(id);
+  };
+
+  const id = schedule(() => {
+    (async () => {
+      for (const task of pending) {
+        if (cancelled) return;
+        PRELOADED.add(task.key);
+        try {
+          await task.run();
+        } catch {
+          PRELOADED.delete(task.key);
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 20));
+      }
+    })().catch(() => {});
+  });
+
+  return () => {
+    cancelled = true;
+    cancelSchedule(id);
+  };
+}
 
 function RouteFallback() {
   return (
@@ -79,6 +218,35 @@ function RouteFallback() {
 }
 
 export function AppRouter() {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  useEffect(() => {
+    return runPreloadTasks(PUBLIC_TASKS);
+  }, []);
+
+  useEffect(() => {
+    if (!user?.role) return;
+    const tasks = [...ROLE_TASKS[user.role]];
+
+    // Pro/School student views rely on reports/progress routes.
+    if (user.role === "student" && (user.planLevel === "pro" || user.planLevel === "school")) {
+      tasks.push({ key: "shared:reports", run: loadReportsPage });
+    }
+
+    // Contextual chunk warmup for the current area so sibling views feel instant.
+    if (location.pathname.startsWith("/teacher/reports")) {
+      tasks.push({ key: "teacher:reports", run: loadTeacherReportsPage });
+    } else if (location.pathname.startsWith("/admin/reports")) {
+      tasks.push({ key: "admin:reports", run: loadAdminReportsPage });
+    } else if (location.pathname.startsWith("/student/practice")) {
+      tasks.push({ key: "student:courses", run: loadStudentCoursesPage });
+      tasks.push({ key: "student:course-detail", run: loadStudentCourseDetailPage });
+    }
+
+    return runPreloadTasks(tasks);
+  }, [location.pathname, user?.planLevel, user?.role]);
+
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>

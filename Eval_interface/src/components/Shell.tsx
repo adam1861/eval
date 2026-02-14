@@ -25,6 +25,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   const menuRef = useRef<HTMLDivElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const chunkPreloadedRef = useRef<Set<string>>(new Set());
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
   const isSchoolPlan = planLevel === "school";
   const location = useLocation();
@@ -128,6 +129,73 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
   const prefetchFor = (navId: string) => {
     const paths = planAwarePrefetchMap[role]?.[navId] || [];
     paths.forEach((p) => void prefetchApi(p));
+  };
+
+  const preloadChunk = (key: string, loader: () => Promise<unknown>) => {
+    if (chunkPreloadedRef.current.has(key)) return;
+    chunkPreloadedRef.current.add(key);
+    void loader().catch(() => {
+      chunkPreloadedRef.current.delete(key);
+    });
+  };
+
+  const preloadForNav = (navId: string) => {
+    if (role === "student") {
+      if (navId === "dashboard") preloadChunk("student:dashboard", () => import("../pages/student/DashboardPage"));
+      else if (navId === "courses") {
+        preloadChunk("student:courses", () => import("../pages/student/CoursesPage"));
+        preloadChunk("student:course-detail", () => import("../pages/student/CourseDetailPage"));
+      } else if (navId === "tests") {
+        preloadChunk("student:tests", () => import("../pages/student/TestsPage"));
+        preloadChunk("student:quiz-assigned", () => import("../pages/student/QuizAssignedPage"));
+        preloadChunk("student:quiz-practice", () => import("../pages/student/QuizPracticePage"));
+      } else if (navId === "reports") preloadChunk("shared:reports", () => import("../pages/shared/ReportsPage"));
+      else if (navId === "progress") {
+        preloadChunk("student:weakness", () => import("../pages/student/WeaknessPage"));
+        preloadChunk("student:evalbot", () => import("../pages/student/EvalBotPage"));
+      }
+      return;
+    }
+
+    if (role === "teacher") {
+      if (navId === "dashboard") preloadChunk("teacher:dashboard", () => import("../pages/teacher/DashboardPage"));
+      else if (navId === "studio") preloadChunk("teacher:studio", () => import("../pages/teacher/StudioPage"));
+      else if (navId === "tests") preloadChunk("teacher:tests", () => import("../pages/teacher/TestsPage"));
+      else if (navId === "reports") preloadChunk("teacher:reports", () => import("../pages/teacher/ReportsPage"));
+      else if (navId === "support") preloadChunk("shared:support", () => import("../pages/shared/SupportPage"));
+      return;
+    }
+
+    if (role === "admin") {
+      if (navId === "dashboard") preloadChunk("admin:dashboard", () => import("../pages/admin/DashboardPage"));
+      else if (navId === "users") preloadChunk("admin:users", () => import("../pages/admin/UsersPage"));
+      else if (navId === "classes") preloadChunk("admin:classes", () => import("../pages/admin/ClassesPage"));
+      else if (navId === "tests") preloadChunk("admin:tests", () => import("../pages/admin/TestsPage"));
+      else if (navId === "reports") preloadChunk("admin:reports", () => import("../pages/admin/ReportsPage"));
+      else if (navId === "support") preloadChunk("shared:support", () => import("../pages/shared/SupportPage"));
+      return;
+    }
+
+    if (role === "superadmin") {
+      if (navId === "dashboard") preloadChunk("superadmin:dashboard", () => import("../pages/superadmin/DashboardPage"));
+      else if (navId === "support-tickets") preloadChunk("superadmin:support-tickets", () => import("../pages/superadmin/SupportTicketsPage"));
+      else if (navId === "users") preloadChunk("admin:users", () => import("../pages/admin/UsersPage"));
+      else if (navId === "schools") preloadChunk("superadmin:schools", () => import("../pages/superadmin/SchoolsPage"));
+      else if (navId === "tests") preloadChunk("admin:tests", () => import("../pages/admin/TestsPage"));
+      else if (navId === "settings") preloadChunk("shared:settings", () => import("../pages/shared/SettingsPage"));
+    }
+  };
+
+  const preloadForMenu = (menuId: string) => {
+    if (menuId === "profile") preloadChunk("shared:profile", () => import("../pages/shared/ProfilePage"));
+    else if (menuId === "settings") preloadChunk("shared:settings", () => import("../pages/shared/SettingsPage"));
+    else if (menuId === "subscription") preloadChunk("shared:subscription", () => import("../pages/shared/SubscriptionPage"));
+    else if (menuId === "support") preloadChunk("shared:support", () => import("../pages/shared/SupportPage"));
+  };
+
+  const warmNav = (navId: string) => {
+    prefetchFor(navId);
+    preloadForNav(navId);
   };
 
   const rolePrefetchPaths = useMemo(() => {
@@ -338,9 +406,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                       key={item.id}
                       type="button"
                       onClick={() => onNavClick(item.id)}
-                      onPointerDown={() => prefetchFor(item.id)}
-                      onMouseEnter={() => prefetchFor(item.id)}
-                      onFocus={() => prefetchFor(item.id)}
+                      onPointerDown={() => warmNav(item.id)}
+                      onMouseEnter={() => warmNav(item.id)}
+                      onFocus={() => warmNav(item.id)}
                       className={`eval-nav-button ${isActive ? "is-active" : ""}`}
                     >
                       {item.label}
@@ -412,6 +480,9 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                                     setMenuOpen(false);
                                     handleMenuAction(item.id);
                                   }}
+                                  onPointerDown={() => preloadForMenu(item.id)}
+                                  onMouseEnter={() => preloadForMenu(item.id)}
+                                  onFocus={() => preloadForMenu(item.id)}
                                   className="w-full flex items-center gap-3 px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#f1f5ff] transition-colors"
                                 >
                                   <Icon size={18} />
