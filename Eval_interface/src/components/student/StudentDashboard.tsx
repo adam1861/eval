@@ -123,7 +123,7 @@ function Surface({
     <motion.div
       whileHover={hover ? { y: -2, boxShadow: "0 18px 44px rgba(15, 23, 42, 0.10)" } : undefined}
       transition={{ type: "tween", duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`rounded-3xl border bg-white/90 backdrop-blur-md ${className}`}
+      className={`rounded-[28px] border bg-white/90 backdrop-blur-md ${className}`}
       style={{ borderColor: C.border, ...style }}
     >
       {children}
@@ -145,7 +145,7 @@ function ActionButton({
   className?: string;
 }) {
   const base =
-    "inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
+    "inline-flex items-center gap-2 rounded-[22px] px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
 
   const styles: Record<"primary" | "secondary" | "ghost" | "dark", CSSProperties> = {
     primary: {
@@ -195,7 +195,7 @@ function Segmented({
   onChange: (next: string) => void;
 }) {
   return (
-    <div className="relative inline-flex items-center gap-1 rounded-2xl p-1" style={{ background: C.cloud }}>
+    <div className="relative inline-flex items-center gap-1 rounded-full p-1" style={{ background: C.cloud }}>
       {options.map((opt) => {
         const active = opt === value;
         return (
@@ -203,13 +203,13 @@ function Segmented({
             key={opt}
             type="button"
             onClick={() => onChange(opt)}
-            className="relative rounded-xl px-3 py-1 text-xs font-bold"
+            className="relative rounded-full px-3 py-1 text-xs font-bold"
             style={active ? { color: C.violet } : { color: "#7f8da8" }}
           >
             {active ? (
               <motion.span
                 layoutId="segmented-indicator"
-                className="absolute inset-0 rounded-xl"
+                className="absolute inset-0 rounded-full"
                 style={{ background: "white", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}
               />
             ) : null}
@@ -504,12 +504,12 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden rounded-[32px] border shadow-[0_22px_56px_rgba(15,23,42,0.18)]"
+        className="overflow-hidden rounded-[40px] border shadow-[0_26px_64px_rgba(15,23,42,0.18)]"
         style={{ borderColor: "rgba(255,255,255,0.35)" }}
       >
-        <div className="grid md:grid-cols-[1fr_340px]">
+        <div className="flex flex-col md:flex-row">
           <div
-            className="relative overflow-hidden px-7 py-8 md:px-10 md:py-10"
+            className="relative flex-1 overflow-hidden px-7 py-8 md:px-10 md:py-10"
             style={{ background: "linear-gradient(115deg, #0b1120 0%, #18295a 58%, #2d3578 100%)" }}
           >
             <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden="true">
@@ -553,7 +553,14 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
             </div>
           </div>
 
-          <div className="flex items-center justify-center bg-[#f2f4fa] p-8 md:p-10">
+          <div
+            className="relative flex items-center justify-center p-8 md:w-[360px] md:shrink-0 md:p-10"
+            style={{
+              backgroundColor: "#f2f4fa",
+              backgroundImage: "radial-gradient(rgba(15, 111, 255, 0.06) 1px, transparent 1px)",
+              backgroundSize: "18px 18px",
+            }}
+          >
             <div className="flex flex-col items-center gap-5 text-center">
               <div
                 className="relative flex h-36 w-36 items-center justify-center rounded-full"
@@ -875,7 +882,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
               whileHover={{ y: -3, boxShadow: `0 14px 28px ${action.color}22` }}
               whileTap={{ scale: 0.98 }}
               onClick={action.onClick}
-              className="rounded-2xl border bg-white/90 p-4 text-left"
+              className="rounded-[26px] border bg-white/90 p-4 text-left"
               style={{ borderColor: C.border }}
               title={action.locked ? "Upgrade to unlock" : undefined}
             >
