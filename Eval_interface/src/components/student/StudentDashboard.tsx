@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -31,7 +32,7 @@ import { api, peekApiCache } from "../../utils/api";
 import { Skeleton } from "../LoadingSkeleton";
 import { useToast } from "../Toast";
 
-const PALETTE = {
+const C = {
   ink: "#0b1120",
   midnight: "#162040",
   violet: "#5b5ef4",
@@ -59,15 +60,19 @@ const SWATCHES = [
   { name: "Cloud Base", hex: "#f4f6fb" },
 ];
 
+function toNumber(value: unknown, fallback = 0) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
 function clampPct(value: unknown, fallback = 0) {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(0, Math.min(100, parsed));
 }
 
-function toNumber(value: unknown, fallback = 0) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
+function PageSection({ children }: { children: ReactNode }) {
+  return <section className="space-y-4">{children}</section>;
 }
 
 function SectionHeader({
@@ -82,9 +87,9 @@ function SectionHeader({
   locked?: boolean;
 }) {
   return (
-    <div className="mb-5 flex items-center justify-between">
+    <div className="flex items-center justify-between">
       <div className="flex items-center gap-3">
-        <span className="h-0.5 w-4 rounded-full" style={{ background: PALETTE.violet }} />
+        <span className="h-0.5 w-4 rounded-full" style={{ background: C.violet }} />
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c8ead" }}>
           {label}
         </p>
@@ -93,8 +98,8 @@ function SectionHeader({
         <button
           type="button"
           onClick={onAction}
-          className="inline-flex items-center gap-1 text-sm font-semibold transition-opacity hover:opacity-75"
-          style={{ color: PALETTE.violet }}
+          className="inline-flex items-center gap-1 text-sm font-semibold transition-opacity hover:opacity-70"
+          style={{ color: C.violet }}
         >
           {action} {locked ? <Lock size={14} /> : <ArrowRight size={14} />}
         </button>
@@ -119,10 +124,100 @@ function Surface({
       whileHover={hover ? { y: -2, boxShadow: "0 18px 44px rgba(15, 23, 42, 0.10)" } : undefined}
       transition={{ type: "tween", duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
       className={`rounded-3xl border bg-white/90 backdrop-blur-md ${className}`}
-      style={{ borderColor: PALETTE.border, ...style }}
+      style={{ borderColor: C.border, ...style }}
     >
       {children}
     </motion.div>
+  );
+}
+
+function ActionButton({
+  variant,
+  icon: Icon,
+  children,
+  onClick,
+  className = "",
+}: {
+  variant: "primary" | "secondary" | "ghost" | "dark";
+  icon: ElementType;
+  children: ReactNode;
+  onClick: () => void;
+  className?: string;
+}) {
+  const base =
+    "inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
+
+  const styles: Record<"primary" | "secondary" | "ghost" | "dark", CSSProperties> = {
+    primary: {
+      background: `linear-gradient(135deg, ${C.violet} 0%, ${C.violetMid} 100%)`,
+      color: "white",
+      boxShadow: "0 18px 40px rgba(91, 94, 244, 0.22)",
+    },
+    secondary: {
+      background: "rgba(255,255,255,0.08)",
+      color: "rgba(255,255,255,0.92)",
+      border: "1px solid rgba(255,255,255,0.18)",
+    },
+    ghost: {
+      background: "rgba(255,255,255,0.12)",
+      color: "rgba(235, 235, 255, 0.92)",
+      border: "1px solid rgba(255,255,255,0.14)",
+    },
+    dark: {
+      background: C.ink,
+      color: "white",
+      boxShadow: "0 18px 40px rgba(11, 17, 32, 0.18)",
+    },
+  };
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileHover={{ y: -1, scale: 1.01 }}
+      whileTap={{ scale: 0.98 }}
+      className={`${base} ${className}`}
+      style={styles[variant]}
+    >
+      <Icon size={18} />
+      {children}
+    </motion.button>
+  );
+}
+
+function Segmented({
+  value,
+  options,
+  onChange,
+}: {
+  value: string;
+  options: string[];
+  onChange: (next: string) => void;
+}) {
+  return (
+    <div className="relative inline-flex items-center gap-1 rounded-2xl p-1" style={{ background: C.cloud }}>
+      {options.map((opt) => {
+        const active = opt === value;
+        return (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => onChange(opt)}
+            className="relative rounded-xl px-3 py-1 text-xs font-bold"
+            style={active ? { color: C.violet } : { color: "#7f8da8" }}
+          >
+            {active ? (
+              <motion.span
+                layoutId="segmented-indicator"
+                className="absolute inset-0 rounded-xl"
+                style={{ background: "white", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}
+              />
+            ) : null}
+            <span className="relative z-10">{opt}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -144,14 +239,18 @@ function StatTile({
   return (
     <Surface
       className="p-6"
-      style={{ borderTopColor: accent, borderTopWidth: 3, boxShadow: "0 14px 34px rgba(15, 23, 42, 0.06)" }}
+      style={{
+        borderTopColor: accent,
+        borderTopWidth: 3,
+        boxShadow: "0 14px 34px rgba(15, 23, 42, 0.06)",
+      }}
     >
       <div className="flex items-start justify-between gap-6">
         <div>
-          <p className="text-4xl font-extrabold tracking-tight" style={{ color: PALETTE.ink }}>
+          <p className="text-4xl font-extrabold tracking-tight" style={{ color: C.ink }}>
             {value}
           </p>
-          <p className="mt-1 text-sm font-semibold" style={{ color: PALETTE.textMuted }}>
+          <p className="mt-1 text-sm font-semibold" style={{ color: C.textMuted }}>
             {label}
           </p>
           <span
@@ -165,7 +264,7 @@ function StatTile({
           <Icon size={20} style={{ color: accent }} />
         </div>
       </div>
-      <div className="mt-5 h-1.5 rounded-full" style={{ background: PALETTE.border }}>
+      <div className="mt-5 h-1.5 rounded-full" style={{ background: C.border }}>
         <div
           className="h-full rounded-full transition-all duration-700"
           style={{ width: `${Math.max(0, Math.min(100, progress))}%`, background: accent }}
@@ -175,72 +274,13 @@ function StatTile({
   );
 }
 
-function ActionButton({
-  variant,
-  icon: Icon,
-  children,
-  onClick,
-  className = "",
-}: {
-  variant: "primary" | "secondary" | "ghost" | "dark";
-  icon: ElementType;
-  children: ReactNode;
-  onClick: () => void;
-  className?: string;
-}) {
-  const base =
-    "inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
-  const styles: Record<"primary" | "secondary" | "ghost" | "dark", CSSProperties> = {
-    primary: {
-      background: `linear-gradient(135deg, ${PALETTE.violet} 0%, ${PALETTE.violetMid} 100%)`,
-      color: "white",
-      boxShadow: "0 18px 40px rgba(91, 94, 244, 0.22)",
-    },
-    secondary: {
-      background: "rgba(255,255,255,0.08)",
-      color: "rgba(255,255,255,0.92)",
-      border: "1px solid rgba(255,255,255,0.18)",
-    },
-    ghost: {
-      background: "rgba(255,255,255,0.12)",
-      color: "rgba(235, 235, 255, 0.92)",
-      border: "1px solid rgba(255,255,255,0.14)",
-    },
-    dark: {
-      background: PALETTE.ink,
-      color: "white",
-      boxShadow: "0 18px 40px rgba(11, 17, 32, 0.18)",
-    },
-  };
-
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileHover={{ y: -1, scale: 1.01 }}
-      whileTap={{ scale: 0.98 }}
-      className={`${base} ${className}`}
-      style={styles[variant]}
-    >
-      <Icon size={18} />
-      {children}
-    </motion.button>
-  );
-}
-
 interface StudentDashboardProps {
   onNavigate: (page: string) => void;
   onStartTest: (assignmentId: string) => void;
   onStartPractice?: (testId: string) => void;
   planLevel?: PlanLevel;
 }
-
-export function StudentDashboard({
-  onNavigate,
-  onStartTest,
-  onStartPractice,
-  planLevel = "free",
-}: StudentDashboardProps) {
+export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, planLevel = "free" }: StudentDashboardProps) {
   const { showToast } = useToast();
 
   const cachedOverview = peekApiCache<any>("/api/student/overview").value;
@@ -273,8 +313,7 @@ export function StudentDashboard({
     void load();
   }, [hasCachedData, showToast]);
 
-  const studentName =
-    overview?.student?.full_name || overview?.user?.full_name || overview?.full_name || "Student";
+  const studentName = overview?.student?.full_name || overview?.user?.full_name || overview?.full_name || "Student";
   const firstName = String(studentName).split(" ")[0] || "Student";
 
   const mastery = overview?.mastery || {};
@@ -313,9 +352,7 @@ export function StudentDashboard({
 
   const goPrimary = () => {
     if (isSchoolPlan) {
-      const assignmentId = String(
-        overview?.next_assignment_id || overview?.next_assignment?.id || "",
-      ).trim();
+      const assignmentId = String(overview?.next_assignment_id || overview?.next_assignment?.id || "").trim();
       if (assignmentId) {
         onStartTest(assignmentId);
         return;
@@ -357,19 +394,19 @@ export function StudentDashboard({
         : [];
 
     const fallback = [
-      { name: "Mathematics", subtitle: "Algebra - Boost mastery", pct: 82, color: PALETTE.violet, Icon: GraduationCap },
-      { name: "Sciences", subtitle: "Biology - 2 pending", pct: 61, color: PALETTE.cyan, Icon: Sparkles },
-      { name: "History", subtitle: "Contemporary - Focus area", pct: 44, color: PALETTE.amber, Icon: Trophy },
-      { name: "Languages", subtitle: "English - Strong", pct: 91, color: PALETTE.success, Icon: Star },
+      { name: "Mathematics", subtitle: "Algebra - Boost mastery", pct: 82, color: C.violet, Icon: GraduationCap },
+      { name: "Sciences", subtitle: "Biology - 2 pending", pct: 61, color: C.cyan, Icon: Sparkles },
+      { name: "History", subtitle: "Contemporary - Focus area", pct: 44, color: C.amber, Icon: Trophy },
+      { name: "Languages", subtitle: "English - Strong", pct: 91, color: C.success, Icon: Star },
     ];
 
     if (source.length === 0) return fallback;
 
     const palette = [
-      { color: PALETTE.violet, Icon: GraduationCap },
-      { color: PALETTE.cyan, Icon: Sparkles },
-      { color: PALETTE.amber, Icon: Trophy },
-      { color: PALETTE.success, Icon: Star },
+      { color: C.violet, Icon: GraduationCap },
+      { color: C.cyan, Icon: Sparkles },
+      { color: C.amber, Icon: Trophy },
+      { color: C.success, Icon: Star },
     ];
 
     return source.slice(0, 6).map((s: any, i: number) => {
@@ -393,10 +430,10 @@ export function StudentDashboard({
 
     if (rows.length === 0) {
       return [
-        { title: "Algebra - Chapter 4 Quiz", subtitle: "Mathematics", tag: "18 / 20", tagColor: PALETTE.success, time: "2h ago", status: "done" },
-        { title: "Cell Biology Exercise", subtitle: "Sciences", tag: "11 / 20", tagColor: PALETTE.amber, time: "Yesterday", status: "done" },
-        { title: "WW2 Assessment", subtitle: "History - Assigned", tag: "Due in 2 days", tagColor: PALETTE.rose, time: "Now", status: "pending" },
-        { title: "Advanced Grammar Module", subtitle: "Languages - Unlock at Level 5", tag: "Locked", tagColor: PALETTE.textMuted, time: "-", status: "locked" },
+        { title: "Algebra - Chapter 4 Quiz", subtitle: "Mathematics", tag: "18 / 20", tagColor: C.success, time: "2h ago", status: "done" },
+        { title: "Cell Biology Exercise", subtitle: "Sciences", tag: "11 / 20", tagColor: C.amber, time: "Yesterday", status: "done" },
+        { title: "WW2 Assessment", subtitle: "History - Assigned", tag: "Due in 2 days", tagColor: C.rose, time: "Now", status: "pending" },
+        { title: "Advanced Grammar Module", subtitle: "Languages - Unlock at Level 5", tag: "Locked", tagColor: C.textMuted, time: "-", status: "locked" },
       ];
     }
 
@@ -408,7 +445,7 @@ export function StudentDashboard({
         title: item?.title || item?.name || "Activity",
         subtitle: item?.subject || item?.type || "Practice",
         tag: item?.score ? String(item.score) : pending ? "Pending" : "",
-        tagColor: completed ? PALETTE.success : pending ? PALETTE.amber : PALETTE.textMuted,
+        tagColor: completed ? C.success : pending ? C.amber : C.textMuted,
         time: item?.time_ago || item?.date || "",
         status: completed ? "done" : locked ? "locked" : "pending",
       };
@@ -421,7 +458,7 @@ export function StudentDashboard({
       label: "Browse Courses",
       sub: "Practice library",
       Icon: GraduationCap,
-      color: PALETTE.violet,
+      color: C.violet,
       onClick: () => onNavigate("practice/courses"),
     },
     {
@@ -429,7 +466,7 @@ export function StudentDashboard({
       label: isSchoolPlan ? "Assigned Tests" : "Take a Test",
       sub: isSchoolPlan ? `${pendingTests || 3} assigned` : "Practice and assigned",
       Icon: ClipboardCheck,
-      color: PALETTE.cyan,
+      color: C.cyan,
       onClick: goPrimary,
     },
     {
@@ -437,7 +474,7 @@ export function StudentDashboard({
       label: "Ask EvalBot",
       sub: "AI assistant",
       Icon: Bot,
-      color: PALETTE.success,
+      color: C.success,
       onClick: () => onNavigate("Evalbot"),
     },
     {
@@ -445,7 +482,7 @@ export function StudentDashboard({
       label: "View Reports",
       sub: hasInsights ? "Full analytics" : "Upgrade to unlock",
       Icon: BarChart3,
-      color: PALETTE.amber,
+      color: C.amber,
       locked: !hasInsights,
       onClick: goReports,
     },
@@ -454,14 +491,14 @@ export function StudentDashboard({
       label: "My Progress",
       sub: hasInsights ? "Weaknesses and trends" : "Upgrade to unlock",
       Icon: Trophy,
-      color: PALETTE.rose,
+      color: C.rose,
       locked: !hasInsights,
       onClick: goProgress,
     },
   ];
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-10 pb-12">
       {/* HERO */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
@@ -489,18 +526,18 @@ export function StudentDashboard({
                 color: "rgba(235, 235, 255, 0.92)",
               }}
             >
-              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: PALETTE.violet }} />
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: C.violet }} />
               AI Tutor Active
             </span>
 
-            <h1 className="relative z-10 mt-6 text-4xl font-extrabold leading-tight text-white md:text-6xl">
-              {greeting}, <span style={{ color: PALETTE.cyan }}>{firstName}.</span>
+            <h1 className="relative z-10 mt-6 text-4xl font-extrabold leading-tight text-white md:text-5xl">
+              {greeting}, <span style={{ color: C.cyan }}>{firstName}.</span>
               <br />
               Ready to learn?
             </h1>
 
-            <p className="relative z-10 mt-5 max-w-2xl text-base leading-relaxed md:text-lg" style={{ color: "#a6b3cd" }}>
-              Your AI tutor has analyzed your recent sessions and prepared personalized focus areas to maximize your mastery today.
+            <p className="relative z-10 mt-4 max-w-2xl text-base leading-relaxed" style={{ color: "#a6b3cd" }}>
+              Your AI tutor analyzed your recent sessions and prepared personalized focus areas to maximize mastery today.
             </p>
 
             <div className="relative z-10 mt-7 flex flex-wrap gap-3">
@@ -527,8 +564,8 @@ export function StudentDashboard({
               >
                 <div className="absolute inset-2 rounded-full border" style={{ borderColor: "rgba(245, 166, 35, 0.32)" }} />
                 <div className="flex flex-col items-center">
-                  <Flame size={26} style={{ color: PALETTE.amber }} />
-                  <p className="mt-1 text-3xl font-extrabold" style={{ color: PALETTE.amber }}>
+                  <Flame size={26} style={{ color: C.amber }} />
+                  <p className="mt-1 text-3xl font-extrabold" style={{ color: C.amber }}>
                     {streakDays}
                   </p>
                   <p className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: "#b89a66" }}>
@@ -539,7 +576,7 @@ export function StudentDashboard({
 
               <span
                 className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold"
-                style={{ background: PALETTE.violetTint, borderColor: "#cad0ff", color: PALETTE.violet }}
+                style={{ background: C.violetTint, borderColor: "#cad0ff", color: C.violet }}
               >
                 <Star size={13} />
                 Level {xpLevel} - {xpTotal.toLocaleString()} XP
@@ -580,8 +617,7 @@ export function StudentDashboard({
         ) : null}
       </AnimatePresence>
 
-      {/* OVERVIEW */}
-      <section>
+      <PageSection>
         <SectionHeader label="Overview" action="All reports" onAction={goReports} locked={!hasInsights} />
         {loading ? (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -593,7 +629,7 @@ export function StudentDashboard({
           <div className="grid gap-4 lg:grid-cols-2">
             <StatTile
               icon={CheckCircle2}
-              accent={PALETTE.violet}
+              accent={C.violet}
               value={`${overallMastery}%`}
               label="Overall Mastery"
               sub="+8% this month"
@@ -601,7 +637,7 @@ export function StudentDashboard({
             />
             <StatTile
               icon={ClipboardCheck}
-              accent={PALETTE.cyan}
+              accent={C.cyan}
               value={`${testsCompleted}`}
               label="Tests Completed"
               sub="+3 this week"
@@ -609,7 +645,7 @@ export function StudentDashboard({
             />
             <StatTile
               icon={Sparkles}
-              accent={PALETTE.amber}
+              accent={C.amber}
               value={`${exercisesDone}`}
               label="Exercises Done"
               sub="+12 today"
@@ -617,7 +653,7 @@ export function StudentDashboard({
             />
             <StatTile
               icon={Timer}
-              accent={PALETTE.rose}
+              accent={C.rose}
               value={`${pendingTests}`}
               label="Pending Tests"
               sub={pendingTests > 0 ? "Due this week" : "All caught up"}
@@ -625,18 +661,14 @@ export function StudentDashboard({
             />
           </div>
         )}
-      </section>
+      </PageSection>
 
-      {/* LEARNING PATH */}
       <Surface hover={false} className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-5" style={{ borderColor: PALETTE.border }}>
-          <h3 className="text-lg font-extrabold" style={{ color: PALETTE.ink }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-5" style={{ borderColor: C.border }}>
+          <h3 className="text-lg font-extrabold" style={{ color: C.ink }}>
             My Learning Path
           </h3>
-          <span
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold"
-            style={{ background: PALETTE.violetTint, color: PALETTE.violet }}
-          >
+          <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold" style={{ background: C.violetTint, color: C.violet }}>
             <BarChart3 size={12} /> Beginner
           </span>
         </div>
@@ -661,18 +693,18 @@ export function StudentDashboard({
                   <row.Icon size={20} style={{ color: row.color }} />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold" style={{ color: PALETTE.ink }}>
+                  <p className="truncate text-sm font-bold" style={{ color: C.ink }}>
                     {row.name}
                   </p>
-                  <p className="truncate text-sm" style={{ color: PALETTE.textMuted }}>
+                  <p className="truncate text-sm" style={{ color: C.textMuted }}>
                     {row.subtitle}
                   </p>
                 </div>
                 <div className="w-28 shrink-0 text-right">
-                  <p className="text-sm font-bold" style={{ color: PALETTE.ink }}>
+                  <p className="text-sm font-bold" style={{ color: C.ink }}>
                     {row.pct}%
                   </p>
-                  <div className="mt-1 h-1.5 rounded-full" style={{ background: PALETTE.border }}>
+                  <div className="mt-1 h-1.5 rounded-full" style={{ background: C.border }}>
                     <div className="h-full rounded-full" style={{ width: `${row.pct}%`, background: row.color }} />
                   </div>
                 </div>
@@ -688,13 +720,12 @@ export function StudentDashboard({
         </div>
       </Surface>
 
-      {/* RECENT ACTIVITY */}
       <Surface hover={false} className="overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b px-6 py-5" style={{ borderColor: PALETTE.border }}>
-          <h3 className="text-lg font-extrabold" style={{ color: PALETTE.ink }}>
+        <div className="flex items-center justify-between gap-3 border-b px-6 py-5" style={{ borderColor: C.border }}>
+          <h3 className="text-lg font-extrabold" style={{ color: C.ink }}>
             Recent Activity
           </h3>
-          <button type="button" onClick={goReports} className="text-sm font-semibold" style={{ color: PALETTE.violet }}>
+          <button type="button" onClick={goReports} className="text-sm font-semibold" style={{ color: C.violet }}>
             See all
           </button>
         </div>
@@ -707,7 +738,7 @@ export function StudentDashboard({
             </>
           ) : (
             recentActivity.map((item, idx) => {
-              const iconColor = item.status === "done" ? PALETTE.success : item.status === "locked" ? PALETTE.textMuted : PALETTE.amber;
+              const iconColor = item.status === "done" ? C.success : item.status === "locked" ? C.textMuted : C.amber;
               const iconNode =
                 item.status === "done" ? (
                   <CheckCircle2 size={16} style={{ color: iconColor }} />
@@ -727,22 +758,19 @@ export function StudentDashboard({
                     {iconNode}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold" style={{ color: PALETTE.ink }}>
+                    <p className="truncate text-sm font-bold" style={{ color: C.ink }}>
                       {item.title}
                     </p>
-                    <p className="truncate text-sm" style={{ color: PALETTE.textMuted }}>
+                    <p className="truncate text-sm" style={{ color: C.textMuted }}>
                       {item.subtitle}
                     </p>
                     {item.tag ? (
-                      <span
-                        className="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold"
-                        style={{ background: `${item.tagColor}14`, color: item.tagColor }}
-                      >
+                      <span className="mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: `${item.tagColor}14`, color: item.tagColor }}>
                         {item.tag}
                       </span>
                     ) : null}
                   </div>
-                  <span className="mt-0.5 text-xs" style={{ color: PALETTE.textMuted }}>
+                  <span className="mt-0.5 text-xs" style={{ color: C.textMuted }}>
                     {item.time}
                   </span>
                 </motion.div>
@@ -752,120 +780,92 @@ export function StudentDashboard({
         </div>
       </Surface>
 
-      {/* MASTERY PROGRESS */}
-      <section>
+      <PageSection>
         <SectionHeader label="Mastery Progress" />
         <Surface className="p-6" hover={false}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-extrabold" style={{ color: PALETTE.ink }}>
+            <h3 className="text-base font-extrabold" style={{ color: C.ink }}>
               Weekly Performance
             </h3>
-            <div className="inline-flex items-center gap-1 rounded-2xl p-1" style={{ background: PALETTE.cloud }}>
-              {(["Week", "Month", "Year"] as const).map((range) => (
-                <button
-                  key={range}
-                  type="button"
-                  onClick={() => setChartRange(range)}
-                  className="rounded-xl px-3 py-1 text-xs font-bold transition-all"
-                  style={
-                    chartRange === range
-                      ? { background: "#ffffff", color: PALETTE.violet, boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }
-                      : { color: "#7f8da8" }
-                  }
-                >
-                  {range}
-                </button>
-              ))}
-            </div>
+            <Segmented value={chartRange} options={["Week", "Month", "Year"]} onChange={(v) => setChartRange(v as any)} />
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div key={chartRange} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={chartData} barGap={6} barCategoryGap="26%">
-                  <CartesianGrid vertical={false} stroke={PALETTE.border} />
+                  <CartesianGrid vertical={false} stroke={C.border} />
                   <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#7687a5" }} />
                   <YAxis hide />
                   <RechartsTooltip
-                    cursor={{ fill: `${PALETTE.violet}0f` }}
+                    cursor={{ fill: `${C.violet}0f` }}
                     contentStyle={{
                       borderRadius: 12,
-                      border: `1px solid ${PALETTE.border}`,
+                      border: `1px solid ${C.border}`,
                       boxShadow: "0 8px 24px rgba(15,23,42,0.1)",
                       fontSize: 12,
                     }}
                   />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar dataKey="score" name="Score" fill={PALETTE.violet} radius={[7, 7, 0, 0]} />
-                  <Bar dataKey="sessions" name="Sessions" fill={PALETTE.cyan} radius={[7, 7, 0, 0]} />
+                  <Bar dataKey="score" name="Score" fill={C.violet} radius={[7, 7, 0, 0]} />
+                  <Bar dataKey="sessions" name="Sessions" fill={C.cyan} radius={[7, 7, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </motion.div>
           </AnimatePresence>
         </Surface>
-      </section>
+      </PageSection>
 
-      {/* AI RECOMMENDATIONS */}
-      <section>
+      <PageSection>
         <SectionHeader label="AI Recommendations" action="View all" onAction={() => onNavigate("Evalbot")} />
         <div className="grid gap-5 md:grid-cols-2">
-          {[0, 1, 2].map((i) => {
-            const cards = [
-              {
-                badge: "AI TUTOR",
-                badgeColor: PALETTE.violet,
-                title: "Strengthen Cell Division Concepts",
-                text: "Your biology quiz reveals gaps in meiosis. A targeted 15-minute AI guided session is ready.",
-                meta: "~15 min",
-              },
-              {
-                badge: "EXERCISE SET",
-                badgeColor: PALETTE.cyan,
-                title: "Algebra: Quadratic Equations",
-                text: "8 medium-difficulty problems. Complete to unlock your next achievement badge.",
-                meta: "~20 min",
-              },
-              {
-                badge: "WEEKLY CHALLENGE",
-                badgeColor: PALETTE.amber,
-                title: "Grammar Championship - Round 3",
-                text: "You are ranked 2nd in class. Top 3 earns bonus XP. 18 hours left.",
-                meta: "Ends in 18h",
-              },
-            ];
-
-            const card = cards[i];
-            const isWide = i === 2;
-
-            return (
-              <Surface
-                key={card.badge}
-                className={`${isWide ? "md:col-span-2" : ""} p-6`}
-                style={{ borderTopColor: card.badgeColor, borderTopWidth: 3 }}
-              >
-                <span
-                  className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
-                  style={{ background: `${card.badgeColor}16`, color: card.badgeColor }}
-                >
-                  <Sparkles size={11} /> {card.badge}
-                </span>
-                <h4 className="mt-4 text-lg font-extrabold" style={{ color: PALETTE.ink }}>
-                  {card.title}
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: PALETTE.textMuted }}>
-                  {card.text}
-                </p>
-                <div className="mt-4 flex items-center gap-2 text-xs font-semibold" style={{ color: PALETTE.textMuted }}>
-                  <Clock size={14} /> {card.meta}
-                </div>
-              </Surface>
-            );
-          })}
+          {[
+            {
+              badge: "AI TUTOR",
+              badgeColor: C.violet,
+              title: "Strengthen Cell Division Concepts",
+              text: "Your biology quiz reveals gaps in meiosis. A targeted AI guided session is ready.",
+              meta: "~15 min",
+            },
+            {
+              badge: "EXERCISE SET",
+              badgeColor: C.cyan,
+              title: "Algebra: Quadratic Equations",
+              text: "8 medium-difficulty problems. Complete to unlock your next badge.",
+              meta: "~20 min",
+            },
+            {
+              badge: "WEEKLY CHALLENGE",
+              badgeColor: C.amber,
+              title: "Grammar Championship - Round 3",
+              text: "You are ranked 2nd in class. Top 3 earns bonus XP. 18 hours left.",
+              meta: "Ends in 18h",
+              wide: true,
+            },
+          ].map((card) => (
+            <Surface
+              key={card.badge}
+              className={`${card.wide ? "md:col-span-2" : ""} p-6`}
+              style={{ borderTopColor: card.badgeColor, borderTopWidth: 3 }}
+            >
+              <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider" style={{ background: `${card.badgeColor}16`, color: card.badgeColor }}>
+                <Sparkles size={11} /> {card.badge}
+              </span>
+              <h4 className="mt-4 text-lg font-extrabold" style={{ color: C.ink }}>
+                {card.title}
+              </h4>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: C.textMuted }}>
+                {card.text}
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-xs font-semibold" style={{ color: C.textMuted }}>
+                <Clock size={14} /> {card.meta}
+              </div>
+            </Surface>
+          ))}
         </div>
-      </section>
+      </PageSection>
 
-      {/* QUICK ACTIONS */}
-      <section>
+      <PageSection>
         <SectionHeader label="Quick Actions" />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {quickActions.map((action) => (
@@ -876,24 +876,25 @@ export function StudentDashboard({
               whileTap={{ scale: 0.98 }}
               onClick={action.onClick}
               className="rounded-2xl border bg-white/90 p-4 text-left"
-              style={{ borderColor: PALETTE.border }}
+              style={{ borderColor: C.border }}
+              title={action.locked ? "Upgrade to unlock" : undefined}
             >
               <div className="mb-3 flex items-start justify-between">
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: `${action.color}18` }}>
                   <action.Icon size={20} style={{ color: action.color }} />
                 </div>
-                {action.locked ? <Lock size={14} style={{ color: PALETTE.textMuted }} /> : null}
+                {action.locked ? <Lock size={14} style={{ color: C.textMuted }} /> : null}
               </div>
-              <p className="text-sm font-extrabold" style={{ color: PALETTE.ink }}>
+              <p className="text-sm font-extrabold" style={{ color: C.ink }}>
                 {action.label}
               </p>
-              <p className="mt-1 text-xs" style={{ color: PALETTE.textMuted }}>
+              <p className="mt-1 text-xs" style={{ color: C.textMuted }}>
                 {action.sub}
               </p>
             </motion.button>
           ))}
         </div>
-      </section>
+      </PageSection>
     </div>
   );
 }

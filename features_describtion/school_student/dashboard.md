@@ -20,25 +20,25 @@
 - Exposes quick actions into core workflows.
 
 ## 5. UI sections and key interactions
-- Hero: AI Tutor Active greeting, primary CTA, secondary CTA, palette toggle.
-- Streak widget: day streak ring and XP/level pill.
-- Visual identity palette: collapsible swatch panel matching the product palette.
-- Overview: 2x2 stat tiles with accent top borders and progress bars.
+- Hero: AI Tutor Active greeting, gradient panel, and animated CTAs (Assigned/Tests + Practice + Palette toggle).
+- Streak widget: day streak ring plus XP/level pill.
+- Visual identity palette: collapsible panel with the product swatches.
+- Overview: 2x2 stat tiles with accent top borders, icon badges, and animated progress bars.
 - My Learning Path: subject rows with progress bars and a primary "Start Practice Session" CTA.
 - Recent Activity: list rows with status icon (done/pending/locked) and tag pills.
-- Mastery Progress: interactive segmented control (Week/Month/Year) driving the chart.
-- AI Recommendations: recommendation cards with badge, title, description, and duration.
-- Quick Actions: action tiles with hover lift and locked-state indicator for gated features.
+- Mastery Progress: Week/Month/Year segmented control driving the chart.
+- AI Recommendations: recommendation cards with badge, title, copy, and duration.
+- Quick Actions: action tiles with hover lift, tap scale, and locked-state indicator for gated features.
 
 ## 6. Components used on the page and what each contributes
-- `StudentDashboard`: page-level composition and data binding.
-- `api`, `peekApiCache`: load `/api/student/overview` and hydrate from cache for fast first paint.
-- `useToast`: user-visible feedback for network errors and plan gating.
-- `motion`, `AnimatePresence`: section entrance, hover lift, tap scale, and palette collapse animation.
+- `StudentDashboard`: page composition, data loading, and gating.
+- `api`, `peekApiCache`: loads `/api/student/overview` and hydrates from cache for fast first paint.
+- `useToast`: user feedback for load failures and plan-gated navigation.
+- `motion`, `AnimatePresence`: entrance transitions, hover lift, tap scale, segmented indicator animation, and palette collapse animation.
 - `recharts` (`BarChart`, `Bar`, `ResponsiveContainer`, `Tooltip`, `Legend`, `XAxis`, `YAxis`, `CartesianGrid`): mastery progress visualization.
-- `Skeleton`: loading placeholders for tiles and lists.
-- `SectionHeader`, `Surface`, `StatTile`, `ActionButton`: dashboard-specific UI primitives for consistent spacing, borders, and interactions.
-- `lucide-react` icons: `ClipboardCheck`, `Play`, `Flame`, `Star`, `CheckCircle2`, `Lock`, `Clock`, `Timer`, `Bot`, `BarChart3`, `Trophy`, `Sparkles`, `GraduationCap`, `ArrowRight`.
+- `Skeleton`: loading placeholders.
+- Dashboard UI primitives (local to `StudentDashboard.tsx`): `Surface`, `SectionHeader`, `ActionButton`, `Segmented`, `StatTile`.
+- `lucide-react` icons (current set): `ArrowRight`, `BarChart3`, `Bot`, `CheckCircle2`, `ClipboardCheck`, `Clock`, `Flame`, `GraduationCap`, `Lock`, `Play`, `Sparkles`, `Star`, `Timer`, `Trophy`.
 ## 7. Plan/role gating behavior and locked-state behavior
 - Student protected route: `/student/dashboard`.
 - School plan:
