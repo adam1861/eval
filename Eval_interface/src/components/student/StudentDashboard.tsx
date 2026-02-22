@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   BarChart3,
+  Bot,
   BookOpen,
   CheckCircle2,
   ChevronRight,
