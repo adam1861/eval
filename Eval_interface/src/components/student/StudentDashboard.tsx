@@ -1,98 +1,143 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState, type ElementType } from "react";
 import {
-  BookOpen, Target, Sparkles, Flame, Clock, Puzzle, Trophy,
-  GraduationCap, ClipboardCheck, Lock, CheckCircle2, ArrowRight,
-  Zap, BarChart2, Bot, Star, TrendingUp,
+  ArrowRight,
+  BarChart3,
+  Bot,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  FileText,
+  Flame,
+  FolderOpen,
+  GraduationCap,
+  Lock,
+  Play,
+  Sparkles,
+  Star,
+  Trophy,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
-  ResponsiveContainer, Legend,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 import { api, peekApiCache } from "../../utils/api";
 import type { PlanLevel } from "../../auth/AuthContext";
-import { useToast } from "../Toast";
 import { Skeleton } from "../LoadingSkeleton";
+import { useToast } from "../Toast";
 
-/* ─── palette ────────────────────────────────────────────────────── */
 const C = {
-  ink:      "#0b1120",
-  night:    "#162040",
-  violet:   "#5b5ef4",
-  violetMid:"#7b7ef7",
-  violetTint:"#eeeeff",
-  cyan:     "#0ecfcf",
-  amber:    "#f5a623",
-  success:  "#22d17a",
-  rose:     "#f0546a",
-  cloud:    "#f4f6fb",
-  slate:    "#64748b",
-  border:   "#e8eaf0",
+  ink: "#0b1120",
+  violet: "#5b5ef4",
+  violetMid: "#7b7ef7",
+  violetTint: "#ebebff",
+  cyan: "#0ecfcf",
+  amber: "#f5a623",
+  success: "#22d17a",
+  rose: "#f0546a",
+  cloud: "#f4f6fb",
+  border: "#e8eaf0",
+  muted: "#71829f",
 };
 
-/* ─── tiny helpers ────────────────────────────────────────────────── */
-function SectionHeader({ label, action, onAction }: { label: string; action?: string; onAction?: () => void }) {
+const SWATCHES = [
+  { name: "Ink", hex: "#0b1120" },
+  { name: "Midnight", hex: "#162040" },
+  { name: "AI Violet", hex: "#5b5ef4" },
+  { name: "Violet Mid", hex: "#7b7ef7" },
+  { name: "Violet Tint", hex: "#ebebff" },
+  { name: "Prog. Cyan", hex: "#0ecfcf" },
+  { name: "Rwd. Amber", hex: "#f5a623" },
+  { name: "Success", hex: "#22d17a" },
+  { name: "Alert Rose", hex: "#f0546a" },
+  { name: "Cloud Base", hex: "#f4f6fb" },
+];
+
+type StatCardProps = {
+  icon: ElementType;
+  label: string;
+  value: string;
+  hint: string;
+  accent: string;
+  progress: number;
+  hintTone?: string;
+};
+
+function SectionHeader({
+  label,
+  action,
+  onAction,
+  locked,
+}: {
+  label: string;
+  action?: string;
+  onAction?: () => void;
+  locked?: boolean;
+}) {
   return (
-    <div className="flex items-center justify-between mb-5">
-      <div className="flex items-center gap-2">
-        <span className="w-3 h-0.5 rounded-full" style={{ background: C.violet }} />
-        <span className="text-xs font-bold tracking-widest uppercase" style={{ color: C.slate }}>{label}</span>
+    <div className="mb-5 flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <span className="h-0.5 w-4 rounded-full" style={{ background: C.violet }} />
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c8ead" }}>
+          {label}
+        </p>
       </div>
       {action && (
         <button
+          type="button"
           onClick={onAction}
-          className="text-sm font-semibold transition-opacity hover:opacity-70 flex items-center gap-1"
+          className="inline-flex items-center gap-1 text-sm font-semibold transition-opacity hover:opacity-75"
           style={{ color: C.violet }}
         >
-          {action} <ArrowRight size={14} />
+          {action}
+          {locked ? <Lock size={14} /> : <ArrowRight size={14} />}
         </button>
       )}
     </div>
   );
 }
 
-function StatCard({
-  icon: Icon, label, value, sub, subColor, accentColor, progress,
-}: {
-  icon: React.ElementType; label: string; value: string | number;
-  sub?: string; subColor?: string; accentColor: string; progress?: number;
-}) {
+function StatCard({ icon: Icon, label, value, hint, accent, progress, hintTone }: StatCardProps) {
   return (
-    <motion.div
-      whileHover={{ y: -3, boxShadow: `0 12px 32px ${accentColor}22` }}
-      transition={{ type: "spring", stiffness: 380, damping: 28 }}
-      className="rounded-2xl bg-white border p-5 flex flex-col gap-3 cursor-default"
-      style={{ borderColor: C.border, borderTopColor: accentColor, borderTopWidth: 3 }}
+    <motion.article
+      whileHover={{ y: -4, boxShadow: `0 16px 36px ${accent}1f` }}
+      transition={{ type: "spring", stiffness: 370, damping: 28 }}
+      className="rounded-3xl border bg-white p-6 md:p-7"
+      style={{
+        borderColor: C.border,
+        borderTopColor: accent,
+        borderTopWidth: 3,
+      }}
     >
-      <div className="flex items-start justify-between">
-        <div
-          className="w-9 h-9 rounded-xl flex items-center justify-center"
-          style={{ background: `${accentColor}18` }}
-        >
-          <Icon size={18} style={{ color: accentColor }} />
-        </div>
+      <div
+        className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl"
+        style={{ background: `${accent}16` }}
+      >
+        <Icon size={22} style={{ color: accent }} />
       </div>
-      <div>
-        <p className="text-3xl font-bold tracking-tight" style={{ color: C.ink }}>{value}</p>
-        <p className="text-sm mt-0.5" style={{ color: C.slate }}>{label}</p>
+      <p className="text-5xl font-extrabold tracking-tight md:text-[54px]" style={{ color: C.ink }}>
+        {value}
+      </p>
+      <p className="mt-1 text-2xl font-semibold md:text-[30px]" style={{ color: C.muted }}>
+        {label}
+      </p>
+      <span
+        className="mt-4 inline-flex rounded-xl px-3 py-1 text-lg font-semibold md:text-2xl"
+        style={{ background: `${hintTone || accent}12`, color: hintTone || accent }}
+      >
+        {hint}
+      </span>
+      <div className="mt-6 h-1.5 rounded-full" style={{ background: C.border }}>
+        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: accent }} />
       </div>
-      {sub && (
-        <span
-          className="self-start px-2.5 py-0.5 rounded-full text-xs font-semibold"
-          style={{ background: `${subColor || accentColor}18`, color: subColor || accentColor }}
-        >
-          {sub}
-        </span>
-      )}
-      {progress !== undefined && (
-        <div className="h-1 rounded-full" style={{ background: C.border }}>
-          <div
-            className="h-full rounded-full transition-all duration-700"
-            style={{ width: `${Math.min(100, progress)}%`, background: accentColor }}
-          />
-        </div>
-      )}
-    </motion.div>
+    </motion.article>
   );
 }
 
@@ -103,7 +148,24 @@ interface StudentDashboardProps {
   planLevel?: PlanLevel;
 }
 
-export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, planLevel = "free" }: StudentDashboardProps) {
+const toNumber = (value: unknown, fallback = 0) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const toPercent = (value: unknown, fallback = 0) => {
+  const parsed = toNumber(value, fallback);
+  if (parsed < 0) return 0;
+  if (parsed > 100) return 100;
+  return parsed;
+};
+
+export function StudentDashboard({
+  onNavigate,
+  onStartTest,
+  onStartPractice,
+  planLevel = "free",
+}: StudentDashboardProps) {
   const { showToast } = useToast();
 
   const cachedOverview = peekApiCache<any>("/api/student/overview").value;
@@ -111,10 +173,12 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const hasCachedData = Boolean(cachedOverview || cachedPlan);
 
   const [overview, setOverview] = useState<any>(cachedOverview);
-  const [plan, setPlan] = useState<any[]>(cachedPlan?.actions || []);
+  const [actions, setActions] = useState<any[]>(cachedPlan?.actions || []);
   const [loading, setLoading] = useState(!hasCachedData);
   const [chartRange, setChartRange] = useState<"Week" | "Month" | "Year">("Week");
-  const canUseAssigned = planLevel === "school";
+
+  const isSchoolPlan = planLevel === "school";
+  const hasInsights = planLevel === "pro" || planLevel === "school";
 
   useEffect(() => {
     const load = async () => {
@@ -125,7 +189,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
           api<any>("/api/student/plan"),
         ]);
         setOverview(overviewRes);
-        setPlan(planRes?.actions || []);
+        setActions(planRes?.actions || []);
       } catch (err: any) {
         showToast(err?.message || "Failed to load dashboard data", "error");
       } finally {
@@ -133,392 +197,632 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
       }
     };
     load();
-  }, [showToast]);
+  }, [hasCachedData, showToast]);
 
-/* ── derived values ── */
-  const mastery        = overview?.mastery || {};
-  const streak         = overview?.gamification?.streak || overview?.streak || {};
-  const gamification   = overview?.gamification || {};
-  const xpTotal        = gamification?.xp_total || 0;
-  const xpLevel        = Math.floor(xpTotal / 100) + 1;
-  const studentName    = overview?.student?.full_name || overview?.user?.full_name || overview?.full_name || "Student";
-  const firstName      = studentName.split(" ")[0];
-  const streakDays     = streak?.current_streak || 0;
-  const streakActive   = Math.min(7, streakDays);
-  const continueItem   = overview?.continue || null;
-  const primaryPlan    = plan[0];
+  const studentName =
+    overview?.student?.full_name || overview?.user?.full_name || overview?.full_name || "Student";
+  const firstName = String(studentName).split(" ")[0] || "Student";
 
-  const overallMastery   = mastery?.overall ?? 0;
-  const testsCompleted   = gamification?.quizzes_completed ?? overview?.quizzes_completed ?? 0;
-  const exercisesDone    = gamification?.exercises_completed ?? overview?.exercises_completed ?? 0;
-  const pendingTests     = overview?.pending_count ?? overview?.pending ?? 0;
+  const mastery = overview?.mastery || {};
+  const gamification = overview?.gamification || {};
+  const streak = gamification?.streak || overview?.streak || {};
 
-  /* weekly chart data – use API data or sensible stub */
-  const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const rawWeekly: any[] = overview?.weekly_performance || [];
-  const chartData = weekDays.map((day, i) => ({
-    day,
-    Score: rawWeekly[i]?.score ?? [60, 75, 55, 88, 72, 40, 82][i],
-    Sessions: rawWeekly[i]?.sessions ?? [3, 4, 2, 5, 4, 1, 5][i],
-  }));
+  const streakDays = toNumber(streak?.current_streak ?? overview?.streak_days, 7);
+  const xpTotal = toNumber(gamification?.xp_total ?? overview?.xp_total, 2340);
+  const xpLevel = toNumber(gamification?.level ?? overview?.level, Math.max(1, Math.floor(xpTotal / 700) + 1));
 
-  /* ── learning path subjects ── */
-  const subjectColors = [C.violet, C.cyan, C.amber, C.success];
-  const subjectIcons  = [GraduationCap, Sparkles, BookOpen, Star];
-  const subjectRows: { name: string; sub: string; pct: number; color: string; Icon: React.ElementType }[] = (
-    overview?.subjects || overview?.learning_path || []
-  ).map((s: any, i: number) => ({
-    name:  s.name || s.subject || "Subject",
-    sub:   s.subtitle || s.chapter || s.topic || "",
-    pct:   s.mastery ?? s.progress ?? 0,
-    color: subjectColors[i % subjectColors.length],
-    Icon:  subjectIcons[i % subjectIcons.length],
-  }));
-  if (subjectRows.length === 0) {
-    const fallback = [
-      { name: "Mathematics", sub: "Algebra · Boost mastery",   pct: 82 },
-      { name: "Sciences",    sub: "Biology · 2 pending",       pct: 61 },
-      { name: "History",     sub: "Contemporary · Focus area", pct: 44 },
-      { name: "Languages",   sub: "English · Strong",          pct: 91 },
-    ];
-    fallback.forEach((f, i) => subjectRows.push({ ...f, color: subjectColors[i], Icon: subjectIcons[i] }));
-  }
+  const overallMastery = toPercent(mastery?.overall, 74);
+  const testsCompleted = toNumber(gamification?.quizzes_completed ?? overview?.quizzes_completed, 12);
+  const exercisesDone = toNumber(gamification?.exercises_completed ?? overview?.exercises_completed, 48);
+  const pendingTests = toNumber(overview?.pending_count ?? overview?.pending, 3);
 
-  /* ── recent activity ── */
-  const recentActivity: any[] = overview?.recent_activity || overview?.recent || [];
+  const safePendingTests = Math.max(0, pendingTests);
 
-  /* ── AI recommendations ── */
-  const recommendations: any[] = overview?.recommendations || plan.filter((p: any) => p.type === "recommendation") || [];
-  const recCards = [
-    {
-      badge: "AI TUTOR", badgeColor: C.violet, accentColor: C.violet,
-      title: recommendations[0]?.title || "Strengthen Cell Division Concepts",
-      desc:  recommendations[0]?.description || "Your biology quiz reveals gaps in meiosis. A targeted 15-min AI-guided session has been prepared for you.",
-      time:  recommendations[0]?.duration || "~15 min",
-    },
-    {
-      badge: "EXERCISE SET", badgeColor: C.cyan, accentColor: C.cyan,
-      title: recommendations[1]?.title || "Algebra: Quadratic Equations",
-      desc:  recommendations[1]?.description || "8 medium-difficulty problems. Complete to unlock the Advanced Algebra achievement badge.",
-      time:  recommendations[1]?.duration || "~20 min",
-    },
-    {
-      badge: "WEEKLY CHALLENGE", badgeColor: C.amber, accentColor: C.amber,
-      title: recommendations[2]?.title || "Grammar Championship — Round 3",
-      desc:  recommendations[2]?.description || "You're ranked 2nd in your class. Top 3 earn 500 bonus XP. 18 hours left — stay on top!",
-      time:  recommendations[2]?.duration || "Ends in 18h",
-    },
-  ];
-
-  const handlePlanAction = (action: any) => {
-    const cta = String(action?.cta || "");
-    if (cta.startsWith("resume_assignment:")) {
-      if (!canUseAssigned) { showToast("Assigned tests are available only for School plan.", "info"); return; }
-      const id = cta.split(":")[1]; if (id) onStartTest(id); return;
-    }
-    if (cta.startsWith("resume_practice:")) {
-      const id = cta.split(":")[1]; if (id && onStartPractice) onStartPractice(id); return;
-    }
-    if (cta.startsWith("practice_concept:")) {
-      const concept = cta.split(":").slice(1).join(":");
-      if (concept) {
-        const baseTestId = String(action?.base_test_id || action?.baseTestId || "").trim();
-        localStorage.setItem("Eval.practice.prefill", JSON.stringify({
-          topic: concept, ...(baseTestId ? { base_test_id: baseTestId, title: `Practice - ${concept}`, topics: concept } : {}),
-        }));
-      }
-      onNavigate("practice"); return;
-    }
-    if (cta === "start_practice") { onNavigate("practice"); return; }
-    canUseAssigned ? onNavigate("assigned") : onNavigate("practice");
-  };
-
-  /* ── greeting ── */
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
-  /* ── quick actions ── */
+  const openReports = () => {
+    if (!hasInsights) {
+      showToast("Reports are available on Pro and School plans.", "info");
+      onNavigate("subscription");
+      return;
+    }
+    onNavigate("reports");
+  };
+
+  const openProgress = () => {
+    if (!hasInsights) {
+      showToast("Progress insights are available on Pro and School plans.", "info");
+      onNavigate("subscription");
+      return;
+    }
+    onNavigate("weaknesses");
+  };
+
+  const openPrimaryTests = () => {
+    if (isSchoolPlan) {
+      const assignmentId = String(
+        overview?.next_assignment_id || overview?.next_assignment?.id || "",
+      ).trim();
+      if (assignmentId) {
+        onStartTest(assignmentId);
+        return;
+      }
+      onNavigate("assigned");
+      return;
+    }
+    onNavigate("tests");
+  };
+
+  const openPractice = () => {
+    const testId = String(overview?.continue?.test_id || "").trim();
+    if (testId && onStartPractice) {
+      onStartPractice(testId);
+      return;
+    }
+    onNavigate("tests");
+  };
+
+  const weekBase = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const weeklyFromApi = Array.isArray(overview?.weekly_performance) ? overview.weekly_performance : [];
+  const baseChartData = weekBase.map((day, index) => ({
+    day,
+    score: toNumber(weeklyFromApi[index]?.score, [64, 76, 70, 84, 74, 58, 82][index]),
+    sessions: toNumber(weeklyFromApi[index]?.sessions, [3, 4, 2, 5, 4, 1, 4][index]),
+  }));
+
+  const chartData = useMemo(() => {
+    if (chartRange === "Week") {
+      return baseChartData;
+    }
+    if (chartRange === "Month") {
+      return baseChartData.map((entry, index) => ({
+        ...entry,
+        score: Math.round(entry.score * 0.82 + index),
+        sessions: Math.max(1, Math.round(entry.sessions * 1.1)),
+      }));
+    }
+    return baseChartData.map((entry, index) => ({
+      ...entry,
+      score: Math.round(entry.score * 0.9 + (index % 3)),
+      sessions: Math.max(1, Math.round(entry.sessions * 0.9)),
+    }));
+  }, [baseChartData, chartRange]);
+
+  const subjectRows = useMemo(() => {
+    const source = Array.isArray(overview?.subjects)
+      ? overview.subjects
+      : Array.isArray(overview?.learning_path)
+        ? overview.learning_path
+        : [];
+
+    const fallback = [
+      { name: "Mathematics", subtitle: "Algebra - Boost mastery", mastery: 82, icon: GraduationCap, color: C.violet },
+      { name: "Sciences", subtitle: "Biology - 2 pending", mastery: 61, icon: Sparkles, color: C.cyan },
+      { name: "History", subtitle: "Contemporary - Focus area", mastery: 44, icon: FileText, color: C.amber },
+      { name: "Languages", subtitle: "English - Strong", mastery: 91, icon: Star, color: C.success },
+    ];
+
+    if (source.length === 0) {
+      return fallback;
+    }
+
+    const palette = [
+      { icon: GraduationCap, color: C.violet },
+      { icon: Sparkles, color: C.cyan },
+      { icon: FileText, color: C.amber },
+      { icon: Star, color: C.success },
+    ];
+
+    return source.slice(0, 6).map((subject: any, index: number) => {
+      const picked = palette[index % palette.length];
+      return {
+        name: subject?.name || subject?.subject || "Subject",
+        subtitle: subject?.subtitle || subject?.chapter || subject?.topic || "Focus area",
+        mastery: toPercent(subject?.mastery ?? subject?.progress, 0),
+        icon: picked.icon,
+        color: picked.color,
+      };
+    });
+  }, [overview?.learning_path, overview?.subjects]);
+
+  const recentActivity = useMemo(() => {
+    const rows = Array.isArray(overview?.recent_activity)
+      ? overview.recent_activity
+      : Array.isArray(overview?.recent)
+        ? overview.recent
+        : [];
+
+    if (rows.length === 0) {
+      return [
+        {
+          id: "a1",
+          title: "Algebra - Chapter 4 Quiz",
+          subtitle: "Mathematics",
+          tag: "18 / 20",
+          tagColor: C.success,
+          time: "2h ago",
+          status: "done",
+        },
+        {
+          id: "a2",
+          title: "Cell Biology Exercise",
+          subtitle: "Sciences",
+          tag: "11 / 20",
+          tagColor: C.amber,
+          time: "Yesterday",
+          status: "done",
+        },
+        {
+          id: "a3",
+          title: "WW2 Assessment",
+          subtitle: "History - Assigned",
+          tag: "Due in 2 days",
+          tagColor: C.rose,
+          time: "Now",
+          status: "pending",
+        },
+        {
+          id: "a4",
+          title: "Advanced Grammar Module",
+          subtitle: "Languages - Unlock at Level 5",
+          tag: "Locked",
+          tagColor: C.muted,
+          time: "-",
+          status: "locked",
+        },
+      ];
+    }
+
+    return rows.slice(0, 5).map((item: any, index: number) => {
+      const completed = Boolean(item?.completed || item?.score || item?.status === "completed");
+      const locked = Boolean(item?.locked || item?.status === "locked");
+      const pending = !completed && !locked;
+
+      return {
+        id: String(item?.id || item?.activity_id || index),
+        title: item?.title || item?.name || "Learning activity",
+        subtitle: item?.subject || item?.type || "Practice",
+        tag: item?.score ? String(item.score) : pending ? "Pending" : "",
+        tagColor: completed ? C.success : pending ? C.amber : C.muted,
+        time: item?.time_ago || item?.date || "",
+        status: completed ? "done" : locked ? "locked" : "pending",
+      };
+    });
+  }, [overview?.recent, overview?.recent_activity]);
+
+  const recommendations = useMemo(() => {
+    const fromOverview = Array.isArray(overview?.recommendations) ? overview.recommendations : [];
+    const fromPlan = actions.filter((action: any) => String(action?.type).toLowerCase().includes("recommend"));
+    const source = fromOverview.length > 0 ? fromOverview : fromPlan;
+
+    const fallback = [
+      {
+        badge: "AI TUTOR",
+        title: "Strengthen Cell Division Concepts",
+        text: "Your biology quiz reveals gaps in meiosis. A focused AI guided session is ready for you.",
+        time: "~15 min",
+        accent: C.violet,
+      },
+      {
+        badge: "EXERCISE SET",
+        title: "Algebra: Quadratic Equations",
+        text: "Complete 8 medium questions to improve speed and unlock your next mastery badge.",
+        time: "~20 min",
+        accent: C.cyan,
+      },
+      {
+        badge: "WEEKLY CHALLENGE",
+        title: "Grammar Championship - Round 3",
+        text: "You are ranked 2nd in class. Top 3 earns a bonus. 18 hours left.",
+        time: "Ends in 18h",
+        accent: C.amber,
+      },
+    ];
+
+    if (source.length === 0) {
+      return fallback;
+    }
+
+    return source.slice(0, 3).map((item: any, index: number) => {
+      const palette = [C.violet, C.cyan, C.amber][index % 3];
+      return {
+        badge: String(item?.badge || item?.type || "RECOMMENDATION").toUpperCase(),
+        title: item?.title || "Learning recommendation",
+        text: item?.description || "A focused activity has been prepared based on your latest progress.",
+        time: item?.duration || "~15 min",
+        accent: palette,
+      };
+    });
+  }, [actions, overview?.recommendations]);
+
   const quickActions = [
-    { label: "Browse Courses",  sub: "14 available",  Icon: BookOpen,       color: C.violet,  nav: "courses"   },
-    { label: "Take a Test",     sub: `${pendingTests > 0 ? pendingTests : 3} assigned`, Icon: ClipboardCheck, color: C.cyan,    nav: "assigned"  },
-    { label: "Ask EvalBot",     sub: "AI assistant",  Icon: Bot,            color: C.success, nav: "evalbot"   },
-    { label: "View Reports",    sub: "Full analytics",Icon: BarChart2,      color: C.amber,   nav: "reports"   },
-    { label: "Challenges",      sub: "2 active",      Icon: Trophy,         color: C.rose,    nav: "challenges"},
+    {
+      id: "practice/courses",
+      label: "Browse Courses",
+      subtitle: `${Math.max(1, subjectRows.length)} available`,
+      icon: FolderOpen,
+      accent: C.violet,
+      onClick: () => onNavigate("practice/courses"),
+    },
+    {
+      id: "tests",
+      label: "Take a Test",
+      subtitle: isSchoolPlan ? `${safePendingTests || 3} assigned` : "Practice and assigned",
+      icon: ClipboardCheck,
+      accent: C.rose,
+      onClick: openPrimaryTests,
+    },
+    {
+      id: "Evalbot",
+      label: "Ask EvalBot",
+      subtitle: "AI assistant",
+      icon: Bot,
+      accent: C.violet,
+      onClick: () => onNavigate("Evalbot"),
+    },
+    {
+      id: "reports",
+      label: "View Reports",
+      subtitle: hasInsights ? "Full analytics" : "Upgrade to unlock",
+      icon: BarChart3,
+      accent: C.cyan,
+      locked: !hasInsights,
+      onClick: openReports,
+    },
+    {
+      id: "weaknesses",
+      label: "Challenges",
+      subtitle: hasInsights ? "Focus areas" : "Upgrade to unlock",
+      icon: Trophy,
+      accent: C.amber,
+      locked: !hasInsights,
+      onClick: openProgress,
+    },
   ];
 
   return (
-    <div className="space-y-8 pb-10">
-
-      {/* ════ HERO ════════════════════════════════════════════════════ */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
+    <div className="space-y-8 pb-12">
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="rounded-3xl overflow-hidden grid md:grid-cols-[1fr_260px] shadow-xl"
-        style={{ background: `linear-gradient(135deg, ${C.night} 0%, #1a2560 60%, #2a1a6e 100%)` }}
+        className="overflow-hidden rounded-[32px] border border-[#263872] shadow-[0_22px_56px_rgba(15,23,42,0.18)]"
       >
-        {/* left */}
-        <div className="p-8 md:p-10 flex flex-col justify-between gap-6">
-          <div>
+        <div className="grid md:grid-cols-[1fr_340px]">
+          <div
+            className="relative overflow-hidden px-7 py-8 md:px-10 md:py-10"
+            style={{ background: "linear-gradient(115deg, #0b1120 0%, #18295a 58%, #2d3578 100%)" }}
+          >
+            <div
+              className="absolute right-[-120px] top-[-110px] h-[360px] w-[360px] rounded-full border border-white/10"
+              aria-hidden="true"
+            />
             <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold mb-5"
-              style={{ background: `${C.success}22`, color: C.success, border: `1px solid ${C.success}44` }}
+              className="relative z-10 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider"
+              style={{ background: "rgba(91, 94, 244, 0.18)", borderColor: "rgba(91, 94, 244, 0.45)", color: C.violetTint }}
             >
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: C.success }} />
-              AI TUTOR ACTIVE
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: C.violet }} />
+              AI Tutor Active
             </span>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-3">
-              {greeting},{" "}
-              <span style={{ color: C.cyan }}>{firstName}.</span>
-              <br />Ready to learn?
+            <h1 className="relative z-10 mt-6 text-4xl font-extrabold leading-tight text-white md:text-6xl">
+              {greeting}, <span style={{ color: C.cyan }}>{firstName}.</span>
+              <br />
+              Ready to learn?
             </h1>
-            <p className="text-sm md:text-base leading-relaxed max-w-md" style={{ color: "#9fb3d4" }}>
-              Your AI tutor has analyzed your recent sessions and prepared personalized focus areas to maximize your mastery today.
+            <p className="relative z-10 mt-5 max-w-2xl text-lg leading-relaxed md:text-2xl" style={{ color: "#a6b3cd" }}>
+              Your AI tutor has analyzed your recent sessions and prepared personalized focus areas to maximize your
+              mastery today.
             </p>
+            <div className="relative z-10 mt-8 flex flex-wrap gap-3">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={openPrimaryTests}
+                className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-base font-bold text-white shadow-lg md:text-2xl"
+                style={{ background: `linear-gradient(135deg, ${C.violet}, ${C.violetMid})` }}
+              >
+                <ClipboardCheck size={18} />
+                {isSchoolPlan ? "View Assigned Tests" : "Take a Test"}
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={openPractice}
+                className="inline-flex items-center gap-2 rounded-2xl border px-5 py-3 text-base font-bold text-white backdrop-blur-sm md:text-2xl"
+                style={{ borderColor: "rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.08)" }}
+              >
+                <Play size={18} />
+                Start Practice
+              </motion.button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <motion.button
-              whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-              onClick={() => onNavigate(canUseAssigned ? "assigned" : "practice")}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white shadow-lg"
-              style={{ background: `linear-gradient(135deg, ${C.violet}, ${C.violetMid})` }}
-            >
-              <ClipboardCheck size={16} />
-              {canUseAssigned ? "View Assigned Tests" : "Start Practice"}
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-              onClick={() => onNavigate("practice")}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm border border-white/20 text-white/90 backdrop-blur-sm"
-              style={{ background: "rgba(255,255,255,0.08)" }}
-            >
-              <BookOpen size={16} />
-              Start Practice
-            </motion.button>
-          </div>
-        </div>
 
-        {/* right — streak card */}
-        <div className="hidden md:flex items-center justify-center bg-white/5 backdrop-blur-md border-l border-white/10 p-8">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <div
-              className="w-24 h-24 rounded-full flex items-center justify-center shadow-2xl text-4xl font-black"
-              style={{ background: `linear-gradient(135deg, ${C.amber}33, ${C.amber}66)`, border: `3px solid ${C.amber}`, color: C.amber }}
-            >
-              <div className="flex flex-col items-center leading-none">
-                <Flame size={30} style={{ color: C.amber }} />
-                <span className="text-xl font-black text-white">{streakDays}</span>
+          <div className="flex items-center justify-center bg-[#f2f4fa] p-8 md:p-10">
+            <div className="flex flex-col items-center gap-6 text-center">
+              <div
+                className="flex h-36 w-36 items-center justify-center rounded-full border-2"
+                style={{
+                  borderColor: "#f0d8a8",
+                  background: "linear-gradient(145deg, #f8ecd3, #f5e2be)",
+                  boxShadow: "0 16px 34px rgba(245, 166, 35, 0.22)",
+                }}
+              >
+                <div className="flex flex-col items-center">
+                  <Flame size={30} style={{ color: C.amber }} />
+                  <p className="mt-1 text-4xl font-extrabold" style={{ color: C.amber }}>
+                    {streakDays}
+                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "#b89a66" }}>
+                    Day Streak
+                  </p>
+                </div>
               </div>
-            </div>
-            <p className="text-xs uppercase tracking-widest font-semibold" style={{ color: "#9fb3d4" }}>Day Streak</p>
-            <div
-              className="flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold"
-              style={{ background: `${C.violet}33`, color: "#d0d4ff", border: `1px solid ${C.violet}55` }}
-            >
-              <Star size={11} fill="currentColor" />
-              Level {xpLevel} · {xpTotal.toLocaleString()} XP
+              <span
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-base font-bold md:text-xl"
+                style={{ background: C.violetTint, borderColor: "#cad0ff", color: C.violet }}
+              >
+                <Star size={13} />
+                Level {xpLevel} - {xpTotal.toLocaleString()} XP
+              </span>
             </div>
           </div>
         </div>
-      </motion.div>
+      </motion.section>
 
-      {/* ════ OVERVIEW STATS ══════════════════════════════════════════ */}
+      <section className="rounded-[28px] border border-[#0e1a37] bg-[#07122d] px-5 py-6 text-white shadow-[0_18px_44px_rgba(2,8,28,0.35)] md:px-7">
+        <div className="mb-4 flex items-center gap-3">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#6f7f9b]">Visual identity palette - Efaix Eval</p>
+          <span className="h-px flex-1 bg-[#1f2a4e]" />
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-10">
+          {SWATCHES.map((swatch) => (
+            <div key={swatch.hex}>
+              <div className="mb-2 h-16 rounded-2xl border border-white/10" style={{ background: swatch.hex }} />
+              <p className="text-xs font-semibold" style={{ color: "#9ba9c5" }}>
+                {swatch.name}
+              </p>
+              <p className="text-xs" style={{ color: "#7f8da9" }}>
+                {swatch.hex}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section>
-        <SectionHeader label="Overview" action="All reports" onAction={() => onNavigate("reports")} />
+        <SectionHeader label="Overview" action="All reports" onAction={openReports} locked={!hasInsights} />
         {loading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-36 rounded-2xl" />)}
+          <div className="grid gap-4 lg:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => (
+              <Skeleton key={item} className="h-[260px] rounded-3xl" />
+            ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard icon={Target}        label="Overall Mastery"  value={`${overallMastery}%`}  accentColor={C.violet}  sub={`+8% this month`}  subColor={C.success}  progress={overallMastery} />
-            <StatCard icon={ClipboardCheck} label="Tests Completed"  value={testsCompleted}         accentColor={C.cyan}    sub={`+3 this week`}    subColor={C.cyan}     progress={(testsCompleted / 20) * 100} />
-            <StatCard icon={Puzzle}         label="Exercises Done"   value={exercisesDone}           accentColor={C.amber}   sub={`+12 today`}       subColor={C.amber}    progress={(exercisesDone / 60) * 100} />
-            <StatCard icon={Clock}          label="Pending Tests"    value={pendingTests}             accentColor={C.rose}    sub="Due this week"     subColor={C.rose}     progress={pendingTests > 0 ? 60 : 0} />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <StatCard
+              icon={CheckCircle2}
+              label="Overall Mastery"
+              value={`${overallMastery}%`}
+              hint="+8% this month"
+              hintTone={C.success}
+              accent={C.violet}
+              progress={overallMastery}
+            />
+            <StatCard
+              icon={FileText}
+              label="Tests Completed"
+              value={String(testsCompleted)}
+              hint="+3 this week"
+              hintTone={C.success}
+              accent={C.cyan}
+              progress={Math.min(100, toPercent((testsCompleted / 20) * 100, 0))}
+            />
+            <StatCard
+              icon={Sparkles}
+              label="Exercises Done"
+              value={String(exercisesDone)}
+              hint="+12 today"
+              accent={C.amber}
+              progress={Math.min(100, toPercent((exercisesDone / 60) * 100, 0))}
+            />
+            <StatCard
+              icon={Clock}
+              label="Pending Tests"
+              value={String(safePendingTests)}
+              hint={safePendingTests > 0 ? "Due this week" : "No pending tests"}
+              accent={C.rose}
+              progress={safePendingTests > 0 ? 30 + Math.min(50, safePendingTests * 12) : 0}
+            />
           </div>
         )}
       </section>
 
-      {/* ════ LEARNING PATH + RECENT ACTIVITY ════════════════════════ */}
-      <section className="grid lg:grid-cols-[1fr_320px] gap-6">
-
-        {/* ── My Learning Path ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}
-          className="rounded-2xl bg-white border p-6 flex flex-col gap-5"
-          style={{ borderColor: C.border }}
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold" style={{ color: C.ink }}>My Learning Path</h3>
-            <span
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-              style={{ background: `${C.violet}18`, color: C.violet }}
-            >
-              <TrendingUp size={12} /> Beginner
-            </span>
-          </div>
-
+      <section className="rounded-3xl border bg-white" style={{ borderColor: C.border }}>
+        <div className="flex items-center justify-between border-b px-6 py-5 md:px-7" style={{ borderColor: C.border }}>
+          <h3 className="text-[28px] font-extrabold" style={{ color: C.ink }}>
+            My Learning Path
+          </h3>
+          <span
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-lg font-bold md:text-xl"
+            style={{ background: C.violetTint, color: C.violet }}
+          >
+            <BarChart3 size={12} />
+            Beginner
+          </span>
+        </div>
+        <div className="space-y-1 px-5 py-3 md:px-7 md:py-4">
           {loading ? (
-            <div className="space-y-3">
-              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-10 rounded-xl" />)}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {subjectRows.map(({ name, sub, pct, color, Icon }) => (
-                <motion.div
-                  key={name}
-                  whileHover={{ x: 4 }}
-                  transition={{ type: "spring", stiffness: 400 }}
-                  className="flex items-center gap-4 p-3 rounded-xl cursor-pointer"
-                  style={{ background: C.cloud }}
-                >
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${color}18` }}>
-                    <Icon size={17} style={{ color }} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: C.ink }}>{name}</p>
-                    <p className="text-xs truncate" style={{ color: C.slate }}>{sub}</p>
-                  </div>
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    <div className="w-20 h-1.5 rounded-full" style={{ background: C.border }}>
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
-                    </div>
-                    <span className="text-sm font-bold w-9 text-right" style={{ color }}>{pct}%</span>
-                  </div>
-                </motion.div>
+            <>
+              {[0, 1, 2, 3].map((item) => (
+                <Skeleton key={item} className="h-16 rounded-2xl" />
               ))}
-            </div>
+            </>
+          ) : (
+            subjectRows.map((subject) => (
+              <motion.button
+                key={subject.name}
+                type="button"
+                whileHover={{ x: 4 }}
+                onClick={() => onNavigate("practice/courses")}
+                className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 rounded-2xl px-2 py-3 text-left transition-colors hover:bg-[#f7f9ff]"
+              >
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                  style={{ background: `${subject.color}18` }}
+                >
+                  <subject.icon size={20} style={{ color: subject.color }} />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-2xl font-bold md:text-4xl" style={{ color: C.ink }}>
+                    {subject.name}
+                  </p>
+                  <p className="truncate text-lg md:text-2xl" style={{ color: C.muted }}>
+                    {subject.subtitle}
+                  </p>
+                </div>
+                <div className="w-28 shrink-0 text-right">
+                  <p className="text-xl font-bold md:text-3xl" style={{ color: C.ink }}>
+                    {subject.mastery}%
+                  </p>
+                  <div className="mt-1 h-1.5 rounded-full" style={{ background: C.border }}>
+                    <div className="h-full rounded-full" style={{ width: `${subject.mastery}%`, background: subject.color }} />
+                  </div>
+                </div>
+              </motion.button>
+            ))
           )}
-
+        </div>
+        <div className="px-5 pb-5 md:px-7 md:pb-7">
           <motion.button
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            onClick={() => canUseAssigned ? onNavigate("assigned") : onNavigate("practice")}
-            className="mt-auto w-full py-3 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 shadow-lg"
+            type="button"
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.99 }}
+            onClick={openPractice}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 text-xl font-bold text-white md:text-3xl"
             style={{ background: C.ink }}
           >
-            <Zap size={15} /> Start Practice Session
+            <Play size={16} />
+            Start Practice Session
           </motion.button>
-        </motion.div>
+        </div>
+      </section>
 
-        {/* ── Recent Activity ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }}
-          className="rounded-2xl bg-white border p-6 flex flex-col gap-4"
-          style={{ borderColor: C.border }}
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold" style={{ color: C.ink }}>Recent Activity</h3>
-            <button className="text-sm font-semibold" style={{ color: C.violet }} onClick={() => onNavigate("reports")}>
-              See all
-            </button>
-          </div>
-
+      <section className="rounded-3xl border bg-white" style={{ borderColor: C.border }}>
+        <div className="flex items-center justify-between border-b px-6 py-5 md:px-7" style={{ borderColor: C.border }}>
+          <h3 className="text-[28px] font-extrabold" style={{ color: C.ink }}>
+            Recent Activity
+          </h3>
+          <button type="button" onClick={openReports} className="text-lg font-bold md:text-2xl" style={{ color: C.violet }}>
+            See all
+          </button>
+        </div>
+        <div className="space-y-2 px-5 py-4 md:px-7 md:py-5">
           {loading ? (
-            <div className="space-y-3">
-              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 rounded-xl" />)}
-            </div>
-          ) : recentActivity.length === 0 ? (
-            /* Fallback static display matching the design */
-            <div className="space-y-3">
-              {[
-                { title: "Algebra — Chapter 4 Quiz", sub: "Mathematics", score: "18 / 20", scoreColor: C.success, time: "2h ago",    status: "done"   },
-                { title: "Cell Biology Exercise",    sub: "Sciences",    score: "11 / 20", scoreColor: C.amber,   time: "Yesterday", status: "done"   },
-                { title: "WW2 Assessment",           sub: "History · Assigned", tag: "Due in 2 days", tagColor: C.rose, time: "Now", status: "pending" },
-                { title: "Advanced Grammar Module",  sub: "Languages · Unlock at Level 5", tag: "Locked", tagColor: C.slate, time: "—", status: "locked" },
-              ].map((item, i) => (
-                <motion.div key={i} whileHover={{ x: 3 }} transition={{ type: "spring", stiffness: 400 }}
-                  className="flex items-start gap-3 p-3 rounded-xl cursor-pointer"
-                  style={{ background: C.cloud }}
+            <>
+              {[0, 1, 2, 3].map((item) => (
+                <Skeleton key={item} className="h-16 rounded-2xl" />
+              ))}
+            </>
+          ) : (
+            recentActivity.map((item) => {
+              const iconColor = item.status === "done" ? C.success : item.status === "locked" ? C.muted : C.amber;
+              const iconNode =
+                item.status === "done" ? (
+                  <CheckCircle2 size={16} style={{ color: iconColor }} />
+                ) : item.status === "locked" ? (
+                  <Lock size={16} style={{ color: iconColor }} />
+                ) : (
+                  <Clock size={16} style={{ color: iconColor }} />
+                );
+
+              return (
+                <motion.div
+                  key={item.id}
+                  whileHover={{ x: 4 }}
+                  className="grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-[#f7f9ff]"
                 >
-                  <div className="mt-0.5 w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: item.status === "done" ? `${C.success}18` : item.status === "locked" ? `${C.slate}18` : `${C.amber}18`
-                    }}
-                  >
-                    {item.status === "done"    && <CheckCircle2 size={14} style={{ color: C.success }} />}
-                    {item.status === "pending" && <Clock        size={14} style={{ color: C.amber   }} />}
-                    {item.status === "locked"  && <Lock         size={14} style={{ color: C.slate   }} />}
+                  <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full" style={{ background: `${iconColor}1a` }}>
+                    {iconNode}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: C.ink }}>{item.title}</p>
-                    <p className="text-xs truncate mb-1" style={{ color: C.slate }}>{item.sub}</p>
-                    {item.score && (
-                      <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: `${item.scoreColor}18`, color: item.scoreColor }}>
-                        {item.score}
-                      </span>
-                    )}
+                  <div className="min-w-0">
+                    <p className="truncate text-2xl font-bold md:text-4xl" style={{ color: C.ink }}>
+                      {item.title}
+                    </p>
+                    <p className="truncate text-lg md:text-2xl" style={{ color: C.muted }}>
+                      {item.subtitle}
+                    </p>
                     {item.tag && (
-                      <span className="inline-block px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: `${item.tagColor}18`, color: item.tagColor }}>
+                      <span
+                        className="mt-1 inline-flex rounded-xl px-2.5 py-0.5 text-sm font-bold md:text-xl"
+                        style={{ background: `${item.tagColor}14`, color: item.tagColor }}
+                      >
                         {item.tag}
                       </span>
                     )}
                   </div>
-                  <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: C.slate }}>{item.time}</span>
+                  <span className="mt-0.5 text-lg md:text-2xl" style={{ color: C.muted }}>
+                    {item.time}
+                  </span>
                 </motion.div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentActivity.slice(0, 5).map((item: any, i: number) => (
-                <motion.div key={i} whileHover={{ x: 3 }} transition={{ type: "spring", stiffness: 400 }}
-                  className="flex items-start gap-3 p-3 rounded-xl" style={{ background: C.cloud }}
-                >
-                  <div className="mt-0.5 w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${C.success}18` }}
-                  >
-                    <CheckCircle2 size={14} style={{ color: C.success }} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate" style={{ color: C.ink }}>{item.title}</p>
-                    <p className="text-xs" style={{ color: C.slate }}>{item.subject || item.type}</p>
-                  </div>
-                  <span className="text-xs flex-shrink-0" style={{ color: C.slate }}>{item.time_ago || ""}</span>
-                </motion.div>
-              ))}
-            </div>
+              );
+            })
           )}
-        </motion.div>
+        </div>
       </section>
 
-      {/* ════ MASTERY PROGRESS ════════════════════════════════════════ */}
       <section>
         <SectionHeader label="Mastery Progress" />
         <motion.div
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          className="rounded-2xl bg-white border p-6"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-3xl border bg-white p-6 md:p-7"
           style={{ borderColor: C.border }}
         >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-bold" style={{ color: C.ink }}>Weekly Performance</h3>
-            <div className="flex items-center gap-1 p-1 rounded-xl" style={{ background: C.cloud }}>
-              {(["Week", "Month", "Year"] as const).map((r) => (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-[30px] font-extrabold" style={{ color: C.ink }}>
+              Weekly Performance
+            </h3>
+            <div className="inline-flex items-center gap-1 rounded-2xl p-1" style={{ background: C.cloud }}>
+              {(["Week", "Month", "Year"] as const).map((range) => (
                 <button
-                  key={r} onClick={() => setChartRange(r)}
-                  className="px-3 py-1 rounded-lg text-xs font-semibold transition-all"
-                  style={chartRange === r
-                    ? { background: "white", color: C.ink, boxShadow: "0 1px 4px rgba(0,0,0,0.1)" }
-                    : { color: C.slate }
+                  key={range}
+                  type="button"
+                  onClick={() => setChartRange(range)}
+                  className="rounded-xl px-4 py-1.5 text-lg font-bold transition-all md:text-2xl"
+                  style={
+                    chartRange === range
+                      ? { background: "#ffffff", color: C.violet, boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }
+                      : { color: "#7f8da8" }
                   }
                 >
-                  {r}
+                  {range}
                 </button>
               ))}
             </div>
           </div>
+
           <AnimatePresence mode="wait">
-            <motion.div key={chartRange} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={chartData} barGap={4} barCategoryGap="30%">
+            <motion.div key={chartRange} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={chartData} barGap={6} barCategoryGap="24%">
                   <CartesianGrid vertical={false} stroke={C.border} />
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: C.slate }} />
+                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#7687a5" }} />
                   <YAxis hide />
-                  <RTooltip
-                    contentStyle={{ borderRadius: 12, border: `1px solid ${C.border}`, boxShadow: "0 4px 20px rgba(0,0,0,0.08)", fontSize: 12 }}
-                    cursor={{ fill: `${C.violet}08` }}
+                  <RechartsTooltip
+                    cursor={{ fill: `${C.violet}0f` }}
+                    contentStyle={{
+                      borderRadius: 12,
+                      border: `1px solid ${C.border}`,
+                      boxShadow: "0 8px 24px rgba(15,23,42,0.1)",
+                      fontSize: 12,
+                    }}
                   />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar dataKey="Score"    fill={C.violet} radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="Sessions" fill={C.cyan}   radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="score" name="Score" fill={C.violet} radius={[7, 7, 0, 0]} />
+                  <Bar dataKey="sessions" name="Sessions" fill={C.cyan} radius={[7, 7, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </motion.div>
@@ -526,87 +830,77 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         </motion.div>
       </section>
 
-      {/* ════ AI RECOMMENDATIONS ══════════════════════════════════════ */}
       <section>
-        <SectionHeader label="AI Recommendations" action="View all" onAction={() => onNavigate("recommendations")} />
-        <div className="grid md:grid-cols-3 gap-5">
-          {recCards.map((card, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
-              whileHover={{ y: -4, boxShadow: `0 16px 40px ${card.accentColor}22` }}
-              className="rounded-2xl bg-white border p-5 flex flex-col gap-3 cursor-pointer"
-              style={{ borderColor: C.border, borderTopColor: card.accentColor, borderTopWidth: 3 }}
+        <SectionHeader label="AI Recommendations" action="View all" onAction={() => onNavigate("Evalbot")} />
+        <div className="grid gap-5 md:grid-cols-2">
+          {recommendations.map((recommendation, index) => (
+            <motion.article
+              key={`${recommendation.title}-${index}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.07 }}
+              whileHover={{ y: -4, boxShadow: `0 14px 32px ${recommendation.accent}22` }}
+              className="rounded-3xl border bg-white p-6 md:p-7"
+              style={{
+                borderColor: C.border,
+                borderTopColor: recommendation.accent,
+                borderTopWidth: 3,
+              }}
             >
               <span
-                className="self-start px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider flex items-center gap-1.5"
-                style={{ background: `${card.badgeColor}18`, color: card.badgeColor }}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-black uppercase tracking-wider"
+                style={{ background: `${recommendation.accent}16`, color: recommendation.accent }}
               >
-                <Sparkles size={9} /> {card.badge}
+                <Sparkles size={11} />
+                {recommendation.badge}
               </span>
-              <p className="text-sm font-bold leading-snug" style={{ color: C.ink }}>{card.title}</p>
-              <p className="text-xs leading-relaxed flex-1" style={{ color: C.slate }}>{card.desc}</p>
-              <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: C.slate }}>
-                <Clock size={12} /> {card.time}
+              <h4 className="mt-4 text-3xl font-extrabold leading-tight md:text-[42px]" style={{ color: C.ink }}>
+                {recommendation.title}
+              </h4>
+              <p className="mt-2 text-lg leading-relaxed md:text-2xl" style={{ color: C.muted }}>
+                {recommendation.text}
+              </p>
+              <div className="mt-4 flex items-center gap-2 text-sm font-semibold md:text-xl" style={{ color: C.muted }}>
+                <Clock size={14} />
+                {recommendation.time}
               </div>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
       </section>
 
-      {/* ════ QUICK ACTIONS ══════════════════════════════════════════ */}
       <section>
         <SectionHeader label="Quick Actions" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {quickActions.map(({ label, sub, Icon, color, nav }) => (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {quickActions.map((action) => (
             <motion.button
-              key={nav}
-              whileHover={{ y: -4, boxShadow: `0 12px 28px ${color}22` }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => onNavigate(nav)}
-              className="flex flex-col items-start gap-3 p-4 rounded-2xl bg-white border text-left"
+              key={action.id}
+              type="button"
+              whileHover={{ y: -4, boxShadow: `0 12px 26px ${action.accent}24` }}
+              whileTap={{ scale: 0.98 }}
+              onClick={action.onClick}
+              className="rounded-2xl border bg-white p-4 text-left"
               style={{ borderColor: C.border }}
             >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}18` }}>
-                <Icon size={19} style={{ color }} />
+              <div className="mb-3 flex items-start justify-between">
+                <div
+                  className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                  style={{ background: `${action.accent}16` }}
+                >
+                  <action.icon size={20} style={{ color: action.accent }} />
+                </div>
+                {action.locked && <Lock size={14} style={{ color: C.muted }} />}
               </div>
-              <div>
-                <p className="text-sm font-bold leading-tight" style={{ color: C.ink }}>{label}</p>
-                <p className="text-xs mt-0.5" style={{ color: C.slate }}>{sub}</p>
-              </div>
+              <p className="text-2xl font-extrabold leading-tight md:text-[32px]" style={{ color: C.ink }}>
+                {action.label}
+              </p>
+              <p className="mt-1 text-lg md:text-2xl" style={{ color: C.muted }}>
+                {action.subtitle}
+              </p>
             </motion.button>
           ))}
         </div>
       </section>
-
-      {/* ════ MASTERY CONCEPTS ════════════════════════════════════════ */}
-      {!loading && (mastery?.strong?.length > 0 || mastery?.weak?.length > 0) && (
-        <section>
-          <SectionHeader label="Mastery Concepts" />
-          <div className="grid md:grid-cols-2 gap-5">
-            <div className="rounded-2xl bg-white border p-5" style={{ borderColor: C.border }}>
-              <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: C.success }}>Strong Concepts</p>
-              <div className="flex flex-wrap gap-2">
-                {(mastery?.strong || []).map((c: any) => (
-                  <span key={c.concept} className="px-3 py-1 rounded-full text-xs font-semibold" style={{ background: `${C.success}18`, color: C.success }}>
-                    {c.concept}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-2xl bg-white border p-5" style={{ borderColor: C.border }}>
-              <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: C.amber }}>Needs Focus</p>
-              <div className="flex flex-wrap gap-2">
-                {(mastery?.weak || []).map((c: any) => (
-                  <span key={c.concept} className="px-3 py-1 rounded-full text-xs font-semibold" style={{ background: `${C.amber}18`, color: C.amber }}>
-                    {c.concept}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 }
