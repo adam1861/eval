@@ -123,7 +123,7 @@ function Surface({
     <motion.div
       whileHover={hover ? { y: -2, boxShadow: "0 18px 44px rgba(15, 23, 42, 0.10)" } : undefined}
       transition={{ type: "tween", duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`rounded-[28px] border bg-white/90 backdrop-blur-md ${className}`}
+      className={`rounded-[42px] border bg-white/90 backdrop-blur-md ${className}`}
       style={{ borderColor: C.border, ...style }}
     >
       {children}
@@ -145,7 +145,7 @@ function ActionButton({
   className?: string;
 }) {
   const base =
-    "inline-flex items-center gap-2 rounded-[22px] px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
+    "inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FB]";
 
   const styles: Record<"primary" | "secondary" | "ghost" | "dark", CSSProperties> = {
     primary: {
@@ -238,13 +238,16 @@ function StatTile({
 }) {
   return (
     <Surface
-      className="p-6"
+      className="relative overflow-hidden p-6"
       style={{
-        borderTopColor: accent,
-        borderTopWidth: 3,
         boxShadow: "0 14px 34px rgba(15, 23, 42, 0.06)",
       }}
     >
+      <div
+        className="absolute left-7 right-7 top-4 h-1.5 rounded-full"
+        style={{ background: `linear-gradient(90deg, ${accent}, ${accent}aa)` }}
+        aria-hidden="true"
+      />
       <div className="flex items-start justify-between gap-6">
         <div>
           <p className="text-4xl font-extrabold tracking-tight" style={{ color: C.ink }}>
@@ -504,7 +507,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden rounded-[40px] border shadow-[0_26px_64px_rgba(15,23,42,0.18)]"
+        className="overflow-hidden rounded-[56px] border shadow-[0_26px_64px_rgba(15,23,42,0.18)]"
         style={{ borderColor: "rgba(255,255,255,0.35)" }}
       >
         <div className="flex flex-col md:flex-row">
@@ -600,7 +603,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="rounded-[28px] border px-5 py-6 shadow-[0_18px_44px_rgba(2,8,28,0.20)]"
+            className="rounded-[44px] border px-5 py-6 shadow-[0_18px_44px_rgba(2,8,28,0.20)]"
             style={{ borderColor: "rgba(11, 17, 32, 0.10)", background: "linear-gradient(180deg, #0b1120, #070d1f)" }}
           >
             <div className="mb-4 flex items-center gap-3">
@@ -814,8 +817,8 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
                     }}
                   />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-                  <Bar dataKey="score" name="Score" fill={C.violet} radius={[7, 7, 0, 0]} />
-                  <Bar dataKey="sessions" name="Sessions" fill={C.cyan} radius={[7, 7, 0, 0]} />
+                  <Bar dataKey="score" name="Score" fill={C.violet} radius={[10, 10, 10, 10]} />
+                  <Bar dataKey="sessions" name="Sessions" fill={C.cyan} radius={[10, 10, 10, 10]} />
                 </BarChart>
               </ResponsiveContainer>
             </motion.div>
@@ -852,9 +855,14 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
           ].map((card) => (
             <Surface
               key={card.badge}
-              className={`${card.wide ? "md:col-span-2" : ""} p-6`}
-              style={{ borderTopColor: card.badgeColor, borderTopWidth: 3 }}
+              className={`${card.wide ? "md:col-span-2" : ""} relative overflow-hidden p-6`}
+              style={{ boxShadow: "0 14px 34px rgba(15, 23, 42, 0.06)" }}
             >
+              <div
+                className="absolute left-7 right-7 top-4 h-1.5 rounded-full"
+                style={{ background: `linear-gradient(90deg, ${card.badgeColor}, ${card.badgeColor}aa)` }}
+                aria-hidden="true"
+              />
               <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider" style={{ background: `${card.badgeColor}16`, color: card.badgeColor }}>
                 <Sparkles size={11} /> {card.badge}
               </span>
@@ -882,7 +890,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
               whileHover={{ y: -3, boxShadow: `0 14px 28px ${action.color}22` }}
               whileTap={{ scale: 0.98 }}
               onClick={action.onClick}
-              className="rounded-[26px] border bg-white/90 p-4 text-left"
+              className="rounded-[34px] border bg-white/90 p-4 text-left"
               style={{ borderColor: C.border }}
               title={action.locked ? "Upgrade to unlock" : undefined}
             >
