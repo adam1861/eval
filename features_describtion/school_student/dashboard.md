@@ -20,25 +20,22 @@
 - Exposes quick actions into core workflows.
 
 ## 5. UI sections and key interactions
-- Hero: AI Tutor Active greeting, gradient panel, and animated CTAs (Assigned/Tests + Practice + Palette toggle).
-- Streak widget: day streak ring plus XP/level pill.
-- Visual identity palette: collapsible panel with the product swatches.
-- Overview: 2x2 stat tiles with accent top borders, icon badges, and animated progress bars.
-- My Learning Path: subject rows with progress bars and a primary "Start Practice Session" CTA.
-- Recent Activity: list rows with status icon (done/pending/locked) and tag pills.
-- Mastery Progress: Week/Month/Year segmented control driving the chart.
-- AI Recommendations: recommendation cards with badge, title, copy, and duration.
-- Quick Actions: action tiles with hover lift, tap scale, and locked-state indicator for gated features.
+- Hero: gradient “Your Learning Companion” panel with subtitle and two pill CTAs.
+- Stats row: 4 KPI cards (streak, mastery, tests done, courses).
+- Two-column core: “My Learning” practice launcher + “Recent Activity” list with score pills.
+- Weekly Performance: large chart with Week/Month/Year segmented control.
+- AI Recommendations: 2 recommendation cards with badge + duration.
+- Quick Actions: 5 action tiles with locked indicator for gated features.
 
 ## 6. Components used on the page and what each contributes
 - `StudentDashboard`: page composition, data loading, and gating.
 - `api`, `peekApiCache`: loads `/api/student/overview` and hydrates from cache for fast first paint.
 - `useToast`: user feedback for load failures and plan-gated navigation.
-- `motion`, `AnimatePresence`: entrance transitions, hover lift, tap scale, segmented indicator animation, and palette collapse animation.
+- `motion`: hover lift, tap scale, and segmented indicator animation.
 - `recharts` (`BarChart`, `Bar`, `ResponsiveContainer`, `Tooltip`, `Legend`, `XAxis`, `YAxis`, `CartesianGrid`): mastery progress visualization.
 - `Skeleton`: loading placeholders.
-- Dashboard UI primitives (local to `StudentDashboard.tsx`): `Surface`, `SectionHeader`, `ActionButton`, `Segmented`, `StatTile`.
-- `lucide-react` icons (current set): `ArrowRight`, `BarChart3`, `Bot`, `CheckCircle2`, `ClipboardCheck`, `Clock`, `Flame`, `GraduationCap`, `Lock`, `Play`, `Sparkles`, `Star`, `Timer`, `Trophy`.
+- Dashboard UI primitives (local to `StudentDashboard.tsx`): `Surface`, `PillButton`, `Segmented`, `StatCard`, `ActivityRow`.
+- `lucide-react` icons (current set): `BarChart3`, `BookOpen`, `CheckCircle2`, `ChevronRight`, `ClipboardCheck`, `Clock`, `Flame`, `GraduationCap`, `Lock`, `Sparkles`, `Trophy`.
 ## 7. Plan/role gating behavior and locked-state behavior
 - Student protected route: `/student/dashboard`.
 - School plan:
