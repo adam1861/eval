@@ -38,7 +38,7 @@ const C = {
   violet: "#5b5ef4",
   violetMid: "#7b7ef7",
   violetTint: "#ebebff",
-  cyan: "#0ecfcf",
+  cyan: "#05A4FF",
   amber: "#f5a623",
   success: "#22d17a",
   rose: "#f0546a",
@@ -53,7 +53,7 @@ const SWATCHES = [
   { name: "AI Violet", hex: "#5b5ef4" },
   { name: "Violet Mid", hex: "#7b7ef7" },
   { name: "Violet Tint", hex: "#ebebff" },
-  { name: "Prog. Cyan", hex: "#0ecfcf" },
+  { name: "Prog. Cyan", hex: "#05A4FF" },
   { name: "Rwd. Amber", hex: "#f5a623" },
   { name: "Success", hex: "#22d17a" },
   { name: "Alert Rose", hex: "#f0546a" },
@@ -518,7 +518,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
             <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden="true">
               <div className="absolute -left-24 -top-28 h-72 w-72 rounded-full bg-white/5 blur-2xl" />
               <div className="absolute right-[-140px] top-[-120px] h-[420px] w-[420px] rounded-full border border-white/10" />
-              <div className="absolute left-1/2 top-12 h-48 w-48 -translate-x-1/2 rounded-full bg-[#0ecfcf]/10 blur-3xl" />
+              <div className="absolute left-1/2 top-12 h-48 w-48 -translate-x-1/2 rounded-full bg-[#05A4FF]/10 blur-3xl" />
             </div>
 
             <span
