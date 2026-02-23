@@ -394,8 +394,8 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
         className="py-4"
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="eval-header flex flex-wrap items-center gap-4 px-4 py-3 md:px-6">
-            <img src="/logo.svg" alt="Eval" className="w-auto" style={{ height: "50px" }} />
+          <div className="eval-header flex flex-wrap items-center gap-4 px-5 py-4 md:px-7">
+            <img src="/logo.svg" alt="Eval" className="w-auto" style={{ height: "60px" }} />
 
             <nav className="hidden lg:flex flex-1 justify-center overflow-x-auto no-scrollbar">
               <div className="eval-nav flex items-center gap-1 min-w-max">
@@ -424,12 +424,12 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                   type="button"
                   onClick={() => setMenuOpen((open) => !open)}
                   ref={triggerRef}
-                  className="flex items-center gap-2 rounded-full bg-white/80 pr-2 pl-1.5 py-1 border border-white/60 shadow-sm hover:border-[var(--eval-border)] transition-colors"
+                  className="flex items-center gap-2 rounded-full bg-white/80 pr-3 pl-2 py-1.5 border border-white/60 shadow-sm hover:border-[var(--eval-border)] transition-colors"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
                   <div
-                    className="eval-avatar w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-lg font-semibold"
+                    className="eval-avatar w-11 h-11 rounded-full overflow-hidden flex items-center justify-center text-lg font-semibold"
                     style={{
                       backgroundImage: userPhotoUrl && !avatarError ? undefined : "linear-gradient(135deg, var(--eval-accent), var(--eval-accent-2))",
                     }}

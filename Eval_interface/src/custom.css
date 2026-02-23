@@ -40,13 +40,13 @@
   background: rgba(255, 255, 255, 0.6);
   border: 1px solid rgba(216, 226, 243, 0.6);
   border-radius: 999px;
-  padding: 6px;
+  padding: 8px;
 }
 
 .eval-nav-button {
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.9rem;
+  padding: 10px 18px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--eval-muted);
   transition: all 180ms ease;
