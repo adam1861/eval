@@ -148,6 +148,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
   const [overview, setOverview] = useState<Overview | null>(cachedOverview);
   const [history, setHistory] = useState<PracticeHistory | null>(cachedHistory);
   const [assignments, setAssignments] = useState<Assignments | null>(cachedAssignments);
+  const [loading, setLoading] = useState<boolean>(() => cachedOverview == null);
 
   const firstName = useMemo(() => {
     try {
@@ -206,6 +207,7 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
     let alive = true;
     (async () => {
       try {
+        setLoading(true);
         const [o, h, a] = await Promise.all([
           api<Overview>("/api/student/overview").catch(() => null),
           api<PracticeHistory>("/api/student/practice/history").catch(() => null),
@@ -218,6 +220,9 @@ export function StudentDashboard({ onNavigate, onStartTest, onStartPractice, pla
       } catch (err: any) {
         if (!alive) return;
         showToast(err?.message || "Failed to load dashboard", "error");
+      } finally {
+        if (!alive) return;
+        setLoading(false);
       }
     })();
     return () => {
