@@ -445,6 +445,11 @@
   color: var(--accent);
 }
 
+/* Remove the "Beginner Level" pill in My Learning Path (requested). */
+.card.d2 .tag {
+  display: none;
+}
+
 .subj {
   display: flex;
   align-items: center;
