@@ -48,14 +48,22 @@
   -webkit-font-smoothing: antialiased;
   color: var(--ink);
   background: var(--bg);
-  border-radius: 24px;
+  /* Full-bleed inside Shell's centered container. */
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  overflow-x: clip;
+  border-radius: 0;
   padding: 0;
 }
 
 .sdash {
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 32px 40px 80px;
+  padding: 20px 24px 72px;
 }
 
 .hero {
@@ -890,7 +898,7 @@
 
 @media (max-width: 640px) {
   .sdash {
-    padding: 16px 16px 60px;
+    padding: 14px 14px 56px;
   }
   .hero {
     flex-direction: column;
@@ -908,4 +916,3 @@
     grid-template-columns: 1fr;
   }
 }
-
