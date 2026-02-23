@@ -393,7 +393,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
         animate={{ y: 0, opacity: 1 }}
         className="py-4"
       >
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="w-full px-4 md:px-6">
           <div className="eval-header flex flex-wrap items-center gap-4 px-5 py-4 md:px-7">
             <img src="/logo.svg" alt="Eval" className="w-auto" style={{ height: "60px" }} />
 
