@@ -1,14 +1,6 @@
-import { useNavigate } from "react-router-dom";
-import { Courses } from "../../components/student/Courses";
+import CoursesPage from "../../../CoursesPage.jsx";
 
 export function StudentCoursesPage() {
-  const navigate = useNavigate();
-  
-  const handleSelectCourse = (courseId: string, courseName: string) => {
-    navigate(`/student/practice/courses/${courseId}`, {
-      state: { courseName },
-    });
-  };
-  
-  return <Courses onSelectCourse={handleSelectCourse} />;
+  return <CoursesPage />;
 }
+
