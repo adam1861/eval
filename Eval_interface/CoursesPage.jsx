@@ -369,33 +369,35 @@ export default function CoursesPage({ embedded = false } = {}) {
         <div style={{ maxWidth: 1300, margin: "0 auto", padding: "32px 24px" }}>
           {/* HERO */}
           <div style={{
-            background: "linear-gradient(135deg, #0F172A 0%, #1E3A5F 60%, #1E40AF 100%)",
+            background: "linear-gradient(135deg, #FFFFFF 0%, #EEF6FF 55%, #DBEAFE 100%)",
+            border: "1.5px solid #DBEAFE",
+            boxShadow: "0 18px 50px rgba(15,23,42,0.08)",
             borderRadius: 24, padding: "40px 48px", marginBottom: 32, position: "relative", overflow: "hidden",
           }}>
-            <div style={{ position: "absolute", top: -60, right: -60, width: 240, height: 240, borderRadius: "50%", background: "rgba(59,130,246,0.15)" }} />
-            <div style={{ position: "absolute", bottom: -40, right: 100, width: 160, height: 160, borderRadius: "50%", background: "rgba(139,92,246,0.12)" }} />
+            <div style={{ position: "absolute", top: -60, right: -60, width: 240, height: 240, borderRadius: "50%", background: "rgba(59,130,246,0.10)" }} />
+            <div style={{ position: "absolute", bottom: -40, right: 100, width: 160, height: 160, borderRadius: "50%", background: "rgba(99,102,241,0.08)" }} />
             <div style={{ position: "relative", zIndex: 1 }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(59,130,246,0.25)", borderRadius: 20, padding: "5px 14px", marginBottom: 16 }}>
-                <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#60A5FA", display: "inline-block", animation: "spin 3s linear infinite" }} />
-                <span style={{ color: "#93C5FD", fontSize: 12, fontWeight: 600, letterSpacing: 0.5 }}>AI TUTOR ACTIVE</span>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(37,99,235,0.12)", border: "1px solid rgba(37,99,235,0.18)", borderRadius: 20, padding: "5px 14px", marginBottom: 16 }}>
+                <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#2563EB", display: "inline-block", animation: "spin 3s linear infinite" }} />
+                <span style={{ color: "#1D4ED8", fontSize: 12, fontWeight: 700, letterSpacing: 0.5 }}>AI TUTOR ACTIVE</span>
               </div>
-              <h1 style={{ color: "#fff", fontSize: 36, fontWeight: 800, marginBottom: 10, letterSpacing: "-1px", lineHeight: 1.2 }}>
+              <h1 style={{ color: "#0F172A", fontSize: 36, fontWeight: 800, marginBottom: 10, letterSpacing: "-1px", lineHeight: 1.2 }}>
                 My Courses
               </h1>
-              <p style={{ color: "#93C5FD", fontSize: 15, marginBottom: 28, maxWidth: 480, lineHeight: 1.6 }}>
+              <p style={{ color: "#475569", fontSize: 15, marginBottom: 28, maxWidth: 480, lineHeight: 1.6 }}>
                 Manage your learning journey. Create, organize, and track progress across all your subjects.
               </p>
               <div style={{ display: "flex", gap: 12 }}>
                 <button style={{ ...btnPrimary, background: "#3B82F6", fontSize: 15, padding: "12px 28px", display: "flex", alignItems: "center", gap: 8 }} onClick={openCreate}>
                   <span style={{ fontSize: 18 }}>+</span> New Course
                 </button>
-                <button style={{ background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 12, padding: "12px 24px", fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "'Sora', sans-serif" }}>
+                <button style={{ background: "#FFFFFF", color: "#0F172A", border: "1px solid #DBEAFE", borderRadius: 12, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "'Sora', sans-serif", boxShadow: "0 10px 24px rgba(15,111,255,0.10)" }}>
                   📊 View Reports
                 </button>
               </div>
             </div>
             {/* Stats row */}
-            <div style={{ display: "flex", gap: 24, marginTop: 32, paddingTop: 28, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+            <div style={{ display: "flex", gap: 24, marginTop: 32, paddingTop: 28, borderTop: "1px solid rgba(15,23,42,0.08)" }}>
               {[
                 { label: "Total Courses", value: courses.length, icon: "📚" },
                 { label: "Avg Progress", value: `${Math.round(courses.reduce((a, c) => a + c.progress, 0) / courses.length)}%`, icon: "📈" },
@@ -403,8 +405,8 @@ export default function CoursesPage({ embedded = false } = {}) {
                 { label: "Active Streaks", value: courses.filter(c => c.streak > 0).length, icon: "🔥" },
               ].map(stat => (
                 <div key={stat.label}>
-                  <div style={{ color: "#93C5FD", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>{stat.icon} {stat.label}</div>
-                  <div style={{ color: "#fff", fontSize: 24, fontWeight: 800 }}>{stat.value}</div>
+                  <div style={{ color: "#1D4ED8", fontSize: 12, fontWeight: 800, marginBottom: 4 }}>{stat.icon} {stat.label}</div>
+                  <div style={{ color: "#0F172A", fontSize: 24, fontWeight: 900 }}>{stat.value}</div>
                 </div>
               ))}
             </div>
