@@ -1,103 +1,82 @@
-import { useState, useEffect } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { api, peekApiCache } from "./src/utils/api";
 
-const INITIAL_COURSES = [
-  {
-    id: 1,
-    name: "Mathematics",
-    subject: "Algebra",
-    subtitle: "Boost mastery",
-    progress: 82,
-    color: "#3B82F6",
-    colorLight: "#EFF6FF",
-    icon: "📐",
-    topics: 14,
-    completed: 11,
-    streak: 5,
-    nextTopic: "Quadratic Equations",
-    lastStudied: "2h ago",
-    totalXP: 1240,
-  },
-  {
-    id: 2,
-    name: "Sciences",
-    subject: "Biology",
-    subtitle: "2 pending",
-    progress: 61,
-    color: "#10B981",
-    colorLight: "#ECFDF5",
-    icon: "🔬",
-    topics: 18,
-    completed: 11,
-    streak: 3,
-    nextTopic: "Cell Division",
-    lastStudied: "Yesterday",
-    totalXP: 890,
-  },
-  {
-    id: 3,
-    name: "History",
-    subject: "Contemporary",
-    subtitle: "Focus area",
-    progress: 44,
-    color: "#F59E0B",
-    colorLight: "#FFFBEB",
-    icon: "🏛️",
-    topics: 12,
-    completed: 5,
-    streak: 1,
-    nextTopic: "WW2 Assessment",
-    lastStudied: "3 days ago",
-    totalXP: 430,
-  },
-  {
-    id: 4,
-    name: "Languages",
-    subject: "English",
-    subtitle: "Strong performance",
-    progress: 91,
-    color: "#8B5CF6",
-    colorLight: "#F5F3FF",
-    icon: "📚",
-    topics: 10,
-    completed: 9,
-    streak: 12,
-    nextTopic: "Grammar Workshop",
-    lastStudied: "Today",
-    totalXP: 2100,
-  },
-  {
-    id: 5,
-    name: "Physics",
-    subject: "Mechanics",
-    subtitle: "New course",
-    progress: 12,
-    color: "#EF4444",
-    colorLight: "#FEF2F2",
-    icon: "⚛️",
-    topics: 16,
-    completed: 2,
-    streak: 0,
-    nextTopic: "Newton's Laws",
-    lastStudied: "Never",
-    totalXP: 120,
-  },
-  {
-    id: 6,
-    name: "Geography",
-    subject: "Physical",
-    subtitle: "In progress",
-    progress: 35,
-    color: "#06B6D4",
-    colorLight: "#ECFEFF",
-    icon: "🌍",
-    topics: 11,
-    completed: 4,
-    streak: 2,
-    nextTopic: "Climate Zones",
-    lastStudied: "4 days ago",
-    totalXP: 310,
-  },
-];
+const COURSE_COLORS = ["#2563EB", "#06B6D4", "#10B981", "#F59E0B", "#8B5CF6", "#EF4444"];
+
+function hashToIndex(input, mod) {
+  const s = String(input || "");
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return mod <= 0 ? 0 : h % mod;
+}
+
+function clamp01(n) {
+  const x = Number(n);
+  if (!Number.isFinite(x)) return 0;
+  if (x < 0) return 0;
+  if (x > 1) return 1;
+  return x;
+}
+
+function hexToRgb(hex) {
+  const h = String(hex || "").replace("#", "").trim();
+  if (h.length !== 6) return null;
+  const n = parseInt(h, 16);
+  if (!Number.isFinite(n)) return null;
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function mixHex(baseHex, mixHexColor, mix) {
+  const a = hexToRgb(baseHex);
+  const b = hexToRgb(mixHexColor);
+  if (!a || !b) return "#F8FAFC";
+  const t = clamp01(mix);
+  const r = Math.round(a.r * (1 - t) + b.r * t);
+  const g = Math.round(a.g * (1 - t) + b.g * t);
+  const bb = Math.round(a.b * (1 - t) + b.b * t);
+  const out = (r << 16) | (g << 8) | bb;
+  return `#${out.toString(16).padStart(6, "0")}`;
+}
+
+function formatDate(value) {
+  const raw = value ? String(value) : "";
+  const d = raw ? new Date(raw) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
+function normalizeCourse(raw) {
+  const id = String(raw?.id ?? "");
+  const name = String(raw?.name ?? "Course").trim() || "Course";
+  const createdAt = raw?.createdAt || raw?.created_at || "";
+  const updatedAt = raw?.updatedAt || raw?.updated_at || "";
+  const quizCountRaw = raw?.quizCount ?? raw?.quiz_count ?? 0;
+  const quizCount = Number.isFinite(Number(quizCountRaw)) ? Number(quizCountRaw) : 0;
+  const idx = hashToIndex(id || name, COURSE_COLORS.length);
+  const color = COURSE_COLORS[idx] || "#2563EB";
+  const colorLight = mixHex(color, "#FFFFFF", 0.9);
+  const icon = String(name.slice(0, 1) || "C").toUpperCase();
+  const createdLabel = formatDate(createdAt);
+  const updatedLabel = formatDate(updatedAt);
+  return {
+    id,
+    name,
+    subject: createdLabel ? `Created ${createdLabel}` : "Created recently",
+    subtitle: quizCount > 0 ? `${quizCount} quizzes` : "No quizzes yet",
+    quizCount,
+    createdAt,
+    updatedAt,
+    updatedLabel,
+    color,
+    colorLight,
+    icon,
+  };
+}
 
 function CircleProgress({ value, color, size = 56 }) {
   const r = (size - 8) / 2;
@@ -165,7 +144,7 @@ function Toast({ toasts }) {
           animation: "slideUp 0.3s ease",
           fontFamily: "'Sora', sans-serif",
         }}>
-          {t.type === "error" ? "✕ " : "✓ "}{t.message}
+          {t.type === "error" ? "âœ• " : "âœ“ "}{t.message}
         </div>
       ))}
     </div>
@@ -173,21 +152,25 @@ function Toast({ toasts }) {
 }
 
 export default function CoursesPage({ embedded = false } = {}) {
-  const [courses, setCourses] = useState(INITIAL_COURSES);
+  const navigate = useNavigate();
+  const cachedCourses = peekApiCache("/api/courses").value;
+  const hasCachedCourses = Boolean(cachedCourses && cachedCourses.courses && cachedCourses.courses.length >= 0);
+
+  const [courses, setCourses] = useState(() => {
+    const raw = cachedCourses && cachedCourses.courses ? cachedCourses.courses : [];
+    return Array.isArray(raw) ? raw.map(normalizeCourse) : [];
+  });
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("name");
+  const [sortBy, setSortBy] = useState("created");
   const [view, setView] = useState("grid");
   const [createOpen, setCreateOpen] = useState(false);
   const [editCourse, setEditCourse] = useState(null);
   const [deleteCourse, setDeleteCourse] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasCachedCourses);
+  const [saving, setSaving] = useState(false);
+  const [deletingIds, setDeletingIds] = useState(() => new Set());
   const [toasts, setToasts] = useState([]);
-  const [form, setForm] = useState({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
-  const [activeCourse, setActiveCourse] = useState(null);
-
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 800);
-  }, []);
+  const [form, setForm] = useState({ name: "" });
 
   const addToast = (message, type = "success") => {
     const id = Date.now();
@@ -195,88 +178,152 @@ export default function CoursesPage({ embedded = false } = {}) {
     setTimeout(() => setToasts(p => p.filter(t => t.id !== id)), 3000);
   };
 
-  const filtered = courses
-    .filter(c => {
-      const q = search.toLowerCase();
-      return c.name.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q);
-    })
-    .sort((a, b) => {
-      if (sortBy === "name") return a.name.localeCompare(b.name);
-      if (sortBy === "progress") return b.progress - a.progress;
-      if (sortBy === "xp") return b.totalXP - a.totalXP;
+  const fetchCourses = async () => {
+    try {
+      if (!hasCachedCourses) setLoading(true);
+      const data = await api("/api/courses");
+      const raw = data && data.courses ? data.courses : [];
+      setCourses(Array.isArray(raw) ? raw.map(normalizeCourse) : []);
+    } catch (err) {
+      addToast(err?.message || "Failed to load courses", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = Array.isArray(courses) ? courses.slice() : [];
+    const filteredList = !q
+      ? list
+      : list.filter((c) => {
+          const hay = `${c.name || ""} ${c.subject || ""} ${c.subtitle || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+    filteredList.sort((a, b) => {
+      if (sortBy === "name") return String(a.name || "").localeCompare(String(b.name || ""));
+      if (sortBy === "quizzes") return Number(b.quizCount || 0) - Number(a.quizCount || 0);
+      if (sortBy === "created") {
+        const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return db - da;
+      }
       return 0;
     });
+    return filteredList;
+  }, [courses, search, sortBy]);
 
-  const handleCreate = () => {
-    if (!form.name.trim() || !form.subject.trim()) {
-      addToast("Name and subject are required.", "error"); return;
-    }
-    const newCourse = {
-      ...form, id: Date.now(), progress: 0, topics: 10, completed: 0,
-      streak: 0, nextTopic: "Introduction", lastStudied: "Never", totalXP: 0,
-      colorLight: "#F8FAFC", subtitle: form.subtitle || "New course",
-    };
-    setCourses(p => [...p, newCourse]);
-    setCreateOpen(false);
-    setForm({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
-    addToast(`"${newCourse.name}" course created!`);
+  const validateName = (name) => {
+    const trimmed = String(name || "").trim();
+    if (!trimmed) return "Please enter a course name.";
+    if (trimmed.length > 200) return "Course name must be at most 200 characters.";
+    return "";
   };
 
-  const handleEdit = () => {
-    if (!form.name.trim() || !form.subject.trim()) {
-      addToast("Name and subject are required.", "error"); return;
+  const handleCreate = async () => {
+    const error = validateName(form.name);
+    if (error) return addToast(error, "error");
+    try {
+      setSaving(true);
+      await api("/api/courses", { method: "POST", body: JSON.stringify({ name: form.name.trim() }) });
+      addToast("Course created successfully");
+      setCreateOpen(false);
+      setForm({ name: "" });
+      await fetchCourses();
+    } catch (err) {
+      addToast(err?.message || "Failed to create course", "error");
+    } finally {
+      setSaving(false);
     }
-    setCourses(p => p.map(c => c.id === editCourse.id ? { ...c, ...form } : c));
-    setEditCourse(null);
-    addToast(`"${form.name}" updated!`);
   };
 
-  const handleDelete = () => {
-    setCourses(p => p.filter(c => c.id !== deleteCourse.id));
-    setDeleteCourse(null);
-    addToast(`Course deleted.`);
+  const handleEdit = async () => {
+    if (!editCourse) return;
+    const error = validateName(form.name);
+    if (error) return addToast(error, "error");
+    try {
+      setSaving(true);
+      await api(`/api/courses/${editCourse.id}`, { method: "PUT", body: JSON.stringify({ name: form.name.trim() }) });
+      addToast("Course updated successfully");
+      setEditCourse(null);
+      setForm({ name: "" });
+      await fetchCourses();
+    } catch (err) {
+      addToast(err?.message || "Failed to update course", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteCourse) return;
+    try {
+      setDeletingIds((prev) => new Set(prev).add(deleteCourse.id));
+      await api(`/api/courses/${deleteCourse.id}`, { method: "DELETE" });
+      addToast("Course deleted successfully");
+      setDeleteCourse(null);
+      await fetchCourses();
+    } catch (err) {
+      addToast(err?.message || "Failed to delete course", "error");
+    } finally {
+      setDeletingIds((prev) => {
+        const next = new Set(prev);
+        if (deleteCourse?.id) next.delete(deleteCourse.id);
+        return next;
+      });
+    }
   };
 
   const openEdit = (course, e) => {
-    e.stopPropagation();
+    if (e && typeof e.stopPropagation === "function") e.stopPropagation();
     setEditCourse(course);
-    setForm({ name: course.name, subject: course.subject, subtitle: course.subtitle, icon: course.icon, color: course.color });
+    setForm({ name: course?.name || "" });
   };
 
   const openCreate = () => {
-    setForm({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
+    setForm({ name: "" });
     setCreateOpen(true);
+  };
+
+  const openCourse = (course, e) => {
+    if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+    const id = String(course?.id || "").trim();
+    if (!id) return;
+    navigate(`/student/practice/courses/${encodeURIComponent(id)}`, { state: { courseName: course?.name || "Course" } });
   };
 
   const CourseForm = ({ onSubmit, submitLabel }) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div>
-          <label style={labelStyle}>Course Name *</label>
-          <input style={inputStyle} placeholder="e.g. Mathematics" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} />
-        </div>
-        <div>
-          <label style={labelStyle}>Subject *</label>
-          <input style={inputStyle} placeholder="e.g. Algebra" value={form.subject} onChange={e => setForm(p => ({ ...p, subject: e.target.value }))} />
-        </div>
-      </div>
       <div>
-        <label style={labelStyle}>Subtitle</label>
-        <input style={inputStyle} placeholder="e.g. Boost mastery" value={form.subtitle} onChange={e => setForm(p => ({ ...p, subtitle: e.target.value }))} />
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div>
-          <label style={labelStyle}>Icon</label>
-          <input style={inputStyle} placeholder="📘" value={form.icon} onChange={e => setForm(p => ({ ...p, icon: e.target.value }))} />
-        </div>
-        <div>
-          <label style={labelStyle}>Color</label>
-          <input type="color" style={{ ...inputStyle, padding: 4, height: 42, cursor: "pointer" }} value={form.color} onChange={e => setForm(p => ({ ...p, color: e.target.value }))} />
-        </div>
+        <label style={labelStyle}>Course Name *</label>
+        <input
+          style={inputStyle}
+          placeholder="e.g. Mathematics"
+          value={form.name}
+          onChange={(e) => setForm({ name: e.target.value })}
+        />
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8, justifyContent: "flex-end" }}>
-        <button style={btnSecondary} onClick={() => { setCreateOpen(false); setEditCourse(null); }}>Cancel</button>
-        <button style={{ ...btnPrimary, background: form.color }} onClick={onSubmit}>{submitLabel}</button>
+        <button
+          style={btnSecondary}
+          disabled={saving}
+          onClick={() => {
+            setCreateOpen(false);
+            setEditCourse(null);
+            setForm({ name: "" });
+          }}
+        >
+          Cancel
+        </button>
+        <button style={btnPrimary} disabled={saving} onClick={onSubmit}>
+          {saving ? "Saving..." : submitLabel}
+        </button>
       </div>
     </div>
   );
@@ -284,7 +331,7 @@ export default function CoursesPage({ embedded = false } = {}) {
   if (loading) return (
     <div style={{ minHeight: "100vh", background: "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Sora', sans-serif" }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 40, marginBottom: 16, animation: "spin 1s linear infinite", display: "inline-block" }}>⚙️</div>
+        <div style={{ fontSize: 40, marginBottom: 16, animation: "spin 1s linear infinite", display: "inline-block" }}>âš™ï¸</div>
         <div style={{ color: "#64748B", fontWeight: 600 }}>Loading your courses...</div>
       </div>
     </div>
@@ -321,12 +368,10 @@ export default function CoursesPage({ embedded = false } = {}) {
           ...(embedded
             ? {
                 width: "100vw",
-                position: "relative",
-                left: "50%",
-                right: "50%",
-                marginLeft: "-50vw",
-                marginRight: "-50vw",
-                overflowX: "clip",
+                // Full-bleed inside Shell's centered/max-width container without shifting content off-screen.
+                marginLeft: "calc(50% - 50vw)",
+                marginRight: "calc(50% - 50vw)",
+                overflowX: "hidden",
               }
             : null),
         }}
@@ -353,7 +398,7 @@ export default function CoursesPage({ embedded = false } = {}) {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ background: "#F1F5F9", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
-                  ⭐ Level 3 · <span style={{ color: "#F59E0B" }}>200 XP</span>
+                  â­ Level 3 Â· <span style={{ color: "#F59E0B" }}>200 XP</span>
                 </div>
                 <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #3B82F6, #8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 14 }}>E</div>
               </div>
@@ -392,18 +437,35 @@ export default function CoursesPage({ embedded = false } = {}) {
                 <button style={{ ...btnPrimary, background: "#3B82F6", fontSize: 15, padding: "12px 28px", display: "flex", alignItems: "center", gap: 8 }} onClick={openCreate}>
                   <span style={{ fontSize: 18 }}>+</span> New Course
                 </button>
-                <button style={{ background: "#FFFFFF", color: "#0F172A", border: "1px solid #DBEAFE", borderRadius: 12, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "'Sora', sans-serif", boxShadow: "0 10px 24px rgba(15,111,255,0.10)" }}>
-                  📊 View Reports
+                <button
+                  style={{ background: "#FFFFFF", color: "#0F172A", border: "1px solid #DBEAFE", borderRadius: 12, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "'Sora', sans-serif", boxShadow: "0 10px 24px rgba(15,111,255,0.10)" }}
+                  onClick={() => navigate("/student/reports")}
+                >
+                  ðŸ“Š View Reports
                 </button>
               </div>
             </div>
             {/* Stats row */}
             <div style={{ display: "flex", gap: 24, marginTop: 32, paddingTop: 28, borderTop: "1px solid rgba(15,23,42,0.08)" }}>
               {[
-                { label: "Total Courses", value: courses.length, icon: "📚" },
-                { label: "Avg Progress", value: `${Math.round(courses.reduce((a, c) => a + c.progress, 0) / courses.length)}%`, icon: "📈" },
-                { label: "Total XP Earned", value: `${courses.reduce((a, c) => a + c.totalXP, 0).toLocaleString()}`, icon: "⭐" },
-                { label: "Active Streaks", value: courses.filter(c => c.streak > 0).length, icon: "🔥" },
+                { label: "Total Courses", value: courses.length, icon: "ðŸ“š" },
+                { label: "Total Quizzes", value: courses.reduce((a, c) => a + Number(c.quizCount || 0), 0), icon: "ðŸ§ " },
+                { label: "Courses With Quizzes", value: courses.filter((c) => Number(c.quizCount || 0) > 0).length, icon: "âœ…" },
+                {
+                  label: "Most Recent",
+                  value: (() => {
+                    const best = courses.reduce(
+                      (acc, c) => {
+                        const t = c.createdAt ? new Date(c.createdAt).getTime() : 0;
+                        if (!acc) return { t, name: c.name };
+                        return t > acc.t ? { t, name: c.name } : acc;
+                      },
+                      null,
+                    );
+                    return best?.name || "â€”";
+                  })(),
+                  icon: "â±ï¸",
+                },
               ].map(stat => (
                 <div key={stat.label}>
                   <div style={{ color: "#1D4ED8", fontSize: 12, fontWeight: 800, marginBottom: 4 }}>{stat.icon} {stat.label}</div>
@@ -417,7 +479,7 @@ export default function CoursesPage({ embedded = false } = {}) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
             {/* Search */}
             <div style={{ position: "relative", flex: "1 1 260px" }}>
-              <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 15, opacity: 0.4 }}>🔍</span>
+              <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 15, opacity: 0.4 }}>ðŸ”</span>
               <input
                 style={{ ...inputStyle, paddingLeft: 40, maxWidth: 340, border: "1.5px solid #E2E8F0" }}
                 placeholder="Search courses..."
@@ -428,12 +490,12 @@ export default function CoursesPage({ embedded = false } = {}) {
             {/* Sort */}
             <select style={{ ...inputStyle, width: "auto", padding: "8px 14px", border: "1.5px solid #E2E8F0" }} value={sortBy} onChange={e => setSortBy(e.target.value)}>
               <option value="name">Sort: Name</option>
-              <option value="progress">Sort: Progress</option>
-              <option value="xp">Sort: XP</option>
+              <option value="created">Sort: Created</option>
+              <option value="quizzes">Sort: Quizzes</option>
             </select>
             {/* View toggle */}
             <div style={{ display: "flex", background: "#fff", border: "1.5px solid #E2E8F0", borderRadius: 10, overflow: "hidden" }}>
-              {[["grid", "⊞"], ["list", "☰"]].map(([v, icon]) => (
+              {[["grid", "âŠž"], ["list", "â˜°"]].map(([v, icon]) => (
                 <button key={v} style={{
                   padding: "8px 14px", background: view === v ? "#EFF6FF" : "transparent",
                   color: view === v ? "#3B82F6" : "#94A3B8", border: "none", cursor: "pointer", fontSize: 16,
@@ -448,7 +510,7 @@ export default function CoursesPage({ embedded = false } = {}) {
           {/* EMPTY STATE */}
           {filtered.length === 0 && (
             <div style={{ textAlign: "center", padding: "80px 20px", background: "#fff", borderRadius: 20, border: "1.5px dashed #E2E8F0" }}>
-              <div style={{ fontSize: 56, marginBottom: 16 }}>📭</div>
+              <div style={{ fontSize: 56, marginBottom: 16 }}>ðŸ“­</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", marginBottom: 8 }}>No courses found</div>
               <div style={{ color: "#94A3B8", marginBottom: 24 }}>Try adjusting your search or filters.</div>
               <button style={{ ...btnPrimary, margin: "0 auto" }} onClick={openCreate}>+ Create Your First Course</button>
@@ -469,7 +531,7 @@ export default function CoursesPage({ embedded = false } = {}) {
                       border: "1.5px solid #F1F5F9", cursor: "pointer",
                       animation: `fadeIn 0.4s ease both`, animationDelay: `${i * 0.07}s`,
                     }}
-                    onClick={() => setActiveCourse(activeCourse?.id === course.id ? null : course)}
+                    onClick={() => openCourse(course)}
                   >
                     {/* Top bar */}
                     <div style={{ height: 5, background: course.color }} />
@@ -481,73 +543,41 @@ export default function CoursesPage({ embedded = false } = {}) {
                           </div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 17, color: "#0F172A", marginBottom: 2 }}>{course.name}</div>
-                            <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} · {course.subtitle}</div>
+                            <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} Â· {course.subtitle}</div>
                           </div>
                         </div>
                         <div style={{ display: "flex", gap: 6 }}>
-                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => openEdit(course, e)} title="Edit">✏️</button>
-                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => { e.stopPropagation(); setDeleteCourse(course); }} title="Delete">🗑️</button>
+                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => openEdit(course, e)} title="Edit">âœï¸</button>
+                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => { e.stopPropagation(); setDeleteCourse(course); }} title="Delete">ðŸ—‘ï¸</button>
                         </div>
                       </div>
 
-                      {/* Progress */}
-                      <div style={{ marginBottom: 16 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 7 }}>
-                          <span style={{ fontSize: 12, color: "#94A3B8", fontWeight: 600 }}>PROGRESS</span>
-                          <span style={{ fontSize: 13, fontWeight: 700, color: course.color }}>{course.progress}%</span>
+                      {/* Meta */}
+                      <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+                        <div style={{ flex: 1, background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 14, padding: "12px 14px" }}>
+                          <div style={{ fontSize: 12, color: "#94A3B8", fontWeight: 700, letterSpacing: 0.4, marginBottom: 6 }}>QUIZZES</div>
+                          <div style={{ fontSize: 18, fontWeight: 900, color: "#0F172A" }}>{Number(course.quizCount || 0)}</div>
                         </div>
-                        <div style={{ height: 7, background: "#F1F5F9", borderRadius: 10, overflow: "hidden" }}>
-                          <div style={{ height: "100%", width: `${course.progress}%`, background: course.color, borderRadius: 10, transition: "width 1s ease" }} />
-                        </div>
-                      </div>
-
-                      {/* Stats row */}
-                      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-                        <div style={{ flex: 1, background: "#F8FAFC", borderRadius: 10, padding: "10px 12px", textAlign: "center" }}>
-                          <div style={{ fontSize: 16, fontWeight: 700, color: "#0F172A" }}>{course.completed}/{course.topics}</div>
-                          <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600 }}>TOPICS</div>
-                        </div>
-                        <div style={{ flex: 1, background: "#F8FAFC", borderRadius: 10, padding: "10px 12px", textAlign: "center" }}>
-                          <div style={{ fontSize: 16, fontWeight: 700, color: course.streak > 0 ? "#F59E0B" : "#CBD5E1" }}>{course.streak > 0 ? `🔥 ${course.streak}` : "—"}</div>
-                          <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600 }}>STREAK</div>
-                        </div>
-                        <div style={{ flex: 1, background: "#F8FAFC", borderRadius: 10, padding: "10px 12px", textAlign: "center" }}>
-                          <div style={{ fontSize: 16, fontWeight: 700, color: "#8B5CF6" }}>{course.totalXP.toLocaleString()}</div>
-                          <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 600 }}>XP</div>
+                        <div style={{ flex: 1, background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 14, padding: "12px 14px" }}>
+                          <div style={{ fontSize: 12, color: "#94A3B8", fontWeight: 700, letterSpacing: 0.4, marginBottom: 6 }}>LAST UPDATE</div>
+                          <div style={{ fontSize: 13, fontWeight: 800, color: "#0F172A" }}>
+                            {course.updatedLabel || formatDate(course.createdAt) || "â€”"}
+                          </div>
                         </div>
                       </div>
 
                       {/* Bottom row */}
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "4px 10px" }}>
-                            Last studied: {course.lastStudied}
-                          </span>
-                        </div>
+                        <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "4px 10px" }}>
+                          {course.subtitle}
+                        </span>
                         <button
                           style={{ ...btnPrimary, background: course.color, padding: "7px 16px", fontSize: 13, display: "flex", alignItems: "center", gap: 5 }}
-                          onClick={e => { e.stopPropagation(); addToast(`Opening ${course.name} practice...`); }}
+                          onClick={(e) => openCourse(course, e)}
                         >
-                          Practice ›
+                          Open â€º
                         </button>
                       </div>
-
-                      {/* Expanded details */}
-                      {activeCourse?.id === course.id && (
-                        <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid #F1F5F9", animation: "fadeIn 0.2s ease" }}>
-                          <div style={{ fontSize: 12, color: "#64748B", fontWeight: 600, marginBottom: 10 }}>NEXT UP</div>
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: course.colorLight, borderRadius: 12, padding: "12px 14px" }}>
-                            <div>
-                              <div style={{ fontWeight: 700, fontSize: 14, color: "#0F172A" }}>{course.nextTopic}</div>
-                              <div style={{ fontSize: 12, color: "#94A3B8", marginTop: 2 }}>Recommended by AI tutor</div>
-                            </div>
-                            <button style={{ ...btnPrimary, background: course.color, padding: "8px 16px", fontSize: 13 }}
-                              onClick={e => { e.stopPropagation(); addToast(`Starting ${course.nextTopic}...`); }}>
-                              Start →
-                            </button>
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </div>
                 );
@@ -560,45 +590,45 @@ export default function CoursesPage({ embedded = false } = {}) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {filtered.map((course, i) => {
                 return (
-                  <div key={course.id} className="course-card" style={{
+                  <div
+                    key={course.id}
+                    className="course-card"
+                    style={{
                     background: "#fff", borderRadius: 16, padding: "18px 24px",
                     display: "flex", alignItems: "center", gap: 20,
                     boxShadow: "0 2px 8px rgba(0,0,0,0.05)", border: "1.5px solid #F1F5F9",
                     animation: `fadeIn 0.3s ease both`, animationDelay: `${i * 0.04}s`,
-                  }}>
+                    cursor: "pointer",
+                  }}
+                    onClick={() => openCourse(course)}
+                  >
                     <div style={{ width: 4, height: 52, borderRadius: 4, background: course.color, flexShrink: 0 }} />
                     <div style={{ width: 44, height: 44, borderRadius: 12, background: course.colorLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{course.icon}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 16, color: "#0F172A" }}>{course.name}</div>
-                      <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} · {course.subtitle}</div>
+                      <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} Â· {course.subtitle}</div>
                     </div>
-                    <div style={{ width: 180 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-                        <span style={{ fontSize: 12, color: "#94A3B8" }}>Progress</span>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: course.color }}>{course.progress}%</span>
-                      </div>
-                      <div style={{ height: 6, background: "#F1F5F9", borderRadius: 10, overflow: "hidden" }}>
-                        <div style={{ height: "100%", width: `${course.progress}%`, background: course.color, borderRadius: 10 }} />
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-                      <div style={{ textAlign: "center" }}>
-                        <div style={{ fontWeight: 700, color: "#0F172A" }}>{course.completed}/{course.topics}</div>
-                        <div style={{ fontSize: 11, color: "#94A3B8" }}>Topics</div>
-                      </div>
-                      <div style={{ textAlign: "center" }}>
-                        <div style={{ fontWeight: 700, color: "#8B5CF6" }}>{course.totalXP.toLocaleString()}</div>
-                        <div style={{ fontSize: 11, color: "#94A3B8" }}>XP</div>
-                      </div>
-                      <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
-                        Last: {course.lastStudied}
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                      <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
+                        Quizzes: {Number(course.quizCount || 0)}
+                      </span>
+                      <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
+                        Updated: {course.updatedLabel || formatDate(course.createdAt) || "â€”"}
                       </span>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                      <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => openEdit(course, e)}>✏️</button>
-                      <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={() => setDeleteCourse(course)}>🗑️</button>
-                      <button style={{ ...btnPrimary, background: course.color, padding: "7px 18px", fontSize: 13 }} onClick={() => addToast(`Opening ${course.name} practice...`)}>
-                        Practice ›
+                      <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => openEdit(course, e)} title="Edit">âœï¸</button>
+                      <button
+                        className="action-btn"
+                        style={{ width: 34, height: 34, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", opacity: deletingIds.has(course.id) ? 0.6 : 1 }}
+                        onClick={(e) => { e.stopPropagation(); setDeleteCourse(course); }}
+                        disabled={deletingIds.has(course.id)}
+                        title="Delete"
+                      >
+                        ðŸ—‘ï¸
+                      </button>
+                      <button style={{ ...btnPrimary, background: course.color, padding: "7px 18px", fontSize: 13 }} onClick={(e) => openCourse(course, e)}>
+                        Open â€º
                       </button>
                     </div>
                   </div>
@@ -612,16 +642,21 @@ export default function CoursesPage({ embedded = false } = {}) {
             <div style={{ fontWeight: 700, fontSize: 14, color: "#94A3B8", letterSpacing: 1, marginBottom: 16 }}>QUICK ACTIONS</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
               {[
-                { icon: "📝", label: "Take a Test", sub: "0 assigned" },
-                { icon: "🤖", label: "Ask EvalBot", sub: "AI assistant" },
-                { icon: "📊", label: "View Reports", sub: "Full analytics" },
-                { icon: "🏆", label: "Challenges", sub: "2 active" },
+                { icon: "ðŸ“", label: "Take a Test", sub: "0 assigned" },
+                { icon: "ðŸ¤–", label: "Ask EvalBot", sub: "AI assistant" },
+                { icon: "ðŸ“Š", label: "View Reports", sub: "Full analytics" },
+                { icon: "ðŸ†", label: "Challenges", sub: "2 active" },
               ].map(a => (
                 <button key={a.label} className="quick-btn" style={{
                   background: "#fff", border: "1.5px solid #E2E8F0", borderRadius: 16,
                   padding: "18px 20px", cursor: "pointer", textAlign: "left", fontFamily: "'Sora', sans-serif",
                   display: "flex", alignItems: "center", gap: 14,
-                }} onClick={() => addToast(`Opening ${a.label}...`)}>
+                }} onClick={() => {
+                  if (a.label === "Take a Test") navigate("/student/tests");
+                  else if (a.label === "Ask EvalBot") navigate("/student/Evalbot");
+                  else if (a.label === "View Reports") navigate("/student/reports");
+                  else addToast(`Opening ${a.label}...`);
+                }}>
                   <span style={{ fontSize: 22 }}>{a.icon}</span>
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 15, color: "#0F172A" }}>{a.label}</div>
@@ -634,23 +669,31 @@ export default function CoursesPage({ embedded = false } = {}) {
         </div>
 
         {/* CREATE MODAL */}
-        <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="✨ Create New Course">
+        <Modal open={createOpen} onClose={() => { setCreateOpen(false); setForm({ name: "" }); }} title="âœ¨ Create New Course">
           <CourseForm onSubmit={handleCreate} submitLabel="Create Course" />
         </Modal>
 
         {/* EDIT MODAL */}
-        <Modal open={!!editCourse} onClose={() => setEditCourse(null)} title="✏️ Edit Course">
+        <Modal open={!!editCourse} onClose={() => { setEditCourse(null); setForm({ name: "" }); }} title="âœï¸ Edit Course">
           <CourseForm onSubmit={handleEdit} submitLabel="Save Changes" />
         </Modal>
 
         {/* DELETE MODAL */}
-        <Modal open={!!deleteCourse} onClose={() => setDeleteCourse(null)} title="🗑️ Delete Course">
+        <Modal open={!!deleteCourse} onClose={() => setDeleteCourse(null)} title="ðŸ—‘ï¸ Delete Course">
           <p style={{ color: "#475569", marginBottom: 24, lineHeight: 1.6 }}>
             Are you sure you want to delete <strong>{deleteCourse?.name}</strong>? This action cannot be undone.
           </p>
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-            <button style={btnSecondary} onClick={() => setDeleteCourse(null)}>Cancel</button>
-            <button style={{ ...btnPrimary, background: "#EF4444" }} onClick={handleDelete}>Delete Course</button>
+            <button style={btnSecondary} disabled={deleteCourse && deletingIds.has(deleteCourse.id)} onClick={() => setDeleteCourse(null)}>
+              Cancel
+            </button>
+            <button
+              style={{ ...btnPrimary, background: "#EF4444", opacity: deleteCourse && deletingIds.has(deleteCourse.id) ? 0.7 : 1 }}
+              disabled={deleteCourse && deletingIds.has(deleteCourse.id)}
+              onClick={handleDelete}
+            >
+              {deleteCourse && deletingIds.has(deleteCourse.id) ? "Deleting..." : "Delete Course"}
+            </button>
           </div>
         </Modal>
 
