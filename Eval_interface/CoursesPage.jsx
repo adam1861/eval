@@ -15,7 +15,6 @@ const INITIAL_COURSES = [
     streak: 5,
     nextTopic: "Quadratic Equations",
     lastStudied: "2h ago",
-    difficulty: "Intermediate",
     totalXP: 1240,
   },
   {
@@ -32,7 +31,6 @@ const INITIAL_COURSES = [
     streak: 3,
     nextTopic: "Cell Division",
     lastStudied: "Yesterday",
-    difficulty: "Advanced",
     totalXP: 890,
   },
   {
@@ -49,7 +47,6 @@ const INITIAL_COURSES = [
     streak: 1,
     nextTopic: "WW2 Assessment",
     lastStudied: "3 days ago",
-    difficulty: "Beginner",
     totalXP: 430,
   },
   {
@@ -64,9 +61,8 @@ const INITIAL_COURSES = [
     topics: 10,
     completed: 9,
     streak: 12,
-    nextTopic: "Advanced Grammar",
+    nextTopic: "Grammar Workshop",
     lastStudied: "Today",
-    difficulty: "Advanced",
     totalXP: 2100,
   },
   {
@@ -83,7 +79,6 @@ const INITIAL_COURSES = [
     streak: 0,
     nextTopic: "Newton's Laws",
     lastStudied: "Never",
-    difficulty: "Intermediate",
     totalXP: 120,
   },
   {
@@ -100,16 +95,9 @@ const INITIAL_COURSES = [
     streak: 2,
     nextTopic: "Climate Zones",
     lastStudied: "4 days ago",
-    difficulty: "Beginner",
     totalXP: 310,
   },
 ];
-
-const difficultyColors = {
-  Beginner: { bg: "#F0FDF4", text: "#16A34A" },
-  Intermediate: { bg: "#FFF7ED", text: "#EA580C" },
-  Advanced: { bg: "#FDF2F8", text: "#9333EA" },
-};
 
 function CircleProgress({ value, color, size = 56 }) {
   const r = (size - 8) / 2;
@@ -187,7 +175,6 @@ function Toast({ toasts }) {
 export default function CoursesPage({ embedded = false } = {}) {
   const [courses, setCourses] = useState(INITIAL_COURSES);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
   const [sortBy, setSortBy] = useState("name");
   const [view, setView] = useState("grid");
   const [createOpen, setCreateOpen] = useState(false);
@@ -195,7 +182,7 @@ export default function CoursesPage({ embedded = false } = {}) {
   const [deleteCourse, setDeleteCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState([]);
-  const [form, setForm] = useState({ name: "", subject: "", subtitle: "", difficulty: "Beginner", icon: "📘", color: "#3B82F6" });
+  const [form, setForm] = useState({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
   const [activeCourse, setActiveCourse] = useState(null);
 
   useEffect(() => {
@@ -213,7 +200,6 @@ export default function CoursesPage({ embedded = false } = {}) {
       const q = search.toLowerCase();
       return c.name.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q);
     })
-    .filter(c => filter === "All" || c.difficulty === filter)
     .sort((a, b) => {
       if (sortBy === "name") return a.name.localeCompare(b.name);
       if (sortBy === "progress") return b.progress - a.progress;
@@ -232,7 +218,7 @@ export default function CoursesPage({ embedded = false } = {}) {
     };
     setCourses(p => [...p, newCourse]);
     setCreateOpen(false);
-    setForm({ name: "", subject: "", subtitle: "", difficulty: "Beginner", icon: "📘", color: "#3B82F6" });
+    setForm({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
     addToast(`"${newCourse.name}" course created!`);
   };
 
@@ -254,11 +240,11 @@ export default function CoursesPage({ embedded = false } = {}) {
   const openEdit = (course, e) => {
     e.stopPropagation();
     setEditCourse(course);
-    setForm({ name: course.name, subject: course.subject, subtitle: course.subtitle, difficulty: course.difficulty, icon: course.icon, color: course.color });
+    setForm({ name: course.name, subject: course.subject, subtitle: course.subtitle, icon: course.icon, color: course.color });
   };
 
   const openCreate = () => {
-    setForm({ name: "", subject: "", subtitle: "", difficulty: "Beginner", icon: "📘", color: "#3B82F6" });
+    setForm({ name: "", subject: "", subtitle: "", icon: "📘", color: "#3B82F6" });
     setCreateOpen(true);
   };
 
@@ -278,7 +264,7 @@ export default function CoursesPage({ embedded = false } = {}) {
         <label style={labelStyle}>Subtitle</label>
         <input style={inputStyle} placeholder="e.g. Boost mastery" value={form.subtitle} onChange={e => setForm(p => ({ ...p, subtitle: e.target.value }))} />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div>
           <label style={labelStyle}>Icon</label>
           <input style={inputStyle} placeholder="📘" value={form.icon} onChange={e => setForm(p => ({ ...p, icon: e.target.value }))} />
@@ -286,14 +272,6 @@ export default function CoursesPage({ embedded = false } = {}) {
         <div>
           <label style={labelStyle}>Color</label>
           <input type="color" style={{ ...inputStyle, padding: 4, height: 42, cursor: "pointer" }} value={form.color} onChange={e => setForm(p => ({ ...p, color: e.target.value }))} />
-        </div>
-        <div>
-          <label style={labelStyle}>Difficulty</label>
-          <select style={inputStyle} value={form.difficulty} onChange={e => setForm(p => ({ ...p, difficulty: e.target.value }))}>
-            <option>Beginner</option>
-            <option>Intermediate</option>
-            <option>Advanced</option>
-          </select>
         </div>
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 8, justifyContent: "flex-end" }}>
@@ -447,18 +425,6 @@ export default function CoursesPage({ embedded = false } = {}) {
                 onChange={e => setSearch(e.target.value)}
               />
             </div>
-            {/* Difficulty filter */}
-            <div style={{ display: "flex", gap: 6 }}>
-              {["All", "Beginner", "Intermediate", "Advanced"].map(f => (
-                <button key={f} className="filter-btn" style={{
-                  padding: "8px 16px", borderRadius: 20, border: "1.5px solid",
-                  borderColor: filter === f ? "#3B82F6" : "#E2E8F0",
-                  background: filter === f ? "#EFF6FF" : "#fff",
-                  color: filter === f ? "#3B82F6" : "#64748B",
-                  fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Sora', sans-serif",
-                }} onClick={() => setFilter(f)}>{f}</button>
-              ))}
-            </div>
             {/* Sort */}
             <select style={{ ...inputStyle, width: "auto", padding: "8px 14px", border: "1.5px solid #E2E8F0" }} value={sortBy} onChange={e => setSortBy(e.target.value)}>
               <option value="name">Sort: Name</option>
@@ -493,7 +459,6 @@ export default function CoursesPage({ embedded = false } = {}) {
           {view === "grid" && filtered.length > 0 && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 20 }}>
               {filtered.map((course, i) => {
-                const diff = difficultyColors[course.difficulty];
                 return (
                   <div
                     key={course.id}
@@ -555,8 +520,9 @@ export default function CoursesPage({ embedded = false } = {}) {
                       {/* Bottom row */}
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={{ background: diff.bg, color: diff.text, fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "3px 8px" }}>{course.difficulty}</span>
-                          <span style={{ fontSize: 12, color: "#CBD5E1" }}>· {course.lastStudied}</span>
+                          <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "4px 10px" }}>
+                            Last studied: {course.lastStudied}
+                          </span>
                         </div>
                         <button
                           style={{ ...btnPrimary, background: course.color, padding: "7px 16px", fontSize: 13, display: "flex", alignItems: "center", gap: 5 }}
@@ -593,7 +559,6 @@ export default function CoursesPage({ embedded = false } = {}) {
           {view === "list" && filtered.length > 0 && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {filtered.map((course, i) => {
-                const diff = difficultyColors[course.difficulty];
                 return (
                   <div key={course.id} className="course-card" style={{
                     background: "#fff", borderRadius: 16, padding: "18px 24px",
@@ -625,7 +590,9 @@ export default function CoursesPage({ embedded = false } = {}) {
                         <div style={{ fontWeight: 700, color: "#8B5CF6" }}>{course.totalXP.toLocaleString()}</div>
                         <div style={{ fontSize: 11, color: "#94A3B8" }}>XP</div>
                       </div>
-                      <span style={{ background: diff.bg, color: diff.text, fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "4px 10px" }}>{course.difficulty}</span>
+                      <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
+                        Last: {course.lastStudied}
+                      </span>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
                       <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => openEdit(course, e)}>✏️</button>
