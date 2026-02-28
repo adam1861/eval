@@ -335,7 +335,24 @@ export default function CoursesPage({ embedded = false } = {}) {
         ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #F1F5F9; } ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
       `}</style>
 
-      <div style={{ minHeight: embedded ? "auto" : "100vh", background: "#F1F5F9", fontFamily: "'Sora', sans-serif" }}>
+      <div
+        style={{
+          minHeight: embedded ? "auto" : "100vh",
+          background: "#F1F5F9",
+          fontFamily: "'Sora', sans-serif",
+          ...(embedded
+            ? {
+                width: "100vw",
+                position: "relative",
+                left: "50%",
+                right: "50%",
+                marginLeft: "-50vw",
+                marginRight: "-50vw",
+                overflowX: "clip",
+              }
+            : null),
+        }}
+      >
         {!embedded && (
           <>
             {/* NAV */}
@@ -366,7 +383,13 @@ export default function CoursesPage({ embedded = false } = {}) {
           </>
         )}
 
-        <div style={{ maxWidth: 1300, margin: "0 auto", padding: "32px 24px" }}>
+        <div
+          style={{
+            maxWidth: embedded ? "none" : 1300,
+            margin: embedded ? 0 : "0 auto",
+            padding: embedded ? "28px 28px" : "32px 24px",
+          }}
+        >
           {/* HERO */}
           <div style={{
             background: "linear-gradient(135deg, #FFFFFF 0%, #EEF6FF 55%, #DBEAFE 100%)",
