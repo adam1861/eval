@@ -184,7 +184,7 @@ function Toast({ toasts }) {
   );
 }
 
-export default function CoursesPage() {
+export default function CoursesPage({ embedded = false } = {}) {
   const [courses, setCourses] = useState(INITIAL_COURSES);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
@@ -335,32 +335,36 @@ export default function CoursesPage() {
         ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #F1F5F9; } ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
       `}</style>
 
-      <div style={{ minHeight: "100vh", background: "#F1F5F9", fontFamily: "'Sora', sans-serif" }}>
-        {/* NAV */}
-        <nav style={{
-          background: "#fff", borderBottom: "1px solid #E2E8F0",
-          padding: "0 32px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between",
-          position: "sticky", top: 0, zIndex: 100, boxShadow: "0 1px 8px rgba(0,0,0,0.04)",
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
-            <span style={{ fontWeight: 800, fontSize: 18, color: "#3B82F6", letterSpacing: "-0.5px" }}>Efaix eval</span>
-            {["Dashboard", "Courses", "Tests", "Reports", "My Progress"].map(item => (
-              <button key={item} style={{
-                background: item === "Courses" ? "#3B82F6" : "transparent",
-                color: item === "Courses" ? "#fff" : "#64748B",
-                border: "none", borderRadius: 24, padding: "6px 18px",
-                fontWeight: 600, fontSize: 14, cursor: "pointer",
-                fontFamily: "'Sora', sans-serif",
-              }}>{item}</button>
-            ))}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ background: "#F1F5F9", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
-              ⭐ Level 3 · <span style={{ color: "#F59E0B" }}>200 XP</span>
-            </div>
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #3B82F6, #8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 14 }}>E</div>
-          </div>
-        </nav>
+      <div style={{ minHeight: embedded ? "auto" : "100vh", background: "#F1F5F9", fontFamily: "'Sora', sans-serif" }}>
+        {!embedded && (
+          <>
+            {/* NAV */}
+            <nav style={{
+              background: "#fff", borderBottom: "1px solid #E2E8F0",
+              padding: "0 32px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between",
+              position: "sticky", top: 0, zIndex: 100, boxShadow: "0 1px 8px rgba(0,0,0,0.04)",
+            }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+                <span style={{ fontWeight: 800, fontSize: 18, color: "#3B82F6", letterSpacing: "-0.5px" }}>Efaix eval</span>
+                {["Dashboard", "Courses", "Tests", "Reports", "My Progress"].map(item => (
+                  <button key={item} style={{
+                    background: item === "Courses" ? "#3B82F6" : "transparent",
+                    color: item === "Courses" ? "#fff" : "#64748B",
+                    border: "none", borderRadius: 24, padding: "6px 18px",
+                    fontWeight: 600, fontSize: 14, cursor: "pointer",
+                    fontFamily: "'Sora', sans-serif",
+                  }}>{item}</button>
+                ))}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ background: "#F1F5F9", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
+                  ⭐ Level 3 · <span style={{ color: "#F59E0B" }}>200 XP</span>
+                </div>
+                <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #3B82F6, #8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 14 }}>E</div>
+              </div>
+            </nav>
+          </>
+        )}
 
         <div style={{ maxWidth: 1300, margin: "0 auto", padding: "32px 24px" }}>
           {/* HERO */}
