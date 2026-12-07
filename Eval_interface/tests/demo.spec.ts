@@ -56,5 +56,6 @@ test("sample reports show the class results and percentage scores", async ({ pag
   await expect(page.getByText("80%", { exact: true })).toBeVisible();
   await page.goto("/student/reports");
   await expect(page.getByText("67%", { exact: true })).toBeVisible();
+  await expect(page.getByText("3m", { exact: true })).toBeVisible();
   await expect(page.getByText("58% mastery", { exact: true })).toBeVisible();
 });

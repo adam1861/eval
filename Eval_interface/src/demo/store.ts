@@ -48,7 +48,7 @@ export function demoRequest(path: string, options: RequestInit = {}): any {
     activity: [], plan: { level: "school" },
   };
   if (p === "/api/student/plan") return { plan_level: "school", daily_question_cap: 60, used_today: 12, remaining: 48 };
-  if (p === "/api/student/practice/history") return { sessions: [{ id: "practice-1", testId: "test-2", test_id: "test-2", title: "Algorithmic Thinking", question_count: 3, score: 2, percent: 67, completedAt: now(), completed_at: now(), created_at: now(), time_spent: 180, strengths: ["Data structures"], weaknesses: ["Algorithms"] }] };
+  if (p === "/api/student/practice/history") return { sessions: [{ id: "practice-1", testId: "test-2", test_id: "test-2", title: "Algorithmic Thinking", question_count: 3, score: 2, percent: 67, completedAt: now(), completed_at: now(), created_at: now(), time_spent: 3, strengths: ["Data structures"], weaknesses: ["Algorithms"] }] };
   if (p === "/api/reports/insights") return clone(insights);
   if (p === "/api/admin/overview") return { totals: { users: state.users.length, classes: state.classes.length, tests: state.tests.length, ready_tests: state.tests.filter(t => t.status === "ready").length }, mastery: { average: 74, at_risk_students: 1, at_risk_percent: 12 }, recent_activity: [{ id: "audit-1", actor: "Jordan Lee", action: "test_assigned", created_at: now() }] };
   if (p === "/api/superadmin/overview") return {
