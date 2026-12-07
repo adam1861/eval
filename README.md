@@ -4,6 +4,8 @@ An interactive showcase of an assessment and learning platform, built with **Rea
 
 ![Eval demo role selection](docs/assets/demo.png)
 
+**[Open the live demo](https://eval-portfolio-demo.vercel.app)**
+
 ## Explore the demo
 
 | Role | What to explore |
