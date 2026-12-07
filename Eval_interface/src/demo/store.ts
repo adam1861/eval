@@ -16,8 +16,8 @@ const insights = {
     { concept: "Algorithms", avg_mastery: 58, attempts: 9, incorrect: 4 },
     { concept: "Trees", avg_mastery: 65, attempts: 6, incorrect: 2 },
   ],
-  misconceptions: [{ concept: "Algorithms", frequency: 4 }],
-  weak_concepts: [{ concept: "Algorithms", mastery: 58 }],
+  misconceptions: [{ concept: "Algorithms", frequency: 4, count: 4 }],
+  weak_concepts: [{ concept: "Algorithms", mastery: 58, avg_mastery: 58 }],
   recommendations: ["Review binary search before your next practice session."],
 };
 const reply = "Demo response: break the problem into smaller steps. A queue is first-in, first-out; binary search halves a sorted list; preorder visits the root first. Try the sample assessment to check your understanding. This is a scripted preview, not a live AI response.";
@@ -41,14 +41,14 @@ export function demoRequest(path: string, options: RequestInit = {}): any {
     return clone({ user });
   }
   if (p === "/api/student/overview") return {
-    mastery: { overall: 74, weak: [{ concept: "Algorithms", mastery: 58 }], strong: [{ concept: "Data structures", mastery: 85 }] },
+    mastery: { overall: 74, weak: [{ concept: "Algorithms", mastery: 58, avg_mastery: 58 }], strong: [{ concept: "Data structures", mastery: 85 }] },
     streak: { days: 7 }, gamification: { xp_total: 1240, level: 5 }, base_test_id: "test-1",
     continue: { type: "assignment", assignment_id: "assignment-1" },
     progress: Array.from({ length: 7 }, (_, i) => ({ date: new Date(Date.now() - (6-i)*86400000).toISOString().slice(0,10), mastery: 56+i*3, questions: 5+i })),
     activity: [], plan: { level: "school" },
   };
   if (p === "/api/student/plan") return { plan_level: "school", daily_question_cap: 60, used_today: 12, remaining: 48 };
-  if (p === "/api/student/practice/history") return { sessions: [{ id: "practice-1", testId: "test-2", test_id: "test-2", title: "Algorithmic Thinking", question_count: 3, score: 2, percent: 67, completedAt: now(), created_at: now() }] };
+  if (p === "/api/student/practice/history") return { sessions: [{ id: "practice-1", testId: "test-2", test_id: "test-2", title: "Algorithmic Thinking", question_count: 3, score: 2, percent: 67, completedAt: now(), completed_at: now(), created_at: now(), time_spent: 180, strengths: ["Data structures"], weaknesses: ["Algorithms"] }] };
   if (p === "/api/reports/insights") return clone(insights);
   if (p === "/api/admin/overview") return { totals: { users: state.users.length, classes: state.classes.length, tests: state.tests.length, ready_tests: state.tests.filter(t => t.status === "ready").length }, mastery: { average: 74, at_risk_students: 1, at_risk_percent: 12 }, recent_activity: [{ id: "audit-1", actor: "Jordan Lee", action: "test_assigned", created_at: now() }] };
   if (p === "/api/superadmin/overview") return {
@@ -62,7 +62,7 @@ export function demoRequest(path: string, options: RequestInit = {}): any {
   };
   if (p === "/api/classes/health") return { classes: Object.fromEntries(state.classes.map(c => [c.id, { name: c.name, avg_mastery: 74, struggling_percent: 12, last_activity_at: now(), students: c.studentIds.length }])) };
   if (p.endsWith("/analytics") && parts[1] === "classes") return { avg_mastery: 74, students: [], concept_mastery: insights.concept_mastery, weak_concepts: insights.weak_concepts };
-  if (p === "/api/teacher/engagement") return { active_students: 1, total_students: 1, engagement_rate: 85, completion_rate: 80, avg_streak: 7, students: [] };
+  if (p === "/api/teacher/engagement") return { active_students: 1, total_students: 1, engagement_rate: 85, completion_rate: 80, avg_streak: 7, students: 1, avg_xp_per_day: 40, streak_participation: "100%" };
   if (p === "/api/config") {
     if (!read) Object.assign(state.config, body);
     return clone({ config: state.config });

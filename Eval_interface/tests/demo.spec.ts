@@ -48,3 +48,13 @@ test("course edits stay local and reset on reload", async ({ page }) => {
   await expect(page.getByText("Demo revision course", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Computer Science Foundations", { exact: true }).first()).toBeVisible();
 });
+
+test("sample reports show the class results and percentage scores", async ({ page }) => {
+  await page.goto("/teacher/reports/class-1");
+  await expect(page).toHaveURL("/teacher/reports/class-1");
+  await expect(page.getByRole("heading", { name: "Alex Morgan", exact: true })).toBeVisible();
+  await expect(page.getByText("80%", { exact: true })).toBeVisible();
+  await page.goto("/student/reports");
+  await expect(page.getByText("67%", { exact: true })).toBeVisible();
+  await expect(page.getByText("58% mastery", { exact: true })).toBeVisible();
+});

@@ -49,18 +49,18 @@ function normalizeTeacherClasses(raw: any[], teacherId: string): ClassInfo[] {
         : Array.isArray(c?.teacherIds)
           ? c.teacherIds
           : [];
-      return teachers.map(String).includes(String(teacherId));
+      return teachers.map((teacher: any) => String(teacher?.id || teacher)).includes(String(teacherId));
     })
     .map((c) => ({
       id: String(c.id),
       name: String(c.name || "Class"),
       teachers: Array.isArray(c.teachers)
-        ? c.teachers.map(String)
+        ? c.teachers.map((teacher: any) => String(teacher?.id || teacher))
         : Array.isArray(c.teacherIds)
           ? c.teacherIds.map(String)
           : [],
       students: Array.isArray(c.students)
-        ? c.students.map(String)
+        ? c.students.map((student: any) => String(student?.id || student))
         : Array.isArray(c.studentIds)
           ? c.studentIds.map(String)
           : [],

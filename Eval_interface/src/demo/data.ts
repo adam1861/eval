@@ -29,11 +29,11 @@ export function seedData() {
     courseId: "course-1", course_id: "course-1", createdBy: "demo-teacher", creatorName: "Jordan Lee",
     approved: true, approvedAt: createdAt, language: "en", difficulty: "mixed", questions,
   }));
-  const assignments = [{ id: "assignment-1", testId: "test-1", test_id: "test-1", title: tests[0].title,
+  const assignments = [{ test: tests[0], id: "assignment-1", testId: "test-1", test_id: "test-1", title: tests[0].title,
     testTitle: tests[0].title, classId: "class-1", className: classes[0].name,
     classIds: ["class-1"], status: "pending", dueAt: new Date(Date.now() + 7 * 86400000).toISOString(),
     createdAt, questionLimit: 3, question_count: 3, timeLimitMinutes: 15,
-    results: [{ studentId: "demo-student", studentName: "Alex Morgan", name: "Alex Morgan", percent: 80, score: 80, completedAt: createdAt }],
+    results: [{ studentId: "demo-student", studentName: "Alex Morgan", name: "Alex Morgan", percent: 80, score: 80, strengths: ["Data structures"], weaknesses: ["Algorithms"], completedAt: createdAt }],
   }];
   return { users, classes, tests, assignments,
     courses: [{ id: "course-1", name: "Computer Science Foundations", userId: "demo-student", createdAt, quizCount: 3 }],

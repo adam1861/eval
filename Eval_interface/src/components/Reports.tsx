@@ -170,7 +170,7 @@ export function Reports() {
               kind: "practice",
               ownerId: test.owner_id ?? test.ownerId ?? test.owner?.id,
               date: session.completed_at || test.createdAt || test.created_at || "",
-              score: session.score ?? test.score ?? 0,
+              score: session.percent ?? session.score ?? test.score ?? 0,
               questions: session.question_count || test.questionLimit || test.limit || 0,
               pdf: test.quizPdfPath || test.paths?.quiz_pdf,
               json: test.quizJsonPath || test.paths?.quiz_json,
