@@ -126,3 +126,7 @@ PLAYWRIGHT_BASE_URL=https://eval-portfolio-demo.vercel.app npm test
 The demo is deployed on Vercel as a static Vite application. See [deployment notes](docs/DEPLOYMENT.md) for build settings and SPA routing.
 
 The repository includes build, browser-test, dependency-audit, and secret-scanning checks. See [SECURITY.md](SECURITY.md) for scan scope and reporting guidance, [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, and [Attributions](Eval_interface/src/Attributions.md) for third-party credits.
+
+## License
+
+Licensed under the [MIT License](LICENSE). Copyright © 2026 Adam LACHKAR and Ayoub En-nadif. Third-party components and assets retain their respective licenses; see [Attributions](Eval_interface/src/Attributions.md).
