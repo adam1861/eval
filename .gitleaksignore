@@ -1,0 +1,2 @@
+# Historical documentation used a placeholder bearer header, not a credential.
+446b1aa3118146f2caa8a1cf8bcb3cab2db31213:docs/TESTING_CHECKLIST.md:curl-auth-header:174

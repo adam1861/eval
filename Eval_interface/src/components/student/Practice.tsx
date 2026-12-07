@@ -12,7 +12,7 @@ import { api, downloadFileFromApi, peekApiCache } from "../../utils/api";
 import { Stepper } from "../ProgressBar";
 import { SearchBar } from "../SearchBar";
 import { useAuth } from "../../auth/AuthContext";
-import { uploadCourseFiles } from "../../utils/supabaseClient";
+import { uploadCourseFiles } from "../../utils/demoFiles";
 import { MAX_UPLOAD_FILES, MAX_UPLOAD_FILE_SIZE } from "../../constants/upload";
 import { GenerationFailedCard } from "../GenerationFailedCard";
 import { SkeletonListItem, Skeleton } from "../LoadingSkeleton";

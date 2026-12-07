@@ -1230,3 +1230,34 @@
     align-items: flex-start;
   }
 }
+
+/* Public showcase controls remain available throughout every role. */
+.demo-banner { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 14px 28px; background: #10264b; color: #fff; box-shadow: 0 2px 12px #10264b20; }
+.demo-brand { color: white; font-size: 20px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.demo-brand span { font-size: 11px; margin-left: 8px; color: #b5d5ff; letter-spacing: .07em; text-transform: uppercase; }
+.demo-banner p { color: #c5d4e9; font-size: 12px; margin: 0; flex: 1; }
+.demo-controls { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.demo-controls select { background: white; color: #10264b; padding: 8px 30px 8px 12px; border: 1px solid #c8dcf8; border-radius: 8px; font: inherit; cursor: pointer; }
+.demo-controls button { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid #587396; border-radius: 8px; color: white; background: transparent; cursor: pointer; }
+.demo-banner :focus-visible, .demo-home a:focus-visible { outline: 3px solid #6ec4ff; outline-offset: 4px; }
+.demo-home { min-height: calc(100vh - 70px); background: radial-gradient(ellipse at 15% 10%, #deebff 0, transparent 55%), #f5f8fd; padding: clamp(28px, 6vw, 90px); color: #10264b; }
+.demo-intro { max-width: 750px; margin-bottom: 42px; }
+.demo-intro img { display: block; margin-bottom: 30px; }
+.demo-eyebrow { display: block; font-size: 12px; font-weight: 700; color: #2868b9; letter-spacing: .16em; margin-bottom: 18px; }
+.demo-intro h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 800; line-height: 1.08; letter-spacing: -.045em; margin: 0 0 24px; }
+.demo-intro h1 span { color: #1865c1; }
+.demo-intro > p { max-width: 640px; font-size: 18px; line-height: 1.7; color: #52637b; }
+.demo-note { color: #52637b; font-size: 13px; margin-top: 20px; }
+.demo-role-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; }
+.demo-role-card { position: relative; padding: 28px; border: 1px solid #dce5f1; border-radius: 20px; background: #ffffff; color: #1865c1; text-decoration: none; box-shadow: 0 6px 20px #10264b04; transition: transform .2s, box-shadow .2s; }
+.demo-role-card:hover { transform: translateY(-5px); box-shadow: 0 16px 28px #10264b12; }
+.demo-card-arrow { position: absolute; right: 24px; top: 28px; color: #8396b0; }
+.demo-role-card h2 { font-size: 21px; font-weight: 700; margin: 25px 0 12px; color: #10264b; }
+.demo-role-card p { color: #52637b; font-size: 14px; line-height: 1.65; min-height: 92px; }
+.demo-role-card > span { display: block; margin-top: 22px; font-size: 13px; font-weight: 700; }
+.demo-home footer { margin-top: 45px; color: #6c7d94; font-size: 12px; }
+@media (max-width: 1100px) { .demo-role-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .demo-banner p { display: none; } .demo-controls { margin-left: auto; } }
+@media (max-width: 540px) { .demo-banner { padding: 12px 16px; gap: 12px; } .demo-brand { font-size: 18px; } .demo-controls { width: 100%; margin-left: 0; justify-content: space-between; } .demo-role-grid { grid-template-columns: 1fr; } .demo-role-card p { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .demo-role-card { transition: none; } .demo-role-card:hover { transform: none; } }
+
+@media (max-width: 1100px) { .demo-banner p { display: block; order: 3; flex-basis: 100%; font-size: 11px; } }

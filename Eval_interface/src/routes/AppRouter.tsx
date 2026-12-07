@@ -5,14 +5,6 @@ import { LoadingSpinner } from "../components/LoadingSkeleton";
 import { LandingPage } from "../pages/LandingPage";
 import { type Role, useAuth } from "../auth/AuthContext";
 
-const loadLoginPage = () => import("../pages/LoginPage");
-const LoginPage = lazy(() => loadLoginPage().then((m) => ({ default: m.LoginPage })));
-const loadSignupPage = () => import("../pages/SignupPage");
-const SignupPage = lazy(() => loadSignupPage().then((m) => ({ default: m.SignupPage })));
-const loadSignupProPage = () => import("../pages/SignupProPage");
-const SignupProPage = lazy(() => loadSignupProPage().then((m) => ({ default: m.SignupProPage })));
-const loadContactSalesPage = () => import("../pages/ContactSalesPage");
-const ContactSalesPage = lazy(() => loadContactSalesPage().then((m) => ({ default: m.ContactSalesPage })));
 const loadPrivacyPage = () => import("../pages/PrivacyPage");
 const PrivacyPage = lazy(() => loadPrivacyPage().then((m) => ({ default: m.PrivacyPage })));
 const loadTermsPage = () => import("../pages/TermsPage");
@@ -156,10 +148,6 @@ const ROLE_TASKS: Record<Role, PreloadTask[]> = {
 };
 
 const PUBLIC_TASKS: PreloadTask[] = [
-  { key: "public:login", run: loadLoginPage },
-  { key: "public:signup", run: loadSignupPage },
-  { key: "public:signup-pro", run: loadSignupProPage },
-  { key: "public:sales", run: loadContactSalesPage },
   { key: "public:privacy", run: loadPrivacyPage },
   { key: "public:terms", run: loadTermsPage },
   { key: "public:docs", run: loadDocumentationPage },
@@ -251,10 +239,10 @@ export function AppRouter() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/signup-pro" element={<SignupProPage />} />
-        <Route path="/sales" element={<ContactSalesPage />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/signup" element={<Navigate to="/" replace />} />
+        <Route path="/signup-pro" element={<Navigate to="/" replace />} />
+        <Route path="/sales" element={<Navigate to="/" replace />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/docs" element={<DocumentationPage />} />

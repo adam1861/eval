@@ -2,7 +2,7 @@
  * API functions for Bot Projects and Conversations
  */
 
-import { api, apiUrl } from "./api";
+import { api } from "./api";
 
 // Constants
 export const BOT_PROJECT_STANDALONE_FILTER = "standalone";
@@ -208,24 +208,9 @@ export async function uploadBotProjectFile(
   const formData = new FormData();
   formData.append("file", file);
 
-  const token = localStorage.getItem("Eval.access_token") || "";
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(apiUrl(`/api/bot/projects/${projectId}/files`), {
-    method: "POST",
-    headers,
-    body: formData,
+  const res = await api<{ file: BotProjectFile }>(`/api/bot/projects/${projectId}/files`, {
+    method: "POST", body: formData,
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || errorData.message || "Upload failed");
-  }
-
-  const res = await response.json();
   return res.file;
 }
 

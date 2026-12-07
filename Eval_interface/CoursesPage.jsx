@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, peekApiCache } from "./src/utils/api";
 
@@ -144,7 +144,7 @@ function Toast({ toasts }) {
           animation: "slideUp 0.3s ease",
           fontFamily: "'Sora', sans-serif",
         }}>
-          {t.type === "error" ? "âœ• " : "âœ“ "}{t.message}
+          {t.type === "error" ? "✕ " : "✓ "}{t.message}
         </div>
       ))}
     </div>
@@ -298,11 +298,12 @@ export default function CoursesPage({ embedded = false } = {}) {
     navigate(`/student/practice/courses/${encodeURIComponent(id)}`, { state: { courseName: course?.name || "Course" } });
   };
 
-  const CourseForm = ({ onSubmit, submitLabel }) => (
+  const renderCourseForm = (onSubmit, submitLabel) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
-        <label style={labelStyle}>Course Name *</label>
+        <label htmlFor="course-name" style={labelStyle}>Course Name *</label>
         <input
+          id="course-name"
           style={inputStyle}
           placeholder="e.g. Mathematics"
           value={form.name}
@@ -331,7 +332,7 @@ export default function CoursesPage({ embedded = false } = {}) {
   if (loading) return (
     <div style={{ minHeight: "100vh", background: "#F1F5F9", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Sora', sans-serif" }}>
       <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 40, marginBottom: 16, animation: "spin 1s linear infinite", display: "inline-block" }}>âš™ï¸</div>
+        <div style={{ fontSize: 40, marginBottom: 16, animation: "spin 1s linear infinite", display: "inline-block" }}>⚙️</div>
         <div style={{ color: "#64748B", fontWeight: 600 }}>Loading your courses...</div>
       </div>
     </div>
@@ -398,7 +399,7 @@ export default function CoursesPage({ embedded = false } = {}) {
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ background: "#F1F5F9", borderRadius: 20, padding: "6px 14px", fontSize: 13, fontWeight: 600, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>
-                  â­ Level 3 Â· <span style={{ color: "#F59E0B" }}>200 XP</span>
+                  ⭐ Level 3 · <span style={{ color: "#F59E0B" }}>200 XP</span>
                 </div>
                 <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #3B82F6, #8B5CF6)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700, fontSize: 14 }}>E</div>
               </div>
@@ -441,16 +442,16 @@ export default function CoursesPage({ embedded = false } = {}) {
                   style={{ background: "#FFFFFF", color: "#0F172A", border: "1px solid #DBEAFE", borderRadius: 12, padding: "12px 24px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "'Sora', sans-serif", boxShadow: "0 10px 24px rgba(15,111,255,0.10)" }}
                   onClick={() => navigate("/student/reports")}
                 >
-                  ðŸ“Š View Reports
+                  📊 View Reports
                 </button>
               </div>
             </div>
             {/* Stats row */}
             <div style={{ display: "flex", gap: 24, marginTop: 32, paddingTop: 28, borderTop: "1px solid rgba(15,23,42,0.08)" }}>
               {[
-                { label: "Total Courses", value: courses.length, icon: "ðŸ“š" },
-                { label: "Total Quizzes", value: courses.reduce((a, c) => a + Number(c.quizCount || 0), 0), icon: "ðŸ§ " },
-                { label: "Courses With Quizzes", value: courses.filter((c) => Number(c.quizCount || 0) > 0).length, icon: "âœ…" },
+                { label: "Total Courses", value: courses.length, icon: "📚" },
+                { label: "Total Quizzes", value: courses.reduce((a, c) => a + Number(c.quizCount || 0), 0), icon: "🧠" },
+                { label: "Courses With Quizzes", value: courses.filter((c) => Number(c.quizCount || 0) > 0).length, icon: "✅" },
                 {
                   label: "Most Recent",
                   value: (() => {
@@ -462,9 +463,9 @@ export default function CoursesPage({ embedded = false } = {}) {
                       },
                       null,
                     );
-                    return best?.name || "â€”";
+                    return best?.name || "—";
                   })(),
-                  icon: "â±ï¸",
+                  icon: "⏱️",
                 },
               ].map(stat => (
                 <div key={stat.label}>
@@ -479,7 +480,7 @@ export default function CoursesPage({ embedded = false } = {}) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
             {/* Search */}
             <div style={{ position: "relative", flex: "1 1 260px" }}>
-              <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 15, opacity: 0.4 }}>ðŸ”</span>
+              <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 15, opacity: 0.4 }}>🔍</span>
               <input
                 style={{ ...inputStyle, paddingLeft: 40, maxWidth: 340, border: "1.5px solid #E2E8F0" }}
                 placeholder="Search courses..."
@@ -495,7 +496,7 @@ export default function CoursesPage({ embedded = false } = {}) {
             </select>
             {/* View toggle */}
             <div style={{ display: "flex", background: "#fff", border: "1.5px solid #E2E8F0", borderRadius: 10, overflow: "hidden" }}>
-              {[["grid", "âŠž"], ["list", "â˜°"]].map(([v, icon]) => (
+              {[["grid", "⊞"], ["list", "☰"]].map(([v, icon]) => (
                 <button key={v} style={{
                   padding: "8px 14px", background: view === v ? "#EFF6FF" : "transparent",
                   color: view === v ? "#3B82F6" : "#94A3B8", border: "none", cursor: "pointer", fontSize: 16,
@@ -510,7 +511,7 @@ export default function CoursesPage({ embedded = false } = {}) {
           {/* EMPTY STATE */}
           {filtered.length === 0 && (
             <div style={{ textAlign: "center", padding: "80px 20px", background: "#fff", borderRadius: 20, border: "1.5px dashed #E2E8F0" }}>
-              <div style={{ fontSize: 56, marginBottom: 16 }}>ðŸ“­</div>
+              <div style={{ fontSize: 56, marginBottom: 16 }}>📭</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: "#0F172A", marginBottom: 8 }}>No courses found</div>
               <div style={{ color: "#94A3B8", marginBottom: 24 }}>Try adjusting your search or filters.</div>
               <button style={{ ...btnPrimary, margin: "0 auto" }} onClick={openCreate}>+ Create Your First Course</button>
@@ -543,12 +544,12 @@ export default function CoursesPage({ embedded = false } = {}) {
                           </div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 17, color: "#0F172A", marginBottom: 2 }}>{course.name}</div>
-                            <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} Â· {course.subtitle}</div>
+                            <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} · {course.subtitle}</div>
                           </div>
                         </div>
                         <div style={{ display: "flex", gap: 6 }}>
-                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => openEdit(course, e)} title="Edit">âœï¸</button>
-                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => { e.stopPropagation(); setDeleteCourse(course); }} title="Delete">ðŸ—‘ï¸</button>
+                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => openEdit(course, e)} title="Edit">✏️</button>
+                          <button className="action-btn" style={{ width: 32, height: 32, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }} onClick={e => { e.stopPropagation(); setDeleteCourse(course); }} title="Delete">🗑️</button>
                         </div>
                       </div>
 
@@ -561,7 +562,7 @@ export default function CoursesPage({ embedded = false } = {}) {
                         <div style={{ flex: 1, background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 14, padding: "12px 14px" }}>
                           <div style={{ fontSize: 12, color: "#94A3B8", fontWeight: 700, letterSpacing: 0.4, marginBottom: 6 }}>LAST UPDATE</div>
                           <div style={{ fontSize: 13, fontWeight: 800, color: "#0F172A" }}>
-                            {course.updatedLabel || formatDate(course.createdAt) || "â€”"}
+                            {course.updatedLabel || formatDate(course.createdAt) || "—"}
                           </div>
                         </div>
                       </div>
@@ -575,7 +576,7 @@ export default function CoursesPage({ embedded = false } = {}) {
                           style={{ ...btnPrimary, background: course.color, padding: "7px 16px", fontSize: 13, display: "flex", alignItems: "center", gap: 5 }}
                           onClick={(e) => openCourse(course, e)}
                         >
-                          Open â€º
+                          Open ›
                         </button>
                       </div>
                     </div>
@@ -606,18 +607,18 @@ export default function CoursesPage({ embedded = false } = {}) {
                     <div style={{ width: 44, height: 44, borderRadius: 12, background: course.colorLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>{course.icon}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 16, color: "#0F172A" }}>{course.name}</div>
-                      <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} Â· {course.subtitle}</div>
+                      <div style={{ color: "#94A3B8", fontSize: 13 }}>{course.subject} · {course.subtitle}</div>
                     </div>
                     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                       <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
                         Quizzes: {Number(course.quizCount || 0)}
                       </span>
                       <span style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", color: "#475569", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap" }}>
-                        Updated: {course.updatedLabel || formatDate(course.createdAt) || "â€”"}
+                        Updated: {course.updatedLabel || formatDate(course.createdAt) || "—"}
                       </span>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                      <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => openEdit(course, e)} title="Edit">âœï¸</button>
+                      <button className="action-btn" style={{ width: 34, height: 34, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => openEdit(course, e)} title="Edit">✏️</button>
                       <button
                         className="action-btn"
                         style={{ width: 34, height: 34, borderRadius: 8, background: "#FEF2F2", border: "1px solid #FEE2E2", cursor: "pointer", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", opacity: deletingIds.has(course.id) ? 0.6 : 1 }}
@@ -625,10 +626,10 @@ export default function CoursesPage({ embedded = false } = {}) {
                         disabled={deletingIds.has(course.id)}
                         title="Delete"
                       >
-                        ðŸ—‘ï¸
+                        🗑️
                       </button>
                       <button style={{ ...btnPrimary, background: course.color, padding: "7px 18px", fontSize: 13 }} onClick={(e) => openCourse(course, e)}>
-                        Open â€º
+                        Open ›
                       </button>
                     </div>
                   </div>
@@ -642,10 +643,10 @@ export default function CoursesPage({ embedded = false } = {}) {
             <div style={{ fontWeight: 700, fontSize: 14, color: "#94A3B8", letterSpacing: 1, marginBottom: 16 }}>QUICK ACTIONS</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
               {[
-                { icon: "ðŸ“", label: "Take a Test", sub: "0 assigned" },
-                { icon: "ðŸ¤–", label: "Ask EvalBot", sub: "AI assistant" },
-                { icon: "ðŸ“Š", label: "View Reports", sub: "Full analytics" },
-                { icon: "ðŸ†", label: "Challenges", sub: "2 active" },
+                { icon: "📝", label: "Take a Test", sub: "0 assigned" },
+                { icon: "🤖", label: "Ask EvalBot", sub: "AI assistant" },
+                { icon: "📊", label: "View Reports", sub: "Full analytics" },
+                { icon: "🏆", label: "Challenges", sub: "2 active" },
               ].map(a => (
                 <button key={a.label} className="quick-btn" style={{
                   background: "#fff", border: "1.5px solid #E2E8F0", borderRadius: 16,
@@ -669,17 +670,17 @@ export default function CoursesPage({ embedded = false } = {}) {
         </div>
 
         {/* CREATE MODAL */}
-        <Modal open={createOpen} onClose={() => { setCreateOpen(false); setForm({ name: "" }); }} title="âœ¨ Create New Course">
-          <CourseForm onSubmit={handleCreate} submitLabel="Create Course" />
+        <Modal open={createOpen} onClose={() => { setCreateOpen(false); setForm({ name: "" }); }} title="✨ Create New Course">
+          {renderCourseForm(handleCreate, "Create Course")}
         </Modal>
 
         {/* EDIT MODAL */}
-        <Modal open={!!editCourse} onClose={() => { setEditCourse(null); setForm({ name: "" }); }} title="âœï¸ Edit Course">
-          <CourseForm onSubmit={handleEdit} submitLabel="Save Changes" />
+        <Modal open={!!editCourse} onClose={() => { setEditCourse(null); setForm({ name: "" }); }} title="✏️ Edit Course">
+          {renderCourseForm(handleEdit, "Save Changes")}
         </Modal>
 
         {/* DELETE MODAL */}
-        <Modal open={!!deleteCourse} onClose={() => setDeleteCourse(null)} title="ðŸ—‘ï¸ Delete Course">
+        <Modal open={!!deleteCourse} onClose={() => setDeleteCourse(null)} title="🗑️ Delete Course">
           <p style={{ color: "#475569", marginBottom: 24, lineHeight: 1.6 }}>
             Are you sure you want to delete <strong>{deleteCourse?.name}</strong>? This action cannot be undone.
           </p>

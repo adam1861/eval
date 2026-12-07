@@ -40,3 +40,15 @@ desktop.ini
 # Screenshots and preview files
 screenshots/
 backend/supabase/.old_sql_backup/
+
+# Local pipeline runs and security reports
+backend/jobs/
+backend/cache/
+coverage/
+playwright-report/
+test-results/
+*.pem
+*.key
+*.p12
+*.pfx
+gitleaks-report*.json

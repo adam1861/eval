@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Bot, ChevronDown, ChevronUp, FileText, Loader2, Plus, User, X } from "lucide-react";
-import { api, apiUrl } from "../../utils/api";
+import { api } from "../../utils/api";
 import { useToast } from "../Toast";
 import { motion } from "motion/react";
 import type { PlanLevel } from "../../auth/AuthContext";
@@ -32,11 +32,6 @@ interface EvalBotProps {
   onClose?: () => void;
   planLevel?: PlanLevel;
   userName?: string;
-}
-
-// Helper to get auth token for file upload
-function getAuthToken(): string {
-  return localStorage.getItem("Eval.access_token") || "";
 }
 
 // Component to render formatted message content with markdown support
@@ -293,7 +288,7 @@ export function EvalBot({
         type: file.type,
       });
 
-      // Upload file to backend using fetch directly (for FormData)
+      // Keep attachment metadata locally; file contents are never sent.
       try {
         const formData = new FormData();
         formData.append("file", file);
@@ -301,24 +296,7 @@ export function EvalBot({
           formData.append("session_id", sessionId);
         }
 
-        const token = getAuthToken();
-        const headers: Record<string, string> = {};
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-
-        const response = await fetch(apiUrl("/api/chatbot/upload"), {
-          method: "POST",
-          headers,
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.detail || errorData.message || "Upload failed");
-        }
-
-        const res = await response.json();
+        const res = await api<any>("/api/chatbot/upload", { method: "POST", body: formData });
         if (res?.session_id && !sessionId) {
           setSessionId(res.session_id);
         }

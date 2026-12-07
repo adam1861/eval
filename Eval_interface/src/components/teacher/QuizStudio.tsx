@@ -10,7 +10,7 @@ import { useToast } from "../Toast";
 import { motion } from "motion/react";
 import { api, downloadFileFromApi } from "../../utils/api";
 import { useAuth } from "../../auth/AuthContext";
-import { uploadCourseFiles } from "../../utils/supabaseClient";
+import { uploadCourseFiles } from "../../utils/demoFiles";
 import { MAX_UPLOAD_FILES, MAX_UPLOAD_FILE_SIZE } from "../../constants/upload";
 
 export function QuizStudio() {

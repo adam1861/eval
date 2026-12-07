@@ -155,7 +155,6 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
   const [newUser, setNewUser] = useState({
     name: "",
     email: "",
-    password: "",
     role: "student",
     school: "",
     country: "",
@@ -276,15 +275,11 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
   }, [showAddModal, isSuperadmin, isScopedToSchool, newUser.plan_level, newUser.role, newUser.school_id, schools]);
 
   const handleAddUser = async () => {
-    if (!newUser.name || !newUser.email || !newUser.password) {
+    if (!newUser.name || !newUser.email) {
       showToast("Please fill in all required fields", "error");
       return;
     }
 
-    if (newUser.password.length < 8) {
-      showToast("Password must be at least 8 characters", "error");
-      return;
-    }
 
     if (
       isSuperadmin &&
@@ -309,7 +304,6 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
         body: JSON.stringify({
           full_name: newUser.name,
           email: newUser.email,
-          password: newUser.password,
           role: newUser.role,
           school: newUser.school,
           country: newUser.country,
@@ -322,7 +316,6 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
       setNewUser({
         name: "",
         email: "",
-        password: "",
         role: "student",
         school: "",
         country: "",
@@ -958,13 +951,6 @@ export function AdminUsers({ schoolIdFilter }: AdminUsersProps) {
             value={newUser.email}
             onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
             placeholder="john@example.com"
-          />
-          <Input
-            label="Password *"
-            type="password"
-            value={newUser.password}
-            onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-            placeholder="••••••••"
           />
           <Select
             label="Role *"

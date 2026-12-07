@@ -1,14 +1,15 @@
+import { DemoHeader } from "./components/DemoHeader";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { ToastProvider, useToast } from "./components/Toast";
+import { ToastProvider } from "./components/Toast";
 import { AuthProvider } from "./auth/AuthContext";
 import { SupportProvider } from "./hooks/useSupportContext";
 import { AppRouter } from "./routes/AppRouter";
 
 function AppInner() {
-  const { showToast } = useToast();
   return (
-    <AuthProvider onOAuthExchanged={() => showToast("Signed in with Google", "success")}>
+    <AuthProvider>
       <SupportProvider>
+        <DemoHeader />
         <AppRouter />
       </SupportProvider>
     </AuthProvider>

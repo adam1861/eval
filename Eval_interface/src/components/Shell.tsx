@@ -501,7 +501,7 @@ export function Shell({ children, role, userName, userPhotoUrl, planLevel = "fre
                             className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--eval-badge)] hover:bg-[#fff1f1] transition-colors"
                           >
                             <LogOut size={18} />
-                            Log out
+                            Back to demo
                           </button>
                         </motion.div>
                       </AnimatePresence>,
