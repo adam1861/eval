@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: Eval_interface
@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm audit --audit-level=high
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +36,7 @@ jobs:
           curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt" -o /tmp/checksums.txt
           cp /tmp/gitleaks.tar.gz "/tmp/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           cd /tmp
-          rg " gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz$" checksums.txt | sha256sum --check
+          awk -v file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" '$2 == file' checksums.txt | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
       - run: /tmp/gitleaks dir --redact .
       - run: /tmp/gitleaks git --redact --log-opts=--all .
