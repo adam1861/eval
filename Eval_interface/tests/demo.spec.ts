@@ -1,61 +1,43 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from '@playwright/test';
 
-test("visitors can switch through all roles without auth or API requests", async ({ page }) => {
+test('homepage explains all four workflows and supports exploring steps', async ({ page }) => {
   const errors: string[] = [];
-  const requests: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("request", request => { if (new URL(request.url()).pathname.startsWith("/api/")) requests.push(request.url()); });
-  await page.goto("/");
-  for (const role of ["student", "teacher", "admin", "superadmin"]) {
-    await page.selectOption("#demo-role", role);
-    await expect(page).toHaveURL(`/${role}/dashboard`);
-    await expect(page.locator(".eval-shell")).toBeVisible();
-    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await expect(page).toHaveTitle('Eval — The AI Behind Learning');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Deeper understanding.');
+  for (const id of ['generation', 'analysis', 'langgraph', 'agent']) {
+    const section = page.locator(`#${id}`);
+    await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
+    const buttons = section.getByRole('button');
+    for (const button of await buttons.all()) {
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(section.locator('.step-detail strong')).toHaveText(await button.locator('strong').innerText());
+    }
+    await expect(section.getByRole('button', { pressed: true })).toHaveCount(1);
   }
-  await page.goBack();
-  await expect(page.locator("#demo-role")).toHaveValue("admin");
+  await expect(page.locator('#agent .source-note')).toContainText('does not include a live tool-calling chatbot backend');
   expect(errors).toEqual([]);
-  expect(requests).toEqual([]);
 });
 
-test("sample quiz scores answers locally", async ({ page }) => {
-  await page.goto("/student/quiz/practice/test-1");
-  for (const answer of ["Queue", "O(log n)", "Preorder"]) {
-    await page.getByRole("radio", { name: answer, exact: true }).check();
-    await page.getByRole("button", { name: /^(Next|Submit)$/ }).click();
-    if (answer !== "Preorder") await page.getByRole("button", { name: /next question|continue/i }).click();
-  }
-  await expect(page.getByText("Quiz complete", { exact: true })).toBeVisible();
-  await expect(page.getByText("3 / 3", { exact: true })).toBeVisible();
+test('mobile navigation and diagrams fit the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('navigation').getByRole('link', { name: 'LangGraph' }).click();
+  await expect(page).toHaveURL(/#langgraph$/);
+  await expect(page.locator('#langgraph').getByRole('heading')).toBeInViewport();
+  await page.locator('#langgraph').getByRole('button', { name: /Repair quiz/ }).click();
+  await expect(page.locator('#langgraph .step-detail')).toContainText('returns to validation');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("landing role chooser fits a phone viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "One platform. Four perspectives." })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.selectOption("#demo-role", "teacher");
-  await expect(page).toHaveURL("/teacher/dashboard");
-});
-
-test("course edits stay local and reset on reload", async ({ page }) => {
-  await page.goto("/student/practice/courses");
-  await page.getByRole("button", { name: /new course/i }).first().click();
-  await page.getByLabel("Course Name *", { exact: true }).pressSequentially("Demo revision course");
-  await page.getByRole("button", { name: "Create Course", exact: true }).click();
-  await expect(page.getByText("Demo revision course", { exact: true }).first()).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("Demo revision course", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Computer Science Foundations", { exact: true }).first()).toBeVisible();
-});
-
-test("sample reports show the class results and percentage scores", async ({ page }) => {
-  await page.goto("/teacher/reports/class-1");
-  await expect(page).toHaveURL("/teacher/reports/class-1");
-  await expect(page.getByRole("heading", { name: "Alex Morgan", exact: true })).toBeVisible();
-  await expect(page.getByText("80%", { exact: true })).toBeVisible();
-  await page.goto("/student/reports");
-  await expect(page.getByText("67%", { exact: true })).toBeVisible();
-  await expect(page.getByText("3m", { exact: true })).toBeVisible();
-  await expect(page.getByText("58% mastery", { exact: true })).toBeVisible();
+test('graph steps work with the keyboard and old routes show the homepage', async ({ page }) => {
+  await page.goto('/student/dashboard');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const node = page.locator('#generation').getByRole('button', { name: /Prepare text/ });
+  await node.focus();
+  await page.keyboard.press('Enter');
+  await expect(node).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#generation .step-detail strong')).toHaveText('Prepare text');
 });

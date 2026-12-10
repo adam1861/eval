@@ -4,7 +4,7 @@
 2. Install dependencies with `npm ci`.
 3. Build with `npm run build`.
 4. Publish the `build` directory.
-5. Rewrite unknown paths to `/index.html` so direct role URLs work.
+5. Rewrite unknown paths to `/index.html` so old bookmarked URLs also display the homepage.
 
 The included `vercel.json` defines the SPA fallback. Any static host with equivalent routing can serve this app. No environment variables, Python runtime, database, authentication provider, or paid AI account are required.
 

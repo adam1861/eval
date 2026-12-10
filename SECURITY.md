@@ -2,9 +2,9 @@
 
 ## Demo scope
 
-The portfolio application has no backend, authentication provider, database, credential configuration, payment integration, or live AI calls. All sample people use reserved `example.com` addresses. The role picker changes the displayed interface and grants no real privileges.
+The homepage is a static explanation of four workflows. It has no authentication, forms, file uploads, database, or live AI calls. Clicking a diagram node only updates the displayed explanation in local React state. Google Fonts supplies the page fonts, with local fallback fonts if unavailable.
 
-Changes are kept in JavaScript memory until reload. File contents are not uploaded; local photo previews stay in the browser. Avoid entering real personal information in demonstration forms. The original Python pipeline remains separate reference source; running its provider-backed tools is outside the static demo.
+The original Python pipeline remains separate reference source; running its provider-backed tools requires separate configuration and is outside the homepage.
 
 ## Repository review
 
