@@ -83,7 +83,11 @@ Start with [`graph.py`](backend/pipeline/graph.py) to follow the orchestration, 
 
 ## Shared contribution
 
-Adam LACHKAR and Ayoub En-nadif developed Eval together, sharing work on assessment generation, workflow orchestration, answer analysis, recommendation logic, and integration between the project’s components.
+Adam LACHKAR and Ayoub En-nadif developed Intelligent Assessment together, sharing work on assessment generation, workflow orchestration, answer analysis, recommendation logic, and integration between the project’s components.
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for Python setup, workflow conventions, and checks for generation, scoring, and recommendation changes. Report vulnerabilities using the guidance in [SECURITY.md](SECURITY.md).
 
 ## License
 
