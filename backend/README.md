@@ -1,4 +1,4 @@
-# Eval AI — Python workflows
+# Intelligent Assessment — Python workflows
 
 Python modules for AI-powered assessment generation, answer analysis, and adaptive practice.
 

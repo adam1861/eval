@@ -1,10 +1,10 @@
-# Eval AI
+# Intelligent Assessment
 
 **AI-powered question generation and adaptive learning with Python and LangGraph.**
 
 A joint project by **Adam LACHKAR and Ayoub En-nadif**.
 
-Eval AI explores how course material can become useful assessments, and how student answers can guide the next learning step. It combines model-powered question generation with validation, repair, answer evaluation, mastery scoring, and question recommendation.
+Intelligent Assessment explores how course material can become useful assessments, and how student answers can guide the next learning step. It combines model-powered question generation with validation, repair, answer evaluation, mastery scoring, and question recommendation.
 
 [Explore the workflows](https://eval-portfolio-demo.vercel.app) · [Generation graph](backend/pipeline/graph.py) · [Answer evaluation](<backend/answers evaluation/answer_evaluator.py>)
 
@@ -45,7 +45,7 @@ The graph makes processing steps and recovery paths explicit. It is a defined as
 
 ## Answer analysis and adaptive practice
 
-Eval AI also includes a rule-based evaluation and recommendation pipeline. It compares a student’s response with the reference answer, calculates performance signals, and uses mastery to select further practice.
+Intelligent Assessment also includes a rule-based evaluation and recommendation pipeline. It compares a student’s response with the reference answer, calculates performance signals, and uses mastery to select further practice.
 
 ```mermaid
 flowchart LR
