@@ -1,10 +1,12 @@
-# Original assessment pipeline — reference source
+# Eval AI — Python workflows
 
-These Python modules preserve the original assessment engineering work for review. They are not required by, connected to, or deployed with the browser demo.
+Python modules for AI-powered assessment generation, answer analysis, and adaptive practice.
 
-- `pipeline/`: orchestration, validation, caching, retries, repair, and question generation.
-- `questions generator/`: extraction, text preparation, question generation, translation, and PDF rendering.
-- `answers evaluation/`: answer evaluation and mastery scoring.
-- `questions recommander/`: recommendation logic.
+- `pipeline/`: LangGraph orchestration, shared state, validation, repair, caching, checkpoints, and retry utilities.
+- `questions generator/`: document extraction, text preparation, question generation, review, translation, and PDF rendering.
+- `answers evaluation/`: rule-based answer metrics and difficulty-adjusted mastery scoring.
+- `questions recommander/`: next-question selection using performance and course structure.
 
-The former API server, authentication, database, and hosted storage integrations have been removed. Dependencies in `requirements.txt` are for manually exploring the reference pipeline only. Provider calls require user-supplied environment variables; never put keys in source files or frontend configuration.
+Start with [`pipeline/graph.py`](pipeline/graph.py) to follow the generation workflow. Dependencies are listed in `requirements.txt`. Provider-backed generation requires separately configured credentials and model access; OCR may require system tools. Never commit credentials.
+
+Answer scoring uses programmed metrics, including text sequence similarity, rather than LLM-based semantic grading. The generation graph is a defined workflow with conditional routes and repair loops.

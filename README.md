@@ -1,47 +1,90 @@
-# Eval — The AI Behind Learning
+# Eval AI
 
-A project by **Adam Lachkar and Ayoub En-nadif**.
+**AI-powered question generation and adaptive learning with Python and LangGraph.**
 
-Eval is now a single homepage explaining the project's AI and learning workflows through four interactive diagrams:
+A joint project by **Adam LACHKAR and Ayoub En-nadif**.
 
-1. **Question generation:** course material → text preparation → knowledge structure → questions → review and refinement → assessment output.
-2. **Answer analysis:** response → correctness and text similarity → performance signals → mastery → next-question recommendation.
-3. **LangGraph orchestration:** shared state, conditional routing, validation, repair, and regeneration.
-4. **AI agent concept:** decide → call a tool → observe → decide again, or respond.
+Eval AI explores how course material can become useful assessments, and how student answers can guide the next learning step. It combines model-powered question generation with validation, repair, answer evaluation, mastery scoring, and question recommendation.
 
-Select a diagram step to read its explanation. On narrow screens, steps become a vertical reading sequence; the LangGraph and agent descriptions explain their branching and loops.
+[Explore the workflows](https://eval-portfolio-demo.vercel.app) · [Generation graph](backend/pipeline/graph.py) · [Answer evaluation](<backend/answers evaluation/answer_evaluator.py>)
 
-The former dashboards, role navigation, forms, quizzes, and chat interface have been removed. The Python implementation remains in `backend/` as reference source. The homepage does not invoke models or process documents. The agent diagram is conceptual: this repository does not contain a live tool-calling chatbot backend. Answer scoring uses programmed metrics, not LLM grading.
+## Question generation
 
-## Run locally
+The assessment pipeline extracts course content, prepares the text, organizes concepts, and generates questions. Validation and review stages check the output, with explicit repair and regeneration paths before translation and PDF rendering.
 
-Requires Node.js 22 LTS or newer.
-
-```bash
-cd Eval_interface
-npm ci
-npm run dev
+```mermaid
+flowchart TD
+    A[Course documents] --> B[Extract and rewrite text]
+    B --> C[Detect language and split into chunks]
+    C --> D[Validate chunks and structure knowledge]
+    D --> E[Generate questions]
+    E --> F{Validate quiz}
+    F -->|Repair needed| G[Repair quiz]
+    G --> F
+    F -->|Regenerate| E
+    F -->|Valid| H{Review questions}
+    H -->|Changes needed| I[Regenerate questions]
+    I --> H
+    H -->|Accepted| J[Optional difficulty annotation]
+    J --> K[Translate quiz]
+    K --> L[Render assessment PDF]
 ```
 
-```bash
-npm run build
-npx playwright install chromium
-npm test
+This is a simplified view of the standard generation path. The implementation also includes chunk and structure repair, configurable attempt limits, and optional early exits.
+
+## LangGraph orchestration
+
+The workflow uses **LangGraph’s `StateGraph`** to connect processing nodes and route work according to validation results. A shared `PipelineState` carries artifact paths, language settings, validation outcomes, attempt counts, and execution metrics.
+
+- **Conditional routing:** choose between continuing, repairing, and regenerating.
+- **Validation boundaries:** check chunks, knowledge structure, and quiz output separately.
+- **Question review:** revise generated questions when review identifies problems.
+- **Recovery utilities:** optional checkpoints, caching, and retry support for multi-stage processing.
+
+The graph makes processing steps and recovery paths explicit. It is a defined assessment workflow, rather than an autonomous tool-choosing agent.
+
+## Answer analysis and adaptive practice
+
+Eval AI also includes a rule-based evaluation and recommendation pipeline. It compares a student’s response with the reference answer, calculates performance signals, and uses mastery to select further practice.
+
+```mermaid
+flowchart LR
+    A[Answer and response time] --> B[Correctness and text similarity]
+    B --> C[Accuracy, speed, and timing signals]
+    C --> D[Difficulty-adjusted mastery score]
+    D --> E[Next-question recommendation]
 ```
 
-The static production build is written to `Eval_interface/build`. Vercel can build it with the root directory set to `Eval_interface`, build command `npm run build`, and output directory `build`.
+**Answer evaluation** measures exact correctness, text sequence similarity, speed, and timing alignment. Its confidence metric is calculated from performance signals.
 
-## Source guide
+**Mastery scoring** combines accuracy, speed, and calculated confidence, then applies difficulty weighting, correctness bonuses, pacing penalties, and partial-credit protection to produce a score from 0 to 100.
 
-| File | Purpose |
+**Question recommendation** uses evaluation results, mastery, and the course structure to return a next question with its position and a reason for selection.
+
+These evaluation metrics are programmed heuristics, not semantic LLM grading or a validated measure of learning outcomes.
+
+## Code map
+
+| Module | Responsibility |
 | --- | --- |
-| `Eval_interface/src/App.tsx` | Homepage, diagram data, and step selection |
-| `Eval_interface/src/index.css` | Layout, graph connections, and mobile presentation |
-| `Eval_interface/tests/demo.spec.ts` | Diagram interactions, navigation, mobile fit, and keyboard access |
-| `backend/pipeline/graph.py` | LangGraph generation, validation, repair, and review orchestration |
-| `backend/answers evaluation/` | Rule-based answer evaluation and mastery scoring |
-| `backend/questions recommander/` | Next-question selection |
+| [Generation graph](backend/pipeline/graph.py) | Nodes, edges, validation routes, and repair loops |
+| [Pipeline state](backend/pipeline/state.py) | Shared state and execution metrics |
+| [Processing nodes](backend/pipeline/nodes/) | Individual workflow stages |
+| [Generation scripts](<backend/questions generator/>) | Extraction, text preparation, generation, review, translation, and PDF output |
+| [Answer evaluator](<backend/answers evaluation/answer_evaluator.py>) | Per-answer metrics |
+| [Mastery scorer](<backend/answers evaluation/mastery_scorer.py>) | Difficulty-adjusted mastery calculation |
+| [Question recommender](<backend/questions recommander/question_recommender.py>) | Selection of the next practice question |
 
-Earlier product screenshots and engineering notes in `docs/` document the previous platform interface. They are historical references, not the current homepage.
+## Exploring the Python code
 
-Licensed under the [MIT License](LICENSE).
+The Python modules are available in [`backend/`](backend/). Dependencies are listed in [`backend/requirements.txt`](backend/requirements.txt). Provider-backed generation requires a separately configured model provider and credentials; document extraction may also require system tools for OCR. Keep credentials in your local environment.
+
+Start with [`graph.py`](backend/pipeline/graph.py) to follow the orchestration, then inspect the individual nodes and generation scripts. Answer evaluation and mastery scoring can be studied independently of model-powered generation.
+
+## Shared contribution
+
+Adam LACHKAR and Ayoub En-nadif developed Eval together, sharing work on assessment generation, workflow orchestration, answer analysis, recommendation logic, and integration between the project’s components.
+
+## License
+
+Licensed under the [MIT License](LICENSE). Copyright © 2026 Adam LACHKAR and Ayoub En-nadif.
